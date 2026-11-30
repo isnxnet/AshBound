@@ -32,6 +32,7 @@ namespace Ashbound.Tests
         [UnityTest]
         public IEnumerator KeyboardBindingsMoveJumpDashAndRestart()
         {
+            using var input = new SimulatedInputScope();
             Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
             controls.enabled = true;
             try

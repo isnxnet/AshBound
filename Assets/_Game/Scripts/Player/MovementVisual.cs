@@ -6,6 +6,7 @@ namespace Ashbound.Player
     {
         [SerializeField] private PlayerMotor player;
         [SerializeField] private SpriteRenderer view;
+        public SpriteRenderer View => view;
         [SerializeField] private Sprite idle;
         [SerializeField] private Sprite[] run;
         [SerializeField] private Sprite rise;

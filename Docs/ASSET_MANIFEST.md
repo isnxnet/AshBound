@@ -10,3 +10,13 @@
 | `Assets/Settings`, `Assets/Welcome`, `Assets/Scenes/SampleScene.unity` | Existing Unity Universal 2D project template | Retained template files. | Template assets preserved. The Ashbound Windows build targets the movement course. |
 
 PixelLab, ImageGen, ElevenLabs, and third-party game asset packs supplied no assets to this milestone. The course has no audio assets.
+
+## Combat foundation
+
+| Asset | Creator and source | Usage and modifications |
+| --- | --- | --- |
+| `Assets/_Game/Art/Combat/{guard,sword,slash,spark}.png` | Project-authored shapes drawn locally with Pillow by `Tools/generate_combat_assets.py` | Original Ashbound pixel art. Shared palette, transparent backgrounds, 32 PPU. No external attribution. |
+| `Assets/_Game/Audio/Combat/{swing,impact,dash,pogo}.wav` | Local oscillator and seeded noise synthesis in the same generator | Original mono 32 kHz PCM cues. No sampled recordings or external attribution. |
+| Player and prison scenery | Movement prototype art listed above | Reused with the sword, slash, recoloring, and dash afterimages. |
+
+Python and Pillow generated the shipped assets. PixelLab answered a read-only inventory query. ImageGen and ElevenLabs integrations were available in the tool catalog. Aseprite was absent from the shell path. The milestone used no paid generation credits.

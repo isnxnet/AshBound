@@ -25,22 +25,25 @@ namespace Ashbound.Editor
 
         [MenuItem("Ashbound/Build Windows Movement Prototype")]
         public static void BuildWindows()
-        {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
-                throw new InvalidOperationException("The MovementCourse scene is missing.");
+            => BuildScene(ScenePath, BuildPath);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(BuildPath));
+        internal static void BuildScene(string scenePath, string buildPath)
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
+                throw new InvalidOperationException($"Missing scene {scenePath}.");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
-                locationPathName = BuildPath,
+                scenes = new[] { scenePath },
+                locationPathName = buildPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"Windows build result: {report.summary.result}");
-            Debug.Log($"Ashbound movement build succeeded: {BuildPath} ({report.summary.totalSize} bytes).");
+            Debug.Log($"Ashbound build succeeded: {buildPath} ({report.summary.totalSize} bytes).");
         }
 
         [MenuItem("Ashbound/Regenerate Movement Course")]
@@ -312,7 +315,7 @@ namespace Ashbound.Editor
             return text;
         }
 
-        private static void AddPlatform(string name, Transform parent, PhysicsMaterial2D physicsMaterial, Material material,
+        internal static void AddPlatform(string name, Transform parent, PhysicsMaterial2D physicsMaterial, Material material,
             float left, float right, float top, float depth)
         {
             float width = right - left;

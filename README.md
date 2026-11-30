@@ -2,6 +2,14 @@
 
 Ashbound is an offline 2D action roguelite for Windows. The player descends through an underground kingdom, exploring linked platforming rooms and building a loadout before facing the floor boss. The first playable release will focus on the Forgotten Prison.
 
+## Combat prototype
+
+Launch `Builds/Combat/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/CombatArena.unity` and press Play. Defeat all three Prison Guards. Watch for the raised blade and amber armor before a guard strikes.
+
+Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click the **left mouse button** to slash. Click again during recovery to chain a second swing. Hold **W** to attack upward or hold **S** in the air to strike downward. A downward hit restores the air jump and air dash and bounces you upward. Press **R** to restart at any time. Both end screens also have a Restart button.
+
+Use **Ashbound → Build Windows Combat Prototype** for a Windows build and **Ashbound → Regenerate Combat Arena** to recreate the authored room from the movement scene. Sword tuning lives in `Assets/_Game/Data/StraightSword.asset`. Run the Ashbound Edit Mode and Play Mode test assemblies through Unity Test Runner.
+
 ## Movement prototype
 
 Open the project in Unity **6000.6.11f1**, then open `Assets/_Game/Scenes/MovementCourse.unity` and press Play. With a Windows build, run `Builds/Movement/Ashbound.exe` from its build folder.

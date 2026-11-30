@@ -12,4 +12,6 @@
 
 The saved MovementCourse scene and prefab support acceleration, variable jump height, coyote time, buffered jump input, a double jump, a limited air dash, terrain collision, camera following, and checkpoint recovery. All eight Play Mode tests passed. The Windows x64 prototype built to `Builds/Movement` and passed the startup smoke test. Use the prototype or the Unity scene to review movement feel before tuning for combat. See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_ISSUES.md) for release gaps.
 
-Milestone 2 starts with a separate combat test arena. Reuse the player prefab, add health and damage handling and inspectable hitboxes and hurtboxes, then implement the straight sword, directional strikes and downward bounce. Add a telegraphed test enemy, invulnerability, knockback, hit-stop, and clear feedback.
+## Combat prototype
+
+The guard gallery adapts the saved movement scene into a bounded room with two ground guards and an elevated sentry. The player starts with five health, a straight sword, and a two-swing combination. Directional attacks, pogo, dash immunity, telegraphed enemy strikes, death, room clear, and scene restart run through the normal combat scene. The first art and audio pass uses original locally generated assets. Verification is recorded in the [test report](TEST_REPORT.md).

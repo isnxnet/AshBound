@@ -23,9 +23,27 @@ namespace Ashbound.Player
         private bool airJumpAvailable = true;
         private bool airDashAvailable = true;
         private bool cutJumpOnRelease;
+        private bool discardPreviousContacts;
 
         public bool IsGrounded { get; private set; }
         public bool IsDashing => dashRemaining > 0f;
+        public float DashTimeLeft => dashRemaining;
+        public event System.Action DashStarted;
+
+        public void ApplyImpulse(Vector2 impulse)
+        {
+            dashRemaining = 0f;
+            body.linearVelocity = impulse;
+        }
+
+        public void Bounce(float speed)
+        {
+            dashRemaining = 0f;
+            body.linearVelocity = new Vector2(body.linearVelocity.x, speed);
+            IsGrounded = groundJumpAvailable = cutJumpOnRelease = false;
+            airJumpAvailable = airDashAvailable = true;
+            coyote = 0f;
+        }
         public bool CanAirJump => airJumpAvailable;
         public bool CanDash => dashCooldown <= 0f && (IsGrounded || airDashAvailable);
         public int Facing { get; private set; } = 1;
@@ -61,6 +79,7 @@ namespace Ashbound.Player
         public void ResetAt(Vector2 position)
         {
             body.position = position;
+            discardPreviousContacts = true;
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
             IsGrounded = false;
@@ -79,7 +98,9 @@ namespace Ashbound.Player
         {
             float step = Time.fixedDeltaTime;
             Vector2 velocity = body.linearVelocity;
-            int count = capsule.GetContacts(terrainFilter, contacts);
+            // Physics refreshes contact pairs on its next simulation after a teleport.
+            int count = discardPreviousContacts ? 0 : capsule.GetContacts(terrainFilter, contacts);
+            discardPreviousContacts = false;
             UpdateGrounding(count, velocity.y, step);
 
             dashCooldown = Mathf.Max(0f, dashCooldown - step);
@@ -94,6 +115,7 @@ namespace Ashbound.Player
                 airDashAvailable = false;
                 dashRemaining = settings.dashDuration;
                 dashCooldown = settings.dashDuration + settings.dashCooldown;
+                DashStarted?.Invoke();
                 cutJumpOnRelease = false;
             }
             dashQueued = false;

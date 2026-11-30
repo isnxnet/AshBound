@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/CombatArena.unity
+    guid: b40927d9dc8b513458e5fe2de3e5dc2c
+  - enabled: 1
     path: Assets/_Game/Scenes/MovementCourse.unity
     guid: 1b0d6f86bcc41d34289dd6feba095c7b
   - enabled: 1

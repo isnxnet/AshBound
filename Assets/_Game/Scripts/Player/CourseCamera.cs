@@ -13,6 +13,8 @@ namespace Ashbound.Player
         [SerializeField, Min(0)] private int pixelsPerUnit = 32;
         private Vector2 center;
         private Vector2 smoothingVelocity;
+        private float shakeStrength;
+        public void Shake(float strength) => shakeStrength = Mathf.Max(shakeStrength, strength);
 
         private void Start() => Snap();
 
@@ -39,6 +41,11 @@ namespace Ashbound.Player
         private void ApplyCenter()
         {
             Vector2 position = center;
+            if (shakeStrength > 0f)
+            {
+                position += new Vector2(Mathf.Sin(Time.unscaledTime * 130f), Mathf.Cos(Time.unscaledTime * 99f)) * shakeStrength;
+                shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, Time.unscaledDeltaTime * 0.8f);
+            }
             if (pixelsPerUnit > 0)
                 position = new Vector2(Mathf.Round(position.x * pixelsPerUnit),
                     Mathf.Round(position.y * pixelsPerUnit)) / pixelsPerUnit;

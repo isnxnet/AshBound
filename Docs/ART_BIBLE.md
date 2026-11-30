@@ -22,3 +22,7 @@ Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chain
 - Production passes cover idle, run, jump, fall, landing, dash, directional attacks, weapon-specific attacks, damage, and death. The prototype contains idle, six run poses, rise, fall, and dash.
 
 Record every imported asset in the [asset manifest](ASSET_MANIFEST.md). Confirm export and usage terms before introducing third-party materials.
+
+## Guard gallery
+
+An enclosed iron hood, brass-edged shield, and hanging keys distinguish the jailer from the player's red cloak. Both actors use 32 pixels per unit. The guard raises its blade and turns amber during anticipation. The slash uses an ivory leading edge, dash echoes use teal, and damage briefly tints the body red. The combat pass animates the weapon independently of body movement.

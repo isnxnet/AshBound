@@ -17,4 +17,6 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 
 ## After Version 0.1
 
+Milestone 2 delivers the guard gallery for combat playtesting. Record observations about sword reach, pogo timing, and the guard's anticipation before tuning the first procedural encounters.
+
 Preserve the Hollow Gardens, Ironworks, Silent Cathedral, and Abyss, plus the Rootmother, Automaton, and Nameless One. Expand toward four characters, 100+ room templates, 40+ weapons, 80+ relics, 25+ enemies, 8–12 bosses, roughly three merchant types, complete controller support, and 25–45-minute runs. Keep biome variants, unlocks, lore, and difficulty modifiers aligned with build variety and exploration. The complete backlog remains in the [game design](GAME_DESIGN.md).
