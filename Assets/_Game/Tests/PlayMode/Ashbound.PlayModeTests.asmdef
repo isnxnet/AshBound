@@ -1,0 +1,6 @@
+{
+  "name": "Ashbound.PlayModeTests",
+  "rootNamespace": "Ashbound.Tests",
+  "references": ["Ashbound.Runtime", "Unity.InputSystem", "UnityEngine.UI"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

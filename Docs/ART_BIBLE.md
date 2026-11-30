@@ -1,0 +1,24 @@
+# Art bible
+
+## Forgotten Prison
+
+Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chains, timber, and chipped masonry against purple slate recesses and blue shadows. Reserve warm amber for torchlight and the player visor. Use teal sparingly for safe interactables and keep enemies and hazards readable in low light. The movement course uses an original procedural backdrop, tiles, lanterns, and a provisional armored character with a red cloak.
+
+| Role | Starting colors |
+| --- | --- |
+| Recesses | `#101420`, `#222838` |
+| Platform face and lip | `#4F485B`, `#B69D82` |
+| Iron and armor | `#68627A`, `#A29AAB` |
+| Cloth | `#833D4D`, `#B85959` |
+| Warm light | `#E5AC69`, `#F5BB77` |
+| Safe marker | `#64BEB2` |
+
+## Scale and import
+
+- Use a 640 × 360 camera reference at 32 pixels per unit. Review framing at 1280 × 720 and 1920 × 1080. Standard tiles are 32 × 32. The prototype character uses a 48 × 56 frame with a consistent ground anchor.
+- Use point filtering, uncompressed sprite imports, no mipmaps, and pixel-snapped URP rendering. Keep sprite pivots consistent between animation frames.
+- Build rooms with distant architecture, mid-distance walls and bars, near props, clear solid terrain edges, and restrained foreground detail. The course uses a single painted-in-pixels backdrop. Parallax and dynamic lighting belong to the production art pass.
+- Keep attack wind-ups, hit areas, and recovery visually identifiable. Review animations at native scale, during movement, and against both light and dark backgrounds. Let gameplay timing drive cosmetic poses.
+- Production passes cover idle, run, jump, fall, landing, dash, directional attacks, weapon-specific attacks, damage, and death. The prototype contains idle, six run poses, rise, fall, and dash.
+
+Record every imported asset in the [asset manifest](ASSET_MANIFEST.md). Confirm export and usage terms before introducing third-party materials.

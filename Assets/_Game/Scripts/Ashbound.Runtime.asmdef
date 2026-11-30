@@ -1,0 +1,5 @@
+{
+  "name": "Ashbound.Runtime",
+  "rootNamespace": "Ashbound",
+  "references": ["Unity.InputSystem", "UnityEngine.UI"]
+}
