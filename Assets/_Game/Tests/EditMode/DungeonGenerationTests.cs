@@ -24,7 +24,8 @@ namespace Ashbound.Tests
             Assert.That(catalog.Length, Is.InRange(8, 10));
             foreach (var template in catalog)
                 DungeonValidation.ValidateTemplate(template);
-            Assert.That(EditorBuildSettings.scenes[0].path, Is.EqualTo("Assets/_Game/Scenes/DungeonRun.unity"));
+            Assert.That(EditorBuildSettings.scenes.Any(scene => scene.enabled &&
+                scene.path == "Assets/_Game/Scenes/DungeonRun.unity"), Is.True);
         }
 
         [Test]

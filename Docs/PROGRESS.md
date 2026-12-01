@@ -27,3 +27,7 @@ See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_
 `DungeonRun` draws on ten Forgotten Prison room templates to generate floors of eight to eleven rooms. Horizontal gates and upper and lower hatches lead to authored arrivals. Guards lock rooms until defeated. Backtracking preserves health, marks, cleared encounters, and collected supplies. The minimap reveals the current room and its neighbors as the player explores. The Lower Seal ends a run. Completion and death offer new runs, seed replay, and specific seed entry.
 
 The dungeon scene and guard prefab use the current arena's player, camera, enemy animations, and feedback. The original movement and combat development scenes remain available. See [room authoring](DUNGEON_ROOMS.md) and the [test report](TEST_REPORT.md).
+
+## Sanctuary Hall
+
+The build now opens in a safe room with the character pedestal, weapon rack, practice floor, and Forgotten Prison gate. The Exile and Straight Sword are equipped by default. Station panels suspend movement and attack input until dismissed. A short fade opens the next run. Death and completion return to a fresh hall spawn and restore starting health while retaining the selected loadout. See the [hall guide](SANCTUARY_HALL.md) and [test report](TEST_REPORT.md).

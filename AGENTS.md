@@ -17,6 +17,7 @@ The user is the creative director. Own implementation, editor setup, asset prepa
 | [Art bible](Docs/ART_BIBLE.md) | Visual standards and asset review |
 | [Architecture](Docs/ARCHITECTURE.md) | Runtime ownership and technical decisions |
 | [Dungeon rooms](Docs/DUNGEON_ROOMS.md) | Author, validate, and tune Forgotten Prison room templates |
+| [Sanctuary Hall](Docs/SANCTUARY_HALL.md) | Hub stations, starting loadouts, and scene transitions |
 | [Progress](Docs/PROGRESS.md) | Verified work and handoff |
 | [Asset manifest](Docs/ASSET_MANIFEST.md) | Origin, permitted use, and attribution |
 | [Test report](Docs/TEST_REPORT.md) | Coverage and evidence |

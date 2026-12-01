@@ -1,5 +1,9 @@
 # Asset manifest
 
+## Sanctuary Hall
+
+`Tools/generate_sanctuary_art.py` draws the four original textures in `Assets/_Game/Art/Sanctuary` with Pillow. The backdrop, pedestal, rack, and gate use 32 pixels per unit and point filtering. The character panel reuses the player's idle sprite. The weapon panel reuses the straight sword sprite, and the gate uses an existing audio cue.
+
 ## Dungeon prototype
 
 The four originals in `Assets/_Game/Art/Dungeon` are generated with Pillow by `Tools/generate_dungeon_art.py`. The gates, upper or lower hatches, seal, and supply chest use the existing prison palette, transparent backgrounds, and 32 pixels per unit. Existing stone, rim, prison backdrop, and lantern sprites form the dungeon rooms. Existing combat cues supply gate and cache sounds. No third-party assets or paid generation were used for this milestone.

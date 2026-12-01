@@ -1,5 +1,9 @@
 # Art bible
 
+## Sanctuary Hall
+
+Warm torch pools, tall stone arches, and brass fixtures distinguish the safe hub from the cooler prison. The character pedestal, timber weapon rack, and broad brass-marked gate remain distinct at gameplay zoom. These props use the existing 32-pixel density.
+
 ## Dungeon wayfinding
 
 Modular stone, a contrasting lip, and prison bays carry the same 32-pixel density as the fighters. Brass identifies horizontal gates and supplies. Teal identifies vertical transitions. Guard locks tint gates red, and the minimap frames the current room in brass. A distinct seal marks the floor exit.

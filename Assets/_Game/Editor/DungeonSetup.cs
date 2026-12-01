@@ -19,7 +19,8 @@ namespace Ashbound.Editor
         private const string GuardPrefabPath = "Assets/_Game/Prefabs/DungeonGuard.prefab";
 
         [MenuItem("Ashbound/Build Windows Dungeon Prototype")]
-        public static void BuildWindows() => MovementPrototypeSetup.BuildScene(ScenePath, "Builds/Dungeon/Ashbound.exe");
+        public static void BuildWindows() =>
+            MovementPrototypeSetup.BuildScenes(new[] { ScenePath, SanctuarySetup.ScenePath }, "Builds/Dungeon/Ashbound.exe");
 
         [MenuItem("Ashbound/Validate Dungeon Templates")]
         public static void ValidateTemplates()
@@ -71,8 +72,7 @@ namespace Ashbound.Editor
             ui.run = run;
 
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save dungeon scene.");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }
-                .Concat(EditorBuildSettings.scenes.Where(item => item.path != ScenePath)).ToArray();
+            SanctuarySetup.RegisterScene(ScenePath);
             AssetDatabase.SaveAssets();
         }
 

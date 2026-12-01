@@ -1,5 +1,11 @@
 # Known issues and release gaps
 
+## Sanctuary Hall
+
+- Selection lives for the current application session. Permanent unlocks and save data are scheduled for later milestones.
+- The practice floor supports the existing move set and attack effects. A training target and production audio ambience are future additions.
+- Subjective controller feel and accessibility of the temporary station panels still need hands-on review.
+
 ## Movement and combat polish pass
 
 - **Manual interactive playtest**: Automated tests and live Editor Play Mode script runs verified state transitions, frame captures, recoil, knockback, pogo, hit-stop buffering, and guard AI behaviors, and the standalone Windows executable passed a hidden startup smoke test. A human hands-on mouse/keyboard and physical controller playtest is still recommended to evaluate subjective feel, audio volume mix, and multi-guard pressure tuning.

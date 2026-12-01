@@ -61,6 +61,13 @@ namespace Ashbound.Combat
 
         private void Awake() => Current = maximum;
 
+        public void InitializeStartingHealth(int value)
+        {
+            maximum = Mathf.Max(1, value);
+            Current = maximum;
+            immuneUntil = 0;
+        }
+
         public void Protect(float seconds) => immuneUntil = Mathf.Max(immuneUntil, Time.time + seconds);
 
         public bool Receive(Strike strike)

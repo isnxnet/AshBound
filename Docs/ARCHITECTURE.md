@@ -16,6 +16,12 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 ## Version 0.1 architecture
 
+### Sanctuary and starting loadout
+
+`SanctuaryHall` handles nearby actions and modal input. Reusable `ProximityInteractable` components connect the pedestal, rack, and gate through UnityEvents. The hall and dungeon recognize the same interaction input. `CharacterDefinition` holds portrait, starting health, movement, and default equipment. The existing `SwordDefinition` carries the weapon's presentation and tuning.
+
+`StartingLoadout` holds the selected definition pair for the current application session. Single-scene loads recreate the player, camera, and feedback. The dungeon applies the pair before opening its starting room. Returning after death or victory discards the dungeon instance and reapplies the loadout at the hall spawn. See [Sanctuary Hall](SANCTUARY_HALL.md).
+
 ### Combat foundation and polish
 
 `CombatHealth` owns faction, health, healing, immunity queries, damage, and death events. A `Strike` carries source, damage, legacy impulse, normalized strike direction, knockback force, contact point, and pogo/heavy flags. Each fighter has a `Hurtbox` on its body collider. `MeleeHitbox` queries the visible slash footprint only during active frames, computes contact points for directional VFX, remembers struck targets per swing, and drives `SlashEffect` frame sequences.

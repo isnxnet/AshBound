@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added Sanctuary Hall as the launch scene with a character pedestal, weapon rack, and dungeon entrance.
+- Added starting loadout selection and return-to-hall flow after death or completion.
+
 - Added a seeded Forgotten Prison dungeon with ten room templates, optional treasure and refuge branches, occasional combat shortcuts, and horizontal and vertical transitions.
 - Added encounter locks, persistent room and pickup state, an exploration minimap, and a complete run loop with seed replay.
 

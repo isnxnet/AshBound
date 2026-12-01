@@ -46,6 +46,8 @@ namespace Ashbound.Player
 
         public void SetFacingLocked(bool locked) => facingLocked = locked;
 
+        public void UseSettings(MovementSettings movement) => settings = movement;
+
         public void ApplyImpulse(Vector2 impulse)
         {
             ApplyDamageKnockback(impulse, settings != null ? settings.hurtControlLock : 0.16f);

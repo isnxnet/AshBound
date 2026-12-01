@@ -44,7 +44,7 @@ namespace Ashbound.Dungeon
             for (int i = 0; i < run.player.maximum; i++)
                 Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
             string status = run.State.Locked ? $"Guards  {run.State.EnemiesRemaining}" :
-                run.Current.Kind == RoomKind.Start ? "Find the lower seal" : "Straight sword";
+                run.Current.Kind == RoomKind.Start ? "Find the lower seal" : run.EquippedWeapon.DisplayName;
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
 
             DrawMap(new Rect(width - (expanded ? 385 : 249), 20, expanded ? 363 : 227, expanded ? 302 : 181));
@@ -85,8 +85,9 @@ namespace Ashbound.Dungeon
                 GUI.Label(new Rect(box.x + 28, box.y + 77, 410, 28),
                     $"{run.EncountersCleared} encounters   ·   {run.Marks} marks   ·   {duration}", text);
                 GUI.Label(new Rect(box.x + 28, box.y + 109, 410, 24), $"Seed {run.Graph.Seed}", muted);
-                if (GUI.Button(new Rect(box.x + 28, box.y + 149, 195, 37), "New run", button)) run.Restart();
-                if (GUI.Button(new Rect(box.x + 235, box.y + 149, 195, 37), "Replay seed", button)) run.Restart(run.Graph.Seed);
+                if (GUI.Button(new Rect(box.x + 28, box.y + 149, 147, 37), "Return to Hall", button)) run.ReturnToHall();
+                if (GUI.Button(new Rect(box.x + 184, box.y + 149, 121, 37), "Quick restart", button)) run.Restart();
+                if (GUI.Button(new Rect(box.x + 313, box.y + 149, 117, 37), "Replay seed", button)) run.Restart(run.Graph.Seed);
                 DrawSeedInput(box.x + 28, box.y + 205);
             }
 

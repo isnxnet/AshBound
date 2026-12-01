@@ -1,6 +1,7 @@
 using System.Collections;
 using Ashbound.Combat;
 using Ashbound.Player;
+using Ashbound.Sanctuary;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -42,6 +43,7 @@ namespace Ashbound.Dungeon
         public float Fade { get; private set; }
         public float Elapsed { get; private set; }
         public string Notice { get; private set; }
+        public SwordDefinition EquippedWeapon => sword.weapon;
         public bool Ended => Completed || !player.Alive;
         public RoomRuntimeState StateFor(DungeonNode node) => states[node.Id];
 
@@ -58,6 +60,8 @@ namespace Ashbound.Dungeon
             sword = player.GetComponent<PlayerSword>();
             controls = player.GetComponent<PlayerControls>();
             body = player.GetComponent<Rigidbody2D>();
+            var loadout = StartingLoadout.Selected;
+            if (loadout.Valid) loadout.Apply(player);
             int? commandSeed = launched ? null : ReadCommandSeed();
             int seed = nextSeed ?? commandSeed ?? NewSeed();
             nextSeed = null;
@@ -68,6 +72,8 @@ namespace Ashbound.Dungeon
             states = new RoomRuntimeState[Graph.Rooms.Count];
             for (int i = 0; i < states.Length; i++) states[i] = new RoomRuntimeState();
             Load(Graph.Start, null);
+            if (StartingLoadout.ConsumeDungeonEntry())
+                StartCoroutine(RevealEntry());
         }
 
         private static int NewSeed()
@@ -92,7 +98,7 @@ namespace Ashbound.Dungeon
             if (Notice != null && Time.unscaledTime >= noticeUntil) Notice = null;
             if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.selectButton.wasPressedThisFrame == true)
                 Restart();
-            if (Keyboard.current?.eKey.wasPressedThisFrame == true || Gamepad.current?.buttonNorth.wasPressedThisFrame == true)
+            if (InteractionInput.Pressed)
                 Interact();
         }
 
@@ -186,10 +192,25 @@ namespace Ashbound.Dungeon
             Destroy(view.gameObject);
             Load(destination, arrival);
             yield return Curtain(0f);
-            body.simulated = true;
-            motor.enabled = controls.enabled = sword.enabled = true;
+            RestorePlayer();
             view.GuardRoot.gameObject.SetActive(true);
             Transitioning = false;
+        }
+
+        private IEnumerator RevealEntry()
+        {
+            Transitioning = true;
+            Fade = 1f;
+            FreezePlayer();
+            yield return Curtain(0f);
+            RestorePlayer();
+            Transitioning = false;
+        }
+
+        private void RestorePlayer()
+        {
+            body.simulated = true;
+            motor.enabled = controls.enabled = sword.enabled = true;
         }
 
         private IEnumerator Curtain(float target)
@@ -250,6 +271,22 @@ namespace Ashbound.Dungeon
             reloading = true;
             nextSeed = seed;
             SceneManager.LoadSceneAsync(gameObject.scene.name);
+        }
+
+        public bool ReturnToHall()
+        {
+            if (!Ended || reloading || Transitioning ||
+                !Application.CanStreamedLevelBeLoaded(SanctuaryHall.SceneName)) return false;
+            reloading = true;
+            FreezePlayer();
+            StartCoroutine(LeaveForHall());
+            return true;
+        }
+
+        private IEnumerator LeaveForHall()
+        {
+            yield return Curtain(1f);
+            yield return SceneManager.LoadSceneAsync(SanctuaryHall.SceneName);
         }
     }
 }

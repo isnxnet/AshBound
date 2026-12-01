@@ -5,6 +5,12 @@ namespace Ashbound.Combat
     [CreateAssetMenu(menuName = "Ashbound/Straight Sword")]
     public sealed class SwordDefinition : ScriptableObject
     {
+        [Header("Presentation")]
+        public string displayName = "Straight Sword";
+        [TextArea] public string description;
+        public Sprite icon;
+        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+
         [Header("Damage & Timing")]
         [Min(1)] public int damage = 2;
         [Min(0f)] public float windup = 0f;

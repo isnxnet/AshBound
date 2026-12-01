@@ -1,5 +1,23 @@
 # Test report
 
+## Sanctuary Hall
+
+Unity 6000.6.11f1 compiled the hall and run integration with zero script errors and warnings. The suite passed **4/4 Edit Mode tests and 34/34 Play Mode tests**, including the 30 movement, combat, and dungeon regressions and the 1,000-seed graph check.
+
+| Check | Evidence |
+| --- | --- |
+| Initial scene and authored defaults | The enabled build entry at index zero opened the hall. The Exile and Straight Sword came from the existing movement, health, and weapon assets. |
+| Safe practice | Simulated keyboard and mouse input exercised running, jumping, air jumping, dash, and an upward swing. Movement animation states advanced and hall health stayed full. |
+| Station selection | Prompts appeared in range. The character and weapon panels showed the current option. A simultaneous interaction and mouse press did not start a sword swing. Escape and Enter restored input. |
+| Loadout transfer | Temporary test definitions with distinct settings verified that dungeon startup applied the selected character health, movement asset, and sword. The shipped catalog contains one character and one weapon. |
+| Repeat runs | The first scripted run entered a combat room, cleared it, collected a chest, died, and returned to the hall. The second entered with a fresh seed and empty run rewards, reached the Lower Seal, and returned after completion. Both returns restored starting health and the selected loadout with one player and camera. |
+
+Inspected 1280 × 720 Game View captures of the hall, both selection cards, the gate prompt, dungeon entry, and the death screen. Scripted inspection entered the dungeon and returned to the hall with five health. The completion and repeat-run checks used direct damage to clear encounters and the normal door and gate actions. The console reported no new runtime errors. Hands-on controller response and station panel accessibility remain open.
+
+The visual review scored palette consistency, sprite uniformity, outline depth, fighter silhouettes, HUD readability, and feedback visibility at 4/5 each. The final pass brought the full gate into the launch frame and added the directional-aim shortcut to the practice HUD.
+
+Unity reported a successful Windows x64 build at `Builds/Sanctuary/Ashbound.exe` with 140,805,479 bytes of output. The standalone process initialized graphics and input and remained responsive after seven seconds in a hidden startup check. The package includes both hall and dungeon levels. Existing AI Inference shader variant warnings appeared during the build.
+
 ## Dungeon foundation
 
 Unity 6000.6.11f1 compiled with zero script errors and warnings. The suite passed **3/3 Edit Mode tests and 30/30 Play Mode tests**, including all 24 movement and combat regressions.

@@ -30,14 +30,18 @@ namespace Ashbound.Editor
             => BuildScene(ScenePath, BuildPath);
 
         internal static void BuildScene(string scenePath, string buildPath)
+            => BuildScenes(new[] { scenePath }, buildPath);
+
+        internal static void BuildScenes(string[] scenePaths, string buildPath)
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
-                throw new InvalidOperationException($"Missing scene {scenePath}.");
+            foreach (string scenePath in scenePaths)
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
+                    throw new InvalidOperationException($"Missing scene {scenePath}.");
 
             Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { scenePath },
+                scenes = scenePaths,
                 locationPathName = buildPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -106,8 +110,7 @@ namespace Ashbound.Editor
 
                 if (!EditorSceneManager.SaveScene(scene, ScenePath))
                     throw new InvalidOperationException("Unity could not save the movement course.");
-                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }
-                    .Concat(EditorBuildSettings.scenes.Where(item => item.path != ScenePath)).ToArray();
+                SanctuarySetup.RegisterScene(ScenePath);
                 PlayerSettings.productName = "Ashbound";
                 PlayerSettings.defaultScreenWidth = 1280;
                 PlayerSettings.defaultScreenHeight = 720;

@@ -132,8 +132,7 @@ namespace Ashbound.Editor
             if (!EditorSceneManager.SaveScene(scene))
                 throw new Exception("Could not save arena.");
 
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }
-                .Concat(EditorBuildSettings.scenes.Where(s => s.path != ScenePath)).ToArray();
+            SanctuarySetup.RegisterScene(ScenePath);
             AssetDatabase.SaveAssets();
         }
 
