@@ -6,65 +6,157 @@ namespace Ashbound.Combat
     public sealed class MeleeHitbox : MonoBehaviour
     {
         public SpriteRenderer slash;
+        public Sprite[] horizontalSlashFrames;
+        public Sprite[] domeSlashFrames;
         public float originHeight = 0.8f;
+
         private readonly HashSet<CombatHealth> struck = new();
-        private readonly List<Collider2D> overlaps = new(12);
+        private readonly List<Collider2D> overlaps = new(16);
         private readonly ContactFilter2D filter = new() { useTriggers = true };
         private CombatHealth owner;
-        private Vector2 direction, size;
+        private SlashEffect slashEffect;
+        private Vector2 direction;
+        private Vector2 size;
         private float reach;
+        private float angle;
+
         public bool Active { get; private set; }
         public Vector2 Origin => (Vector2)transform.position + Vector2.up * originHeight;
-        private Vector2 Center => Origin + direction * (reach * 0.5f);
+        private Vector2 Center => Origin + direction * (reach * 0.5f + (direction == Vector2.down ? 0.08f : 0f));
 
-        private void Awake() => owner = GetComponent<CombatHealth>();
-
-        public void Begin(Vector2 aim, float length, float width, bool reverse = false)
+        public struct HitResult
         {
+            public int HitCount;
+            public bool KilledAny;
+            public Vector2 LastHitPoint;
+        }
+
+        private void Awake()
+        {
+            owner = GetComponent<CombatHealth>();
+            EnsureSlashEffect();
+        }
+
+        private void EnsureSlashEffect()
+        {
+            if (slashEffect == null && slash != null)
+            {
+                slashEffect = slash.GetComponent<SlashEffect>();
+                if (slashEffect == null)
+                    slashEffect = slash.gameObject.AddComponent<SlashEffect>();
+                slashEffect.Setup(slash);
+            }
+        }
+
+        public void Begin(
+            Vector2 aim,
+            float length,
+            float width,
+            bool reverse = false,
+            float visualDuration = 0.14f,
+            Color? tint = null)
+        {
+            EnsureSlashEffect();
             struck.Clear();
-            direction = aim;
+            direction = aim.sqrMagnitude > 0.001f ? aim.normalized : Vector2.right;
             reach = length;
             size = new Vector2(length, width);
-            slash.transform.position = Center;
-            slash.transform.rotation = Quaternion.Euler(0, 0, Vector2.SignedAngle(Vector2.right, aim));
-            slash.transform.localScale = new Vector3(length / slash.sprite.bounds.size.x,
-                width / slash.sprite.bounds.size.y, 1);
-            slash.flipY = reverse;
-            slash.enabled = Active = true;
+            angle = Vector2.SignedAngle(Vector2.right, direction);
+            Active = true;
+
+            if (slash == null)
+                return;
+
+            bool useDome = Mathf.Abs(direction.y) > 0.5f && domeSlashFrames != null && domeSlashFrames.Length > 0;
+            Sprite[] frames = useDome
+                ? domeSlashFrames
+                : (horizontalSlashFrames != null && horizontalSlashFrames.Length > 0
+                    ? horizontalSlashFrames
+                    : new[] { slash.sprite });
+
+            if (slashEffect != null)
+            {
+                slashEffect.Play(
+                    frames,
+                    Center,
+                    angle,
+                    size,
+                    reverse,
+                    visualDuration,
+                    tint ?? Color.white);
+            }
+            else
+            {
+                slash.transform.position = Center;
+                slash.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                slash.transform.localScale = new Vector3(
+                    length / Mathf.Max(0.01f, slash.sprite.bounds.size.x),
+                    width / Mathf.Max(0.01f, slash.sprite.bounds.size.y),
+                    1f);
+                slash.flipY = reverse;
+                slash.enabled = true;
+            }
         }
 
         public bool Sample(int damage, float shove)
         {
-            if (!Active || !owner.Alive)
-                return false;
-            Physics2D.OverlapBox(Center, size, slash.transform.eulerAngles.z, filter, overlaps);
-            bool hit = false;
-            foreach (var collider in overlaps)
-            {
-                if (!collider.TryGetComponent<Hurtbox>(out var hurt) || struck.Contains(hurt.Health))
-                    continue;
-                if (direction == Vector2.down && collider.bounds.center.y >= Origin.y)
-                    continue;
-                if (hurt.Health.Receive(new Strike(owner, damage, direction * shove + Vector2.up * 1.8f)))
-                {
-                    struck.Add(hurt.Health);
-                    hit = true;
-                }
-            }
-            return hit;
+            return SampleHits(damage, shove).HitCount > 0;
         }
 
-        public void End()
+        public HitResult SampleHits(int damage, float shove, bool isPogo = false, bool isHeavy = false)
+        {
+            HitResult result = default;
+            if (!Active || owner == null || !owner.Alive)
+                return result;
+
+            Physics2D.OverlapBox(Center, size, angle, filter, overlaps);
+            for (int i = 0; i < overlaps.Count; i++)
+            {
+                Collider2D col = overlaps[i];
+                if (!col.TryGetComponent<Hurtbox>(out var hurt) || hurt.Health == null || struck.Contains(hurt.Health))
+                    continue;
+
+                if (direction == Vector2.down && col.bounds.min.y > Origin.y + 0.12f)
+                    continue;
+
+                Vector2 probePoint = Origin + direction * (reach * 0.45f);
+                Vector2 hitPoint = col.ClosestPoint(probePoint);
+                if ((hitPoint - probePoint).sqrMagnitude < 0.0001f)
+                    hitPoint = col.bounds.center;
+
+                Vector2 legacyImpulse = direction * shove + Vector2.up * 1.8f;
+                var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy);
+                if (hurt.Health.Receive(strike))
+                {
+                    struck.Add(hurt.Health);
+                    result.HitCount++;
+                    result.LastHitPoint = hitPoint;
+                    if (!hurt.Health.Alive)
+                        result.KilledAny = true;
+                }
+            }
+
+            return result;
+        }
+
+        public void End(bool hideSlashImmediately = false)
         {
             Active = false;
-            slash.enabled = false;
+            if (hideSlashImmediately)
+            {
+                if (slashEffect != null)
+                    slashEffect.Stop();
+                else if (slash != null)
+                    slash.enabled = false;
+            }
         }
 
         private void OnDrawGizmosSelected()
         {
-            if (!Active) return;
+            if (!Active)
+                return;
             Gizmos.color = Color.yellow;
-            Gizmos.matrix = Matrix4x4.TRS(Center, slash.transform.rotation, Vector3.one);
+            Gizmos.matrix = Matrix4x4.TRS(Center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
             Gizmos.DrawWireCube(Vector3.zero, size);
         }
     }

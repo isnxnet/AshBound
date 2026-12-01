@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: PrisonMovement
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Player.MovementSettings
   runSpeed: 8
-  groundAcceleration: 75
-  groundDeceleration: 90
-  airAcceleration: 54
-  airDeceleration: 36
+  groundAcceleration: 98
+  groundDeceleration: 125
+  airAcceleration: 70
+  airDeceleration: 58
   jumpSpeed: 12
   airJumpSpeed: 11
   jumpReleaseMultiplier: 0.48
   riseGravity: 30
-  fallGravity: 42
+  fallGravity: 44
   maximumFallSpeed: 20
-  coyoteTime: 0.1
+  coyoteTime: 0.11
   jumpBufferTime: 0.12
   dashSpeed: 19
   dashDuration: 0.16
   dashCooldown: 0.26
+  hurtControlLock: 0.16
+  hurtHorizontalDrag: 24
   groundNormalMinimum: 0.64

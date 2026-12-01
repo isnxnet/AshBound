@@ -5,31 +5,34 @@
 | Component | Responsibility |
 | --- | --- |
 | `PlayerControls` | Read the dedicated Input System asset and forward intent to the motor. R routes to the course restart. |
-| `PlayerMotor` | Update a dynamic, continuous Rigidbody2D in fixed steps. Use capsule contact normals on the terrain layer for grounding and dash obstruction. Own coyote time, jump buffering and release, air jumps, dash, velocity and respawn state. |
-| `MovementSettings` | Store acceleration, jump, gravity, and dash tuning in an editable ScriptableObject. |
-| `MovementVisual` | Read motor state for facing and sprite poses. Own cosmetic playback timing. |
-| `CourseCamera` | Track interpolated movement, ease within world bounds, and snap immediately on respawn. URP provides the pixel-perfect camera. |
+| `PlayerMotor` | Update a dynamic, continuous Rigidbody2D in fixed steps. Use capsule contact normals on the terrain layer for grounding and dash obstruction. Own coyote time, jump buffering and release, air jumps, dash, attack recoil windows, damage knockback lock, landing events, and respawn state. |
+| `MovementSettings` | Store acceleration, jump, gravity, dash, and hurt knockback tuning in an editable ScriptableObject. |
+| `MovementVisual` | Drive the player `Animator` (`AshboundPlayer.controller`) with zero-duration state transitions, facing flip, landing compression, combat poses, hit-flash shader properties, and post-hit invulnerability blinking. |
+| `CourseCamera` | Track interpolated player movement with look-ahead in `LateUpdate`, clamp to room bounds, apply directional hit impulse and Perlin shake, and snap immediately on respawn. URP `PixelPerfectCamera` handles `PixelSnapping` at render time. |
 | `MovementCourse` | Track the test course checkpoint and exit, reset fallen players, and update the small course HUD. |
-| `MovementPrototypeSetup` | Import 32 PPU sprites, save the player prefab and course, and produce the Windows test build. Runs only in the Editor. |
+| `MovementPrototypeSetup` | Import 32 PPU sprites, generate the player `AnimatorController`, clips, and `SpriteHitFlash` material, save the player prefab and course, and produce the Windows test build. Runs only in the Editor. |
 
 Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can be placed in further test scenes. Its optional course reference is assigned on the scene instance. Keep gameplay authority in physics and carry frame-based input edges into the fixed-step update.
 
 ## Version 0.1 architecture
 
-### Combat foundation
+### Combat foundation and polish
 
-`CombatHealth` owns faction, health, healing, immunity, damage, and death events. A `Strike` carries source, damage, and impulse. Each fighter has a `Hurtbox` on its body collider. `MeleeHitbox` queries the visible slash footprint only during active frames and remembers successful targets until the next swing.
+`CombatHealth` owns faction, health, healing, immunity queries, damage, and death events. A `Strike` carries source, damage, legacy impulse, normalized strike direction, knockback force, contact point, and pogo/heavy flags. Each fighter has a `Hurtbox` on its body collider. `MeleeHitbox` queries the visible slash footprint only during active frames, computes contact points for directional VFX, remembers struck targets per swing, and drives `SlashEffect` frame sequences.
 
-`PlayerSword` reads attack input, buffers the next swing, and samples the hitbox in fixed steps. The shared `StraightSword.asset` controls damage, timing, range, knockback, finisher reach, and pogo speed. The motor retains movement authority and emits a dash-start event. The player sword's dash immunity is capped by the dash duration. The character's health component sets post-hit immunity separately.
+`PlayerSword` reads attack input, buffers follow-up swings across hit-stop and recovery windows, activates the hitbox immediately (`windup = 0`), locks facing only during the active swing, applies one-per-swing horizontal recoil or downward pogo bounce on confirmed hits, and triggers prioritized global impact feedback. The shared `StraightSword.asset` exposes timing, directional hitbox geometry, enemy knockback, player recoil, pogo speed, hit-stop durations, and camera impulse/shake.
 
-`PrisonGuard` owns patrol, approach, wind-up, strike, recovery, stagger, and death. Each guard exposes sight, speed, range, attack timings, and damage in the Inspector. Terrain probes govern its movement near walls and ledges. `CombatFeedback` controls hit-stop, camera shake, particles, afterimages, and sound. `CombatRoom` counts deaths and reloads the scene on restart. `CombatHud` displays room state and exposes the restart button.
+`PrisonGuard` owns a tactical state machine (`Idle`, `Patrol`, `Alert`, `Approach`, `Position`, `Telegraph`, `Attack`, `Recovery`, `Stagger`, `Dead`). Line-of-sight checks ignore thin drop-off ledges beneath the guard's feet while blocking sight through solid walls. Guards pursue across ledges, jump toward reachable elevated platforms, decelerate directional knockback smoothly, resist infinite stunlock via a poise counter, and coordinate peer spacing and staggered telegraph timing across the three-guard encounter.
 
-| Inspector location | Starting balance |
+`CombatFeedback` owns a 6-voice `AudioSource` pool (preventing pitch-bleed and multi-hit clipping), non-stacking `Time.timeScale = 0` hit-stop, directional hit-cross/spark bursts, dash afterimages, and camera impulse calls. `CombatRoom` counts deaths and reloads the scene on restart. `CombatHud` displays room state and exposes the restart button.
+
+| Inspector location | Tuned balance |
 | --- | --- |
-| StraightSword asset | 2 damage, 1.85 units reach, 0.20 extra reach on the return cut, 45 ms wind-up, 110 ms active, 150 ms recovery, 150 ms input buffer, 11.5 units/s pogo |
-| Player instance | 5 health, 650 ms post-hit immunity, up to 130 ms dash immunity |
-| Guard instances | 6 health, 1 damage, 1.55 units reach, 580 ms anticipation, 140 ms active, 680 ms recovery, 190 ms stagger |
-| Gallery encounter | 36 ms hit-stop, 0.06 units of camera shake, six sparks on hit and twelve on death |
+| `PrisonMovement.asset` | 8 u/s run, 98/125 ground accel/decel, 70/58 air accel/decel, 12 u/s jump, 11 u/s air jump, 30/44 rise/fall gravity, 19 u/s dash (0.16s, 0.26s cooldown), 0.16s hurt lock |
+| `StraightSword.asset` | 2 damage, 0 ms wind-up, 100 ms active, 130 ms recovery, 250 ms buffer, 2.05×1.15 horiz (+0.15 finisher), 1.95×1.28 up/down, 7.6 horiz / 3.8 up / 3.0 down knockback, 4.6 recoil (65 ms lock), 12.2 u/s pogo, 38/48/75 ms hit-stop (hit/pogo/kill) |
+| Player instance | 5 health, 650 ms post-hit immunity, up to 150 ms dash immunity |
+| Guard instances | 6 health, 1 damage, 8.0 u sight, ~3.34–3.83 u/s speed, 1.65×0.92 reach, 250–310 ms anticipation, 110 ms active (3.4 u/s lunge), 360 ms recovery, 220 ms cooldown, 180 ms stagger, 30 u/s² knockback decel, 3-hit poise |
+| Gallery encounter | 6-voice pooled audio with ±4–6% pitch jitter, 8 directional sparks + hit-cross on impact, 16 sparks + collapse on death |
 
 - Add damage, health, hit detection, weapon behavior, enemies, and effect dispatch as separate components. Represent weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
 - Generate a seeded room graph before selecting room templates or instantiating a scene. Validate topology, ports, and spawn and exit access. Keep room identity and mutable encounter state outside instantiated visuals so revisits preserve rewards and cleared doors.

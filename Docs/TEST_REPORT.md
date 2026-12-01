@@ -1,62 +1,43 @@
 # Test report
 
-## Combat foundation
+## Combat, movement, and AI polish pass
 
-Unity 6000.6.11f1 compiled the scripts with zero errors and zero warnings. The final verification passed **1/1 Edit Mode test and 17/17 Play Mode tests**. The input regression tests temporarily route simulated devices to the player when the Test Runner has focus and restore the original routing afterward.
+Unity 6000.6.11f1 compiled all scripts and shaders with **zero errors** and **zero script warnings**. After the final edits and scene regeneration (`CombatArena.unity` and `MovementCourse.unity`), the automated suite passed **1/1 Edit Mode test and 22/22 Play Mode tests**:
 
-Inspected 1280 × 720 Game View captures of the starting HUD, a guard winding up, the player's death from repeated guard attacks, and Room Cleared. For the clear-screen capture, the Editor applied lethal strikes through the shared damage component. A separate automated test positioned the player beside each stationary guard and defeated all three using the sword. Other tests exercised the active guard AI. Reloading the room restored five health and three guards.
+- **Edit Mode (`Ashbound.EditModeTests`)**: `1/1` passed (`CombatBuildEntryAndSwordDefinitionAreAvailable`).
+- **Play Mode (`Ashbound.PlayModeTests`)**: `22/22` passed (`8/8` `MovementCourseTests` + `14/14` `CombatArenaTests`).
 
-The Windows x64 build succeeded and Unity reported 138,591,383 bytes of output. A hidden standalone launch remained responsive after seven seconds with graphics and input initialized. Gameplay interaction and the end screens were exercised in Play Mode. The Windows build log contains compute-shader variant warnings from Unity's installed AI Inference package. No combat script uses those kernels.
+### Automated combat & movement checks exercised
 
-The Edit Mode asset test checks the combat build entry and the sword's timing and damage settings. The Play Mode assembly includes the eight movement regressions and nine combat checks.
+| Check | Outcome | Evidence exercised |
+| --- | --- | --- |
+| Health & immunity | Passed | Friendly damage rejection, damage, post-hit immunity, healing, and max-health cap |
+| Moving attack & combo | Passed | Virtual keyboard + mouse input during running swing, single hit per swing, and chained finisher |
+| Duplicate-hit prevention | Passed | Repeated hitbox sampling against the same guard with immunity disabled and after end |
+| Horizontal recoil & knockback | Passed | Player backward recoil on hit, guard stagger state, and guard horizontal knockback displacement |
+| Miss recoil suppression | Passed | Missing an attack in empty air produces zero player recoil |
+| Upward slash | Passed | Elevated guard receives upward sword damage |
+| Downward pogo & miss | Passed | Missing downward attack keeps falling; mid-body downward hit damages guard, bounces player, and restores air jump & dash |
+| Hit-stop input buffering | Passed | Attack queued during `Time.timeScale == 0` hit-stop fires chained finisher once time resumes |
+| Guard telegraph & recovery | Passed | Faster telegraph precedes damage and transitions cleanly into recovery |
+| Dash i-frames | Passed | Timed dash dodges guard attack and post-dash immunity expires cleanly |
+| Guard elevated pursuit | Passed | Elevated guard on Watch platform drops down onto the floor when player approaches below |
+| Multi-guard coordination | Passed | Two converging guards avoid stacking on the same coordinate and do not initiate telegraphs on the same frame |
+| Room clear & restart | Passed | Defeating all three guards clears the room; restart restores 5 health and 3 guards |
+| Player death & restart | Passed | Lethal damage disables controls/motor/sword until restart |
+| Movement regressions (8 tests) | Passed | Keyboard/gamepad bindings, variable jump height, coyote time, buffered landing jump, air-dash recharge, wall dash stop + camera recenter, checkpoint respawn & breach traversal, and starting ledges |
 
-| Combat check | Evidence exercised in the saved arena |
-| --- | --- |
-| Health and healing | Friendly damage rejection, health reduction, post-hit immunity, healing, and the maximum health cap |
-| Moving sword attack | Virtual keyboard and mouse input during a grounded swing, guard damage, and chained finisher selection |
-| Duplicate hits | Repeated samples against the same guard with its immunity disabled, plus sampling after the active window |
-| Upward attack | An elevated guard takes sword damage |
-| Downward attack | A miss keeps falling and a successful strike damages the guard and bounces the player |
-| Guard timing | Anticipation before damage and recovery after the active strike |
-| Dash defense | A dash through an incoming guard strike, followed by successful damage after its immunity expires |
-| Room clear | Sword strikes defeat each guard once, lower the counter to zero, and allow a fresh encounter |
-| Player death | Lethal damage disables movement and attacks. Restart restores five health and three guards |
+### Live Play Mode visual & runtime inspection
 
-The first combat run exposed a stale ground contact immediately after teleporting the player for a downward attack. The motor now discards the previous contact set for one fixed step after repositioning. Manual feel, hardware gamepad input, and subjective audio balance still need a playtest.
+Entered Play Mode in the Unity Editor (`CombatArena.unity`), verified `Time.frameCount` advancing (`playerLoopTicking: true`), executed scripted run/attack/pogo/up-slash sequences, and inspected captured 1280 × 720 Game View frames (`baseline`, `live_start`, `live_hit_impact`, `live_pogo_hit`, `live_up_slash`):
 
-## Movement milestone compilation
+- Verified removal of the static floating idle sword, clean 48 × 56 player poses, animated directional horizontal crescent and dome slash sequences, crimson guard cleave arcs, bright white `SpriteHitFlash` activation, and hit-cross spark bursts.
+- Live inspection caught two issues that were subsequently fixed and re-verified: `PrisonGuard.sight` (`9.5` -> `8.0`) so Guard 1 does not immediately sprint to player spawn before player input, and `CombatHud` bottom bar compacting + guard hitbox `originHeight` (`0.95`) alignment.
 
-Unity 6000.6.11f1 compiled the project with zero reported compilation errors or warnings after the final scene changes.
+### Standalone Windows build
 
-## Play Mode
+`Ashbound.Editor.CombatArenaSetup.BuildWindows` succeeded (`Builds/Combat/Ashbound.exe`, `139,072,307` bytes reported by Unity). The build log contains only pre-existing compute-shader variant warnings from `com.unity.ai.inference` (`ConvGeneric.compute`), which no Ashbound runtime code uses. A 4-second standalone launch smoke test remained alive (`aliveAfter4s=True`) without crashing.
 
-The final run of `Ashbound.Tests.MovementCourseTests` passed **8 of 8** tests in the Unity Editor. The fixture loads the saved scene via Unity's SceneManager and runs the normal 2D physics simulation. Its keyboard test queues Input System events, and the other tests supply motor input on fixed-step boundaries.
+### Limitations
 
-| Check | Outcome |
-| --- | --- |
-| Keyboard bindings | Move, jump, dash, and restart succeeded through the configured actions. |
-| Jump height | Releasing early reduced the apex. |
-| Coyote time | Jumping just beyond a ledge preserved the air jump. |
-| Buffered jump | A press before landing executed on contact after both jumps were spent. |
-| Air dash | Dash became available again after landing. |
-| Collision and camera | A continuous Rigidbody2D dash stopped at the wall. Restart returned the camera to the start. |
-| Starting traversal | The arrival ledges led to the checkpoint. |
-| Checkpoint and exit | Falling returned the player to the checkpoint. The jump, air jump, and dash crossed the breach, and the exit completed the course. |
-
-The first test run found missing settings and input references on the serialized prefab. The editor script now resolves those assets after opening the empty scene, and the regenerated prefab retains both references.
-
-## Visual inspection
-
-Verified advancing frames in Play Mode and inspected a 1280 × 720 capture with the status and controls HUD, character, background, and terrain. The initial capture exposed borders around the play area. The final capture filled the 16:9 view and the console reported no new runtime errors.
-
-## Windows executable
-
-Unity's Windows x64 build succeeded and reported 138,569,303 bytes of output. A separate process launched `Builds/Movement/Ashbound.exe` and remained responsive through a six-second startup check. Its log confirmed engine startup, Direct3D 12 device creation, and Input System initialization. The process was launched hidden for this smoke test. Course traversal was verified in the Editor.
-
-## Remaining checks
-
-A physical controller and a hands-on movement feel and accessibility pass are pending. The [known issues](KNOWN_ISSUES.md) document lists the remaining Version 0.1 acceptance criteria.
-
-## Tool references
-
-Unity skill references consulted include `unity-cli.md`, `editors-install.md`, `build-run-test.md`, `version-control.md`, `integration-advanced.md`, `playmode-verification-loop.md`, `unity-pipeline.md`, `legacy-2d-physics.md`, and `configure-2d-pixel-perfect.md`. Camera framing follows the [Unity 6.6 Pixel Perfect Camera reference](https://docs.unity.com/en-us/engine/6000.6/manual/unity2d/2d-urp/2d-pixelperfect/ref).
+Automated tests and scripted Play Mode checks verify physics, state transitions, hit-stop buffering, recoil/knockback mechanics, and visual frame output, but cannot verify subjective human feel, audio mix balance across hardware speakers, or physical controller feel. A hands-on playtest with `Builds/Combat/Ashbound.exe` is recommended.

@@ -9,46 +9,91 @@ namespace Ashbound.Player
         [SerializeField] private Vector2 minimumCenter = new(-1f, 3f);
         [SerializeField] private Vector2 maximumCenter = new(33f, 5.6f);
         [SerializeField] private Vector2 offset = new(0f, 2f);
-        [SerializeField, Min(0.01f)] private float followTime = 0.2f;
-        [SerializeField, Min(0)] private int pixelsPerUnit = 32;
+        [SerializeField, Min(0.01f)] private float followTime = 0.085f;
+        [SerializeField, Min(0.01f)] private float verticalFollowTime = 0.11f;
+        [SerializeField, Min(0f)] private float lookAheadDistance = 0.65f;
+        [SerializeField, Min(0.01f)] private float lookAheadSmoothTime = 0.18f;
+        [SerializeField, Min(0)] private int pixelsPerUnit = 0;
+
         private Vector2 center;
-        private Vector2 smoothingVelocity;
+        private float velocityX;
+        private float velocityY;
+        private float lookAheadX;
+        private float lookAheadVelocity;
         private float shakeStrength;
+        private Vector2 impulseOffset;
+        private Vector2 impulseVelocity;
+
         public void Shake(float strength) => shakeStrength = Mathf.Max(shakeStrength, strength);
+
+        public void Impulse(Vector2 direction, float kickStrength, float shake)
+        {
+            if (direction.sqrMagnitude > 0.001f && kickStrength > 0f)
+                impulseOffset += direction.normalized * kickStrength;
+            Shake(shake);
+        }
 
         private void Start() => Snap();
 
         private void LateUpdate()
         {
-            center = Vector2.SmoothDamp(center, TargetCenter(player.transform.position), ref smoothingVelocity, followTime);
-            ApplyCenter();
+            float dt = Time.unscaledDeltaTime;
+            float targetLookAhead = player.Facing * lookAheadDistance;
+            lookAheadX = Mathf.SmoothDamp(lookAheadX, targetLookAhead, ref lookAheadVelocity, lookAheadSmoothTime, Mathf.Infinity, dt);
+
+            Vector2 target = TargetCenter((Vector2)player.transform.position + new Vector2(lookAheadX, 0f));
+            center.x = Mathf.SmoothDamp(center.x, target.x, ref velocityX, followTime, Mathf.Infinity, dt);
+            center.y = Mathf.SmoothDamp(center.y, target.y, ref velocityY, verticalFollowTime, Mathf.Infinity, dt);
+            ApplyCenter(dt);
         }
 
         public void Snap()
         {
+            lookAheadX = 0f;
+            lookAheadVelocity = 0f;
             center = TargetCenter(player.Position);
-            smoothingVelocity = Vector2.zero;
-            ApplyCenter();
+            velocityX = 0f;
+            velocityY = 0f;
+            impulseOffset = Vector2.zero;
+            impulseVelocity = Vector2.zero;
+            shakeStrength = 0f;
+            ApplyCenter(0f);
         }
 
         private Vector2 TargetCenter(Vector2 position)
         {
             Vector2 target = position + offset;
-            return new Vector2(Mathf.Clamp(target.x, minimumCenter.x, maximumCenter.x),
+            return new Vector2(
+                Mathf.Clamp(target.x, minimumCenter.x, maximumCenter.x),
                 Mathf.Clamp(target.y, minimumCenter.y, maximumCenter.y));
         }
 
-        private void ApplyCenter()
+        private void ApplyCenter(float dt)
         {
             Vector2 position = center;
+
+            if (impulseOffset.sqrMagnitude > 0.00001f && dt > 0f)
+            {
+                impulseOffset = Vector2.SmoothDamp(impulseOffset, Vector2.zero, ref impulseVelocity, 0.045f, Mathf.Infinity, dt);
+                position += impulseOffset;
+            }
+
             if (shakeStrength > 0f)
             {
-                position += new Vector2(Mathf.Sin(Time.unscaledTime * 130f), Mathf.Cos(Time.unscaledTime * 99f)) * shakeStrength;
-                shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, Time.unscaledDeltaTime * 0.8f);
+                float t = Time.unscaledTime * 85f;
+                Vector2 jitter = new(
+                    (Mathf.PerlinNoise(t, 1.7f) - 0.5f) * 2f,
+                    (Mathf.PerlinNoise(3.1f, t) - 0.5f) * 2f);
+                position += jitter * shakeStrength;
+                shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, dt * 0.9f);
             }
+
             if (pixelsPerUnit > 0)
-                position = new Vector2(Mathf.Round(position.x * pixelsPerUnit),
+            {
+                position = new Vector2(
+                    Mathf.Round(position.x * pixelsPerUnit),
                     Mathf.Round(position.y * pixelsPerUnit)) / pixelsPerUnit;
+            }
 
             transform.position = new Vector3(position.x, position.y, transform.position.z);
         }

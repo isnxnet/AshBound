@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9151571418883913396}
   - component: {fileID: 1834599143180571505}
+  - component: {fileID: 3053925977303368299}
   m_Layer: 0
   m_Name: Player sprite
   m_TagString: Untagged
@@ -58,7 +59,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
+  - {fileID: 2100000, guid: e7ea0f42993d2f146a4b95ae71bc3a5f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -92,6 +93,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &3053925977303368299
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3569637613023908743}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d6a47b92884bcea4f9c0853e78d7b0f5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &8137668395120198660
 GameObject:
   m_ObjectHideFlags: 0
@@ -237,6 +260,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Player.MovementVisual
   player: {fileID: 7587334020595336023}
   view: {fileID: 1834599143180571505}
+  animator: {fileID: 3053925977303368299}
   idle: {fileID: 21300000, guid: af0d76452b77e9f4aa0dfeeb351ede52, type: 3}
   run:
   - {fileID: 21300000, guid: f90fb4c53c37d79468caaea0bbbcfa95, type: 3}
@@ -245,6 +269,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 85a23264580d75047a21fbb44b45fbd0, type: 3}
   - {fileID: 21300000, guid: a970dc17c7ae7df489ccc5e3793d0423, type: 3}
   - {fileID: 21300000, guid: 6ca012b5c18b6ad429f07121bc063d8c, type: 3}
+  - {fileID: 21300000, guid: 8b777aa231a4d67408c64d32a82971e5, type: 3}
+  - {fileID: 21300000, guid: 76d23f5a07de7004e9c829a236bf12d2, type: 3}
   rise: {fileID: 21300000, guid: 3c576df465798e14f995b102f5ac97e1, type: 3}
   fall: {fileID: 21300000, guid: 34bdb940dc32c1e478eb39cc329b3c5a, type: 3}
+  land: {fileID: 21300000, guid: 5ec56bb22d10ee34eb271dde09fc19bc, type: 3}
   dash: {fileID: 21300000, guid: c81ecf1d56a2fd040ae10324791d9520, type: 3}
+  attackHoriz1: {fileID: 21300000, guid: 798278c1aec08af4db5c6400fac211c6, type: 3}
+  attackHoriz2: {fileID: 21300000, guid: 335f425f0c101ee4cba80a942ad139e4, type: 3}
+  attackUp: {fileID: 21300000, guid: 73fcd265a82f411409d5f7f3c31dbf8f, type: 3}
+  attackDown: {fileID: 21300000, guid: 6449f27b7c76c934e8102786f22b1c1b, type: 3}
+  hurt: {fileID: 21300000, guid: 71b782746d5fe7d41a1ee35869344faf, type: 3}
+  death: {fileID: 21300000, guid: 82a30e03b1b1b9742820ccd7c2a18d48, type: 3}

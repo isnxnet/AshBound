@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Ashbound.Player;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace Ashbound.Editor
         private const string Root = "Assets/_Game";
         private const string ScenePath = Root + "/Scenes/MovementCourse.unity";
         private const string Data = Root + "/Data/";
+        private const string ClipsDir = Data + "Clips/";
         private const string Art = Root + "/Art/Movement/";
         private const string PlayerPath = Root + "/Prefabs/AshboundPlayer.prefab";
         private const string BuildPath = "Builds/Movement/Ashbound.exe";
@@ -55,6 +57,7 @@ namespace Ashbound.Editor
             ConfigureTerrainLayer();
             ImportSprites();
             Directory.CreateDirectory(Root + "/Prefabs");
+            Directory.CreateDirectory(ClipsDir);
             AssetDatabase.Refresh();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -66,6 +69,7 @@ namespace Ashbound.Editor
                     new PhysicsMaterial2D("Player Movement") { friction = 0f, bounciness = 0f });
                 var spriteMaterial = Asset(Data + "MovementSprites.mat", () =>
                     new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")));
+                var hitFlashMaterial = EnsureHitFlashMaterial(spriteMaterial);
 
                 var landscape = new GameObject("Forgotten Prison").transform;
                 AddSprite("Prison backdrop", landscape, Spr("prison"), spriteMaterial, new Vector2(15.5f, 4f), -25);
@@ -88,7 +92,8 @@ namespace Ashbound.Editor
                 AddSprite("Gate lantern", markers, Spr("exit"), spriteMaterial,
                     (Vector2)exit.position + Vector2.up * 1.2f, -1);
 
-                var prefab = CreatePlayerPrefab(settings, material, spriteMaterial, bindings);
+                AnimatorController controller = BuildPlayerAnimatorController();
+                var prefab = CreatePlayerPrefab(settings, material, hitFlashMaterial, bindings, controller);
                 var player = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 player.transform.position = start.position;
                 var motor = player.GetComponent<PlayerMotor>();
@@ -107,16 +112,114 @@ namespace Ashbound.Editor
                 PlayerSettings.defaultScreenWidth = 1280;
                 PlayerSettings.defaultScreenHeight = 720;
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                QualitySettings.antiAliasing = 0;
+                QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
                 AssetDatabase.SaveAssets();
                 Debug.Log($"Ashbound generated {ScenePath}.");
             }
             catch
             {
-                // Recover the last saved scene so a failed regeneration leaves it available.
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
                     EditorSceneManager.OpenScene(ScenePath);
                 throw;
             }
+        }
+
+        internal static Material EnsureHitFlashMaterial(Material fallback)
+        {
+            const string path = Data + "SpriteHitFlash.mat";
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader flashShader = Shader.Find("Ashbound/URP/SpriteHitFlash");
+            if (existing != null)
+            {
+                if (flashShader != null && existing.shader != flashShader)
+                    existing.shader = flashShader;
+                return existing;
+            }
+
+            if (flashShader == null)
+                return fallback;
+
+            var mat = new Material(flashShader);
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        private static AnimatorController BuildPlayerAnimatorController()
+        {
+            const string controllerPath = Data + "AshboundPlayer.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
+                AssetDatabase.DeleteAsset(controllerPath);
+
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+            controller.AddParameter("State", AnimatorControllerParameterType.Int);
+            controller.AddParameter("RunSpeed", AnimatorControllerParameterType.Float);
+
+            AnimatorStateMachine sm = controller.layers[0].stateMachine;
+
+            void AddClipState(string stateName, MovementVisual.VisualState stateId, float fps, bool loop, params Sprite[] sprites)
+            {
+                string clipPath = $"{ClipsDir}Player_{stateName}.anim";
+                if (AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath) != null)
+                    AssetDatabase.DeleteAsset(clipPath);
+
+                var clip = new AnimationClip { frameRate = fps };
+                var binding = EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
+                var keys = new ObjectReferenceKeyframe[sprites.Length];
+                for (int i = 0; i < sprites.Length; i++)
+                {
+                    keys[i] = new ObjectReferenceKeyframe
+                    {
+                        time = i / fps,
+                        value = sprites[i]
+                    };
+                }
+                AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
+                var settings = AnimationUtility.GetAnimationClipSettings(clip);
+                settings.loopTime = loop;
+                AnimationUtility.SetAnimationClipSettings(clip, settings);
+                AssetDatabase.CreateAsset(clip, clipPath);
+
+                AnimatorState state = sm.AddState(stateName);
+                state.motion = clip;
+                if (stateId == MovementVisual.VisualState.Run)
+                {
+                    state.speedParameter = "RunSpeed";
+                    state.speedParameterActive = true;
+                }
+                if (stateId == MovementVisual.VisualState.Idle)
+                    sm.defaultState = state;
+
+                AnimatorStateTransition trans = sm.AddAnyStateTransition(state);
+                trans.hasExitTime = false;
+                trans.duration = 0f;
+                trans.exitTime = 0f;
+                trans.canTransitionToSelf = false;
+                trans.AddCondition(AnimatorConditionMode.Equals, (int)stateId, "State");
+            }
+
+            Sprite idle0 = Spr("idle");
+            Sprite idle1 = Spr("idle_1") ?? idle0;
+            Sprite[] runSprites = Enumerable.Range(0, 8)
+                .Select(i => Spr($"run_{i}"))
+                .Where(s => s != null)
+                .ToArray();
+
+            AddClipState("Idle", MovementVisual.VisualState.Idle, 3f, true, idle0, idle1);
+            AddClipState("Run", MovementVisual.VisualState.Run, 15f, true, runSprites);
+            AddClipState("Rise", MovementVisual.VisualState.Rise, 12f, false, Spr("rise"));
+            AddClipState("Fall", MovementVisual.VisualState.Fall, 12f, false, Spr("fall"));
+            AddClipState("Land", MovementVisual.VisualState.Land, 12f, false, Spr("land") ?? idle0);
+            AddClipState("Dash", MovementVisual.VisualState.Dash, 12f, false, Spr("dash"));
+            AddClipState("AttackHoriz1", MovementVisual.VisualState.AttackHoriz1, 12f, false, Spr("attack_horiz_0") ?? idle0);
+            AddClipState("AttackHoriz2", MovementVisual.VisualState.AttackHoriz2, 12f, false, Spr("attack_horiz_1") ?? idle0);
+            AddClipState("AttackUp", MovementVisual.VisualState.AttackUp, 12f, false, Spr("attack_up") ?? idle0);
+            AddClipState("AttackDown", MovementVisual.VisualState.AttackDown, 12f, false, Spr("attack_down") ?? idle0);
+            AddClipState("Hurt", MovementVisual.VisualState.Hurt, 12f, false, Spr("hurt") ?? idle0);
+            AddClipState("Death", MovementVisual.VisualState.Death, 8f, false, Spr("death_0") ?? idle0, Spr("death_1") ?? idle0);
+
+            EditorUtility.SetDirty(controller);
+            return controller;
         }
 
         private static void ConfigureTerrainLayer()
@@ -191,8 +294,12 @@ namespace Ashbound.Editor
                 ?? throw new InvalidOperationException($"Input bindings could not be imported at {path}.");
         }
 
-        private static GameObject CreatePlayerPrefab(MovementSettings settings, PhysicsMaterial2D material,
-            Material spriteMaterial, InputActionAsset bindings)
+        private static GameObject CreatePlayerPrefab(
+            MovementSettings settings,
+            PhysicsMaterial2D material,
+            Material spriteMaterial,
+            InputActionAsset bindings,
+            AnimatorController controller)
         {
             if (settings == null || bindings == null)
                 throw new InvalidOperationException("The player prefab requires movement settings and input bindings.");
@@ -215,18 +322,37 @@ namespace Ashbound.Editor
             serialized.FindProperty("terrain").intValue = 1 << TerrainLayer;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             SetReferences(player.AddComponent<PlayerControls>(), ("bindings", bindings));
+
             Sprite idle = Spr("idle");
             var view = AddSprite("Player sprite", player.transform, idle, spriteMaterial, new Vector2(0f, 0.875f), 4);
+            var animator = view.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.updateMode = AnimatorUpdateMode.Normal;
+
             var visual = player.AddComponent<MovementVisual>();
-            SetReferences(visual, ("player", motor), ("view", view), ("idle", idle),
-                ("rise", Spr("rise")), ("fall", Spr("fall")), ("dash", Spr("dash")));
+            SetReferences(visual,
+                ("player", motor),
+                ("view", view),
+                ("animator", animator),
+                ("idle", idle),
+                ("rise", Spr("rise")),
+                ("fall", Spr("fall")),
+                ("land", Spr("land")),
+                ("dash", Spr("dash")),
+                ("attackHoriz1", Spr("attack_horiz_0")),
+                ("attackHoriz2", Spr("attack_horiz_1")),
+                ("attackUp", Spr("attack_up")),
+                ("attackDown", Spr("attack_down")),
+                ("hurt", Spr("hurt")),
+                ("death", Spr("death_1")));
 
             serialized = new SerializedObject(visual);
             SerializedProperty run = serialized.FindProperty("run");
-            run.arraySize = 6;
+            run.arraySize = 8;
             for (int frame = 0; frame < run.arraySize; frame++)
                 run.GetArrayElementAtIndex(frame).objectReferenceValue = Spr($"run_{frame}");
             serialized.ApplyModifiedPropertiesWithoutUndo();
+
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(player, PlayerPath);
             UnityEngine.Object.DestroyImmediate(player);
             return prefab;
@@ -243,12 +369,17 @@ namespace Ashbound.Editor
             camera.orthographicSize = 5.625f;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 50f;
+            camera.allowHDR = false;
+            camera.allowMSAA = false;
+            camera.allowDynamicResolution = false;
+
             var pixel = root.AddComponent<PixelPerfectCamera>();
             pixel.assetsPPU = 32;
             pixel.refResolutionX = 640;
             pixel.refResolutionY = 360;
             pixel.cropFrame = PixelPerfectCamera.CropFrame.StretchFill;
-            pixel.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
+            pixel.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
+
             root.AddComponent<AudioListener>();
             var tracker = root.AddComponent<CourseCamera>();
             SetReferences(tracker, ("player", motor));

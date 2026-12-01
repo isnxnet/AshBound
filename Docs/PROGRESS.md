@@ -2,16 +2,22 @@
 
 ## Environment and planning
 
-- Preserved the existing Universal 2D project, scenes, template assets, and package versions. The open Editor uses Unity 6000.6.11f1 with URP 17.6.0, the 2D Renderer, Input System 1.20.1, Unity Pipeline 1.0.1, and Test Framework 1.8.0. The standard renderer and template packages are sufficient for the movement milestone.
-- Verified CLI 1.0.1 and the live Unity Pipeline connection by querying the Editor, compiling scripts, and invoking editor automation. The sandbox blocked local socket access, so the Editor checks used the approved local connection. The CLI update CDN was unreachable. The Editor remains pinned to the project's recorded version.
-- Initialized local Git 2.55 and checkpointed the existing project as `009f735`. The private AshBound repository on GitHub is configured as `origin`.
-- Ran the local art generator with Python 3.15.2 and Pillow 13.0.0. NumPy 2.5.5 imported successfully. PixelLab answered a read-only query. The prior `ToolchainAudit/Evidence` contains GIMP, Krita, PixelLab, and ImageGen exports and stays local. GIMP and Krita are installed, and FFmpeg, Aseprite, and Pixelorama were absent from the shell path. Audio generation was deferred, so ElevenLabs was not exercised.
-- Preserved the original creative specification in [Game design](GAME_DESIGN.md) and established the [art bible](ART_BIBLE.md), [roadmap](ROADMAP.md), [test report](TEST_REPORT.md), and [asset manifest](ASSET_MANIFEST.md).
+- Preserved the existing Universal 2D project, scenes, template assets, and package versions. The open Editor uses Unity 6000.6.11f1 with URP 17.6.0, the 2D Renderer, Input System 1.20.1, Unity Pipeline 1.0.1, and Test Framework 1.8.0.
+- Verified CLI 1.0.1 and the live Unity Pipeline connection by querying the Editor, compiling scripts, regenerating scenes and prefabs, running Edit Mode and Play Mode tests, entering Play Mode, capturing Game View frames, and building the standalone Windows prototype.
+- Initialized local Git 2.55 and preserved prior checkpoints (`009f735`, `1685f3e`, `77a4e87`).
+- Ran local asset generators (`Tools/generate_movement_art.py` and `Tools/generate_combat_assets.py`) with Python 3.15, Pillow, and NumPy. No paid external generation credits were used.
 
 ## Movement prototype
 
-The saved MovementCourse scene and prefab support acceleration, variable jump height, coyote time, buffered jump input, a double jump, a limited air dash, terrain collision, camera following, and checkpoint recovery. All eight Play Mode tests passed. The Windows x64 prototype built to `Builds/Movement` and passed the startup smoke test. Use the prototype or the Unity scene to review movement feel before tuning for combat. See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_ISSUES.md) for release gaps.
+The saved `MovementCourse` scene and `AshboundPlayer` prefab support crisp acceleration and deceleration, variable jump height, coyote time, buffered jump input, a double jump, a limited air dash, terrain collision, smooth look-ahead camera following, and checkpoint recovery. All eight movement Play Mode tests pass.
 
-## Combat prototype
+## Combat prototype and polish pass
 
-The guard gallery adapts the saved movement scene into a bounded room with two ground guards and an elevated sentry. The player starts with five health, a straight sword, and a two-swing combination. Directional attacks, pogo, dash immunity, telegraphed enemy strikes, death, room clear, and scene restart run through the normal combat scene. The first art and audio pass uses original locally generated assets. Verification is recorded in the [test report](TEST_REPORT.md).
+The `CombatArena` encounter now features:
+
+- **Movement & camera smoothness**: Replaced double pixel-snapping (`CourseCamera` world rounding + `UpscaleRenderTexture`) with URP `PixelPerfectCamera` `GridSnapping.PixelSnapping` (`allowHDR = false`, `allowMSAA = false`) and unscaled smooth look-ahead tracking; synced `transform.position` in `PlayerMotor.ResetAt`; upgraded player art to an 8-frame athletic run cycle, breathing idle, landing compression, directional attack poses, hurt, and death frames driven by `AshboundPlayer.controller`.
+- **Responsive sword combat**: Immediate hitbox activation (`0 ms` wind-up), `100 ms` active window, `130 ms` recovery, `250 ms` input buffer surviving hit-stop, 4-frame directional crescent/dome slash sequences, fixed downward pogo hitbox filtering (`bounds.min.y` vs `bounds.center.y`), one-per-swing horizontal recoil with brief momentum preservation, and reliable pogo bounce restoring air jump and air dash.
+- **Impact feedback & audio**: URP 2D `SpriteHitFlash` shader via `MaterialPropertyBlock`, directional hit-cross and spark bursts at exact contact points, prioritized non-stacking hit-stop (`38 ms` hit / `48 ms` pogo / `75 ms` kill / `60 ms` player hurt), subtle directional camera impulse + Perlin shake, and a 6-voice pooled `AudioSource` system with 11 synthesized combat cues and subtle pitch jitter.
+- **Tactical Prison Guard AI**: Full state machine (`Idle`, `Patrol`, `Alert`, `Approach`, `Position`, `Telegraph`, `Attack`, `Recovery`, `Stagger`, `Dead`) with faster telegraphed attacks (`250–310 ms` anticipation, `110 ms` active lunge, `360 ms` recovery), line-of-sight checks that ignore thin ledge floors below the guard when looking down, platform jumping and intentional ledge drop-off, decelerating directional knockback with 3-hit poise anti-stunlock, and three-guard peer separation with staggered telegraph timing.
+
+See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_ISSUES.md) for release gaps.

@@ -13,13 +13,28 @@ MonoBehaviour:
   m_Name: StraightSword
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Combat.SwordDefinition
   damage: 2
-  reach: 1.85
-  width: 1.02
-  knockback: 3.8
-  windup: 0.045
-  active: 0.11
-  recovery: 0.15
-  inputBuffer: 0.15
-  comboWindow: 0.38
-  pogoSpeed: 11.5
-  finisherReachBonus: 0.2
+  windup: 0
+  active: 0.1
+  recovery: 0.13
+  inputBuffer: 0.25
+  comboWindow: 0.4
+  reach: 2.05
+  width: 1.15
+  finisherReachBonus: 0.15
+  upReach: 1.95
+  upWidth: 1.28
+  downReach: 1.95
+  downWidth: 1.28
+  knockback: 7.6
+  upwardKnockback: 3.8
+  downwardKnockback: 3
+  horizontalRecoil: 4.6
+  recoilLockTime: 0.065
+  upwardRecoil: 0
+  pogoSpeed: 12.2
+  hitStop: 0.038
+  pogoHitStop: 0.048
+  killHitStop: 0.075
+  cameraImpulse: 0.065
+  cameraShake: 0.042
+  killCameraShake: 0.085

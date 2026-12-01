@@ -32,8 +32,8 @@ namespace Ashbound.Combat
             GUI.Label(new Rect(34, 25, 230, 30), "Straight Sword", title);
             GUI.Label(new Rect(34, 56, 220, 25), $"Health   {room.player.Current} / {room.player.maximum}", label);
             GUI.Label(new Rect(34, 81, 220, 25), $"Guards remaining   {room.Remaining}", small);
-            Panel(new Rect(20, h - 58, 780, 38));
-            GUI.Label(new Rect(34, h - 51, 760, 30), "A/D   Move     Space   Jump     Shift   Dash     LMB   Slash     W/S + LMB   Aim     R   Restart", small);
+            Panel(new Rect(20, h - 44, 720, 30));
+            GUI.Label(new Rect(32, h - 40, 700, 24), "A/D  Move    Space  Jump    Shift  Dash    LMB  Slash    W/S+LMB  Aim    R  Restart", small);
             if (!room.player.Alive || room.Cleared)
             {
                 var box = new Rect(w / 2 - 170, h / 2 - 82, 340, 164);

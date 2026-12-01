@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+- **Combat, movement & enemy AI polish pass**:
+  - Diagnosed and fixed camera/render micro-stutter (removed double pixel-snapping in `CourseCamera`, switched URP `PixelPerfectCamera` to `PixelSnapping` with HDR/MSAA disabled, added smooth look-ahead and `ResetAt` transform sync).
+  - Upgraded player art and animations (`AshboundPlayer.controller`, 8-frame athletic run with consistent ground contact, breathing idle, landing squash, directional attack poses, hurt, and death frames) and replaced the static floating idle sword.
+  - Tuned sword combat for immediate activation (`0 ms` wind-up), `250 ms` input buffering across hit-stop, directional 4-frame crescent/dome slash effects, reliable mid-body pogo detection, horizontal attack recoil with brief momentum preservation, prioritized non-stacking hit-stop, directional camera impulse, URP 2D `SpriteHitFlash` shader, directional sparks/hit-cross VFX, and a 6-voice pooled audio system with 11 synthesized combat SFX cues.
+  - Redesigned `PrisonGuard` AI with faster telegraphed attacks (`250–310 ms` anticipation, `110 ms` active lunge, `360 ms` recovery), line-of-sight ledge-lookdown fix, platform jumping and ledge drop-off, decelerating directional knockback, 3-hit poise anti-stunlock, animated guard poses and crimson slash arcs, and 3-guard peer separation with staggered telegraphs.
+  - Expanded Play Mode test coverage to 22 tests and rebuilt `Builds/Combat/Ashbound.exe`.
 - Added the guard gallery combat prototype with a directional straight sword, pogo, dash invulnerability, three Prison Guards, health, death, and encounter restart.
 - Added original combat sprites, synthesized sound cues, hit feedback, arena tests, and a dedicated Windows build target.
-
 - Preserved the full Ashbound design and documented the first playable roadmap, technical architecture, art standards, and asset provenance.
 - Added the Forgotten Prison movement course, the reusable player prefab and movement settings, keyboard and gamepad bindings, and editor tooling to generate the scene and build it for Windows.
 - Added Play Mode coverage for movement and the course.
