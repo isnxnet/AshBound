@@ -2,10 +2,10 @@
 
 ## Combat, movement, and AI polish pass
 
-Unity 6000.6.11f1 compiled all scripts and shaders with **zero errors** and **zero script warnings**. After the final edits and scene regeneration (`CombatArena.unity` and `MovementCourse.unity`), the automated suite passed **1/1 Edit Mode test and 22/22 Play Mode tests**:
+Unity 6000.6.11f1 compiled all scripts and shaders with **zero errors** and **zero script warnings**. After the final edits and scene regeneration (`CombatArena.unity` and `MovementCourse.unity`), the automated suite passed **1/1 Edit Mode test and 23/23 Play Mode tests**:
 
 - **Edit Mode (`Ashbound.EditModeTests`)**: `1/1` passed (`CombatBuildEntryAndSwordDefinitionAreAvailable`).
-- **Play Mode (`Ashbound.PlayModeTests`)**: `22/22` passed (`8/8` `MovementCourseTests` + `14/14` `CombatArenaTests`).
+- **Play Mode (`Ashbound.PlayModeTests`)**: `23/23` passed (`8/8` `MovementCourseTests` + `15/15` `CombatArenaTests`).
 
 ### Automated combat & movement checks exercised
 
@@ -23,6 +23,7 @@ Unity 6000.6.11f1 compiled all scripts and shaders with **zero errors** and **ze
 | Dash i-frames | Passed | Timed dash dodges guard attack and post-dash immunity expires cleanly |
 | Guard elevated pursuit | Passed | Elevated guard on Watch platform drops down onto the floor when player approaches below |
 | Multi-guard coordination | Passed | Two converging guards avoid stacking on the same coordinate and do not initiate telegraphs on the same frame |
+| Guard deadzone closure | Passed | Guard standing just outside attack range (`1.75` units) closes the remaining gap and attacks a stationary player |
 | Room clear & restart | Passed | Defeating all three guards clears the room; restart restores 5 health and 3 guards |
 | Player death & restart | Passed | Lethal damage disables controls/motor/sword until restart |
 | Movement regressions (8 tests) | Passed | Keyboard/gamepad bindings, variable jump height, coyote time, buffered landing jump, air-dash recharge, wall dash stop + camera recenter, checkpoint respawn & breach traversal, and starting ledges |

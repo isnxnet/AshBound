@@ -115,8 +115,8 @@ namespace Ashbound.Editor
             room.player = health;
             var guardSpawns = new[]
             {
-                (pos: new Vector2(-0.2f, 0.06f), speedScale: 1.00f, antOffset: 0.00f, prefOffset: 0.00f, patrolDir: -1),
-                (pos: new Vector2(7.1f, 0.06f), speedScale: 1.08f, antOffset: -0.03f, prefOffset: 0.22f, patrolDir: 1),
+                (pos: new Vector2(-0.2f, 0.06f), speedScale: 1.00f, antOffset: 0.00f, prefOffset: -0.05f, patrolDir: -1),
+                (pos: new Vector2(7.1f, 0.06f), speedScale: 1.08f, antOffset: -0.03f, prefOffset: -0.10f, patrolDir: 1),
                 (pos: new Vector2(12.5f, 2.41f), speedScale: 0.94f, antOffset: 0.03f, prefOffset: -0.15f, patrolDir: -1),
             };
             room.guards = guardSpawns

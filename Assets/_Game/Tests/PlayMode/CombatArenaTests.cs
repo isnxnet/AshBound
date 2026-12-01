@@ -273,6 +273,28 @@ namespace Ashbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator GuardJustOutsideAttackRangeClosesInAndAttacksStationaryPlayer()
+        {
+            room.guards[0].enabled = false;
+            room.guards[2].enabled = false;
+            PrisonGuard secondGuard = room.guards[1];
+            motor.ResetAt((Vector2)secondGuard.transform.position + new Vector2(-1.75f, 0.04f));
+
+            bool attacked = false;
+            for (int i = 0; i < 45; i++)
+            {
+                yield return tick;
+                if (secondGuard.Phase == PrisonGuard.State.Telegraph || secondGuard.Phase == PrisonGuard.State.Attack)
+                {
+                    attacked = true;
+                    break;
+                }
+            }
+
+            Assert.That(attacked, Is.True, "Guard standing just outside attack range must close the gap and attack a stationary player.");
+        }
+
+        [UnityTest]
         public IEnumerator SwordDefeatsGuardsAndRestartResetsClearedRoom()
         {
             foreach (var opponent in room.guards)

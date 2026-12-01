@@ -100,7 +100,7 @@ namespace Ashbound.Combat
         {
             speed = Mathf.Max(1.5f, speed * speedScale);
             anticipation = Mathf.Clamp(anticipation + anticipationOffset, 0.20f, 0.38f);
-            preferredDistance = Mathf.Clamp(preferredDistance + preferredOffset, 1.15f, 1.95f);
+            preferredDistance = Mathf.Clamp(preferredDistance + preferredOffset, 1.05f, Mathf.Max(1.05f, reach - 0.25f));
             patrolDir = initialPatrolDir >= 0 ? 1 : -1;
             facing = patrolDir;
         }
@@ -384,7 +384,8 @@ namespace Ashbound.Combat
             }
 
             // 1. Check if in melee strike window
-            bool inStrikeRange = absDx <= reach - 0.12f && absDy <= 1.15f && hasLos;
+            float strikeRange = Mathf.Max(0.6f, reach - 0.12f);
+            bool inStrikeRange = absDx <= strikeRange && absDy <= 1.15f && hasLos;
             if (inStrikeRange && cooldownTimer <= 0f)
             {
                 FaceTarget();
@@ -425,7 +426,13 @@ namespace Ashbound.Combat
             // 3. Peer separation & flank slot
             float peerPush = ComputePeerSeparation();
             bool peerCloserOnSameSide = IsPeerCloserOnSameSide(delta.x);
-            float desiredDist = peerCloserOnSameSide ? preferredDistance + 1.15f : preferredDistance;
+            float engageDist = Mathf.Min(preferredDistance, strikeRange - 0.22f);
+            float desiredDist = peerCloserOnSameSide
+                ? preferredDistance + 1.05f
+                : (cooldownTimer > 0f ? preferredDistance : engageDist);
+            float approachThreshold = cooldownTimer <= 0f && !peerCloserOnSameSide
+                ? Mathf.Min(desiredDist + 0.08f, strikeRange - 0.05f)
+                : desiredDist + 0.18f;
 
             // 4. Too close during cooldown -> backstep slightly to keep readable combat space
             if (absDx < 0.85f && absDy <= 1.2f && cooldownTimer > 0f)
@@ -439,7 +446,7 @@ namespace Ashbound.Combat
 
             // 5. Approach or hold ready position
             bool allowDrop = delta.y < -1.0f && absDx < sight * 0.85f;
-            if (absDx > desiredDist + 0.18f)
+            if (absDx > approachThreshold)
             {
                 Phase = State.Approach;
                 int moveDir = delta.x >= 0f ? 1 : -1;
