@@ -26,6 +26,14 @@ namespace Ashbound.Player
 
         public void Shake(float strength) => shakeStrength = Mathf.Max(shakeStrength, strength);
 
+        public void SetRoomBounds(Rect room)
+        {
+            const float halfHeight = 5.625f;
+            const float halfWidth = 10f;
+            minimumCenter = room.min + new Vector2(halfWidth, halfHeight);
+            maximumCenter = room.max - new Vector2(halfWidth, halfHeight);
+        }
+
         public void Impulse(Vector2 direction, float kickStrength, float shake)
         {
             if (direction.sqrMagnitude > 0.001f && kickStrength > 0f)

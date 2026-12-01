@@ -235,9 +235,26 @@ namespace Ashbound.Combat
             echo.flipX = view.flipX;
         }
 
+        private Transform roomEffects;
+
+        public void ClearRoomEffects()
+        {
+            RestoreTime();
+            if (roomEffects == null) return;
+            roomEffects.gameObject.SetActive(false);
+            Destroy(roomEffects.gameObject);
+            roomEffects = null;
+        }
+
         private SpriteRenderer MakeEffect(Sprite sprite, Vector2 point, Color color, Vector2 velocity, float life, int order)
         {
+            if (roomEffects == null)
+            {
+                roomEffects = new GameObject("Combat effects").transform;
+                roomEffects.SetParent(transform, false);
+            }
             var node = new GameObject("Combat effect");
+            node.transform.SetParent(roomEffects, false);
             node.transform.position = point;
             var renderer = node.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;

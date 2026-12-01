@@ -4,7 +4,13 @@
 
 - **Manual interactive playtest**: Automated tests and live Editor Play Mode script runs verified state transitions, frame captures, recoil, knockback, pogo, hit-stop buffering, and guard AI behaviors, and the standalone Windows executable passed a hidden startup smoke test. A human hands-on mouse/keyboard and physical controller playtest is still recommended to evaluate subjective feel, audio volume mix, and multi-guard pressure tuning.
 - **Provisional UI & room content**: `CombatHud` uses Unity `OnGUI` overlay panels for health, guard count, and controls; production UI Toolkit / uGUI HUD, pause menu, and screen-shake accessibility toggle remain scheduled for later milestones.
-- **Scope**: By design for this combat polish milestone, dungeon generation, additional enemy archetypes (Bone Archer, Hollow Bat, Warden), additional weapons, relics, and persistence remain unimplemented until Milestones 3–9.
+
+## Dungeon prototype
+
+- The Lower Seal is the temporary floor objective. The Warden, additional weapon and enemy types, relics, and permanent progression are scheduled for later milestones.
+- Room and reward state lasts for the current run. Seed replay reconstructs the layout and starts with a fresh player and encounters. Mid-run save and resume are pending.
+- The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it. The art uses provisional dungeon props and the existing prison backdrop.
+- Scripted traversal exercises gates, stairs, encounters, and end states. Run duration, route balance, audio, and physical controller input still need hands-on playtesting across several floors.
 
 ## Version 0.1 acceptance gaps
 
@@ -12,7 +18,7 @@
 | --- | --- |
 | Launch and menus | Build and verify the Version 0.1 release executable, main menu, and entry into a new run. |
 | Movement and combat | Tune the straight sword through a full run. Add the greatsword, magic staff, and eight relics in their scheduled milestones. |
-| Dungeon and rewards | Generate validated connected rooms, preserve room state, lock and unlock combat doors, reveal the minimap, and collect equipment and rewards. |
+| Dungeon and rewards | Tune the Forgotten Prison layouts through complete playtests. Add equipment and relic drops in their scheduled milestones. |
 | Enemies and end states | Add the Bone Archer, Hollow Bat, and Warden, then validate full-run victory, defeat, summaries, and replay. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
 | Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |

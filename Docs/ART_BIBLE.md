@@ -1,5 +1,9 @@
 # Art bible
 
+## Dungeon wayfinding
+
+Modular stone, a contrasting lip, and prison bays carry the same 32-pixel density as the fighters. Brass identifies horizontal gates and supplies. Teal identifies vertical transitions. Guard locks tint gates red, and the minimap frames the current room in brass. A distinct seal marks the floor exit.
+
 ## Forgotten Prison
 
 Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chains, timber, and chipped masonry against purple slate recesses and blue shadows. Reserve warm amber for torchlight and the player visor. Use teal sparingly for safe interactables and keep enemies and hazards readable in low light. The movement course uses an original procedural backdrop, tiles, lanterns, and a provisional armored character with a red cloak.

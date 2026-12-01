@@ -21,3 +21,9 @@ The `CombatArena` encounter now features:
 - **Tactical Prison Guard AI**: Full state machine (`Idle`, `Patrol`, `Alert`, `Approach`, `Position`, `Telegraph`, `Attack`, `Recovery`, `Stagger`, `Dead`) with faster telegraphed attacks (`250–310 ms` anticipation, `110 ms` active lunge, `360 ms` recovery), line-of-sight checks that ignore thin ledge floors below the guard when looking down, platform jumping and intentional ledge drop-off, decelerating directional knockback with 3-hit poise anti-stunlock, and three-guard peer separation with staggered telegraph timing.
 
 See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_ISSUES.md) for release gaps.
+
+## Procedural dungeon
+
+`DungeonRun` draws on ten Forgotten Prison room templates to generate floors of eight to eleven rooms. Horizontal gates and upper and lower hatches lead to authored arrivals. Guards lock rooms until defeated. Backtracking preserves health, marks, cleared encounters, and collected supplies. The minimap reveals the current room and its neighbors as the player explores. The Lower Seal ends a run. Completion and death offer new runs, seed replay, and specific seed entry.
+
+The dungeon scene and guard prefab use the current arena's player, camera, enemy animations, and feedback. The original movement and combat development scenes remain available. See [room authoring](DUNGEON_ROOMS.md) and the [test report](TEST_REPORT.md).

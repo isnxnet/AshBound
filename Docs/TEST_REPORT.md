@@ -1,5 +1,34 @@
 # Test report
 
+## Dungeon foundation
+
+Unity 6000.6.11f1 compiled with zero script errors and warnings. The suite passed **3/3 Edit Mode tests and 30/30 Play Mode tests**, including all 24 movement and combat regressions.
+
+### Graph and template validation
+
+The Edit Mode test generated and reproduced 1,000 signed seeds and also checked both 32-bit seed limits. It verified unique cells and room IDs, a reachable final room, reciprocal compatible sockets, optional treasure placement, branching, and at least one connection on each axis. The sample contained more than 600 distinct graph layouts and included loops. A separate test checked the ten authored templates for supported arrival, spawn and reward positions, clear headroom, safe distances from guards, and feasible stair rise and gap bounds.
+
+### Gameplay and regression tests
+
+- Simulated keyboard movement and interaction reached the first horizontal gate. The destination locked on arrival, and defeat of its guards reopened it and enabled supplies. Returning preserved health, marks, defeated guards, and the collected cache.
+- The existing motor climbed the two-step intake stair and the four-step Chainwell. The run transitioned through the up and down sockets and retained one camera. The taller initial stair needed more overhead clearance, which the passing version adds.
+- An upward sword strike damaged an elevated guard in Watchmen’s Overlook. The existing arena tests covered directional hits, pogo, recoil and knockback, immunity, hit-stop input buffering, guard tactics, and movement with Gemini’s tuning.
+- A scripted route collected optional treasure and reached the Lower Seal through normal gate and reward interactions. This route positioned the player at some gates and applied lethal strikes directly to guards to exercise room state. The tests also covered the limited minimap reveal, death animation, input cutoff, seeded restart, and randomized restart.
+
+Graph validation checks the logical floor. The gameplay tests cover representative physical routes and do not measure the feel, duration, or difficulty of a human-played run.
+
+### Live inspection
+
+Inspected 1280 × 720 Game View captures while frames were advancing. A scripted run entered Cellblock, confirmed the guard count and red gates, cleared the encounter, and followed the route to The Lower Seal. The HUD revealed neighbors and displayed the gate prompt, room-clear notice, supply chest, and completion screen. The Unity console reported no new runtime errors.
+
+The visual inspection scored palette consistency 4/5, sprite uniformity 4/5, outline and background depth 3/5, fighter silhouettes 4/5, HUD readability 3/5, and feedback visibility 4/5. The final layout puts clear notices above the play area so they can appear alongside the gate prompt.
+
+Unity skill references included `unity-cli.md`, `unity-pipeline.md`, `build-run-test.md`, `playmode-verification-loop.md`, `playable-loop.md`, and `visual-scorecard.md`. The runtime uses Unity's scene loading and the existing pixel-perfect camera. [SceneManager.LoadSceneAsync](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/SceneManagement.SceneManager.LoadSceneAsync.html) · [URP Pixel Perfect Camera](https://docs.unity.com/en-us/engine/6000.6/manual/unity2d/2d-urp/2d-pixelperfect/ref)
+
+### Windows build
+
+Unity built `Builds/Dungeon/Ashbound.exe` for Windows x64 with 139,195,873 bytes of reported output. The executable launched with a seed argument, initialized graphics and input, and remained responsive after seven seconds. The startup check ran with a hidden window. Gameplay traversal was verified in the Editor. The build emitted the existing AI Inference compute-shader variant warnings.
+
 ## Combat, movement, and AI polish pass
 
 Unity 6000.6.11f1 compiled all scripts and shaders with **zero errors** and **zero script warnings**. After the final edits and scene regeneration (`CombatArena.unity` and `MovementCourse.unity`), the automated suite passed **1/1 Edit Mode test and 24/24 Play Mode tests**:

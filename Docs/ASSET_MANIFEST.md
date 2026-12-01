@@ -1,5 +1,9 @@
 # Asset manifest
 
+## Dungeon prototype
+
+The four originals in `Assets/_Game/Art/Dungeon` are generated with Pillow by `Tools/generate_dungeon_art.py`. The gates, upper or lower hatches, seal, and supply chest use the existing prison palette, transparent backgrounds, and 32 pixels per unit. Existing stone, rim, prison backdrop, and lantern sprites form the dungeon rooms. Existing combat cues supply gate and cache sounds. No third-party assets or paid generation were used for this milestone.
+
 | Asset and location | Source and creator | Usage and attribution | Modifications |
 | --- | --- | --- | --- |
 | `Assets/_Game/Art/Movement/prison.png` | First-party art generated locally by `Tools/generate_movement_art.py` using Pillow | Original Ashbound project art. No third-party attribution. | Procedural slate masonry, bars, chains, and baked torch glows. |

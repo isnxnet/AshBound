@@ -34,7 +34,14 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 | Guard instances | 6 health, 1 damage, 8.0 u sight, ~3.34–3.83 u/s speed, 1.65×0.92 reach, 250–310 ms anticipation, 110 ms active (3.4 u/s lunge), 360 ms recovery, 220 ms cooldown, 180 ms stagger, 30 u/s² knockback decel, 3-hit poise |
 | Gallery encounter | 6-voice pooled audio with ±4–6% pitch jitter, 8 directional sparks + hit-cross on impact, 16 sparks + collapse on death |
 
-- Add damage, health, hit detection, weapon behavior, enemies, and effect dispatch as separate components. Represent weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
-- Generate a seeded room graph before selecting room templates or instantiating a scene. Validate topology, ports, and spawn and exit access. Keep room identity and mutable encounter state outside instantiated visuals so revisits preserve rewards and cleared doors.
+### Dungeon foundation
+
+`DungeonGenerator` uses its own seeded random stream to lay out a grid spine, attach optional dead ends, add an occasional combat shortcut, and choose compatible `RoomTemplate` assets. `DungeonValidation` checks topology and separately verifies physical markers and clearance. Template selection favors unused rooms of the same kind.
+
+`DungeonRun` owns the seed, marks, elapsed time, and `RoomRuntimeState` for every node. It keeps one player and camera and replaces the active `DungeonRoomView` during brief fades. The corresponding socket supplies the arrival position. Transitions clear temporary motion and combat effects, preserve health and equipment, and update the camera bounds. Interact requires a new press at each gate. A cleared room rebuilds its terrain from the same template and reads defeated enemies and collected supplies from run state.
+
+`RoomEncounter` instantiates the polished guard prefab at authored markers with small deterministic timing and speed differences. The remaining-enemy count drives locks and the cache. `DungeonHud` displays visited rooms and their neighbors and reads clear state from the run. Reloading the dungeon scene creates the next run or replays a supplied seed. See [room authoring](DUNGEON_ROOMS.md).
+
+- Represent future weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
 - Separate permanent progression and options from run health, inventory, currency, and dungeon state. Version local saves, validate inputs, and preserve recoverable data if a read or write fails.
 - Give UI and audio system events to observe. Gameplay state remains authoritative. Profile before adding pooling or more complicated loading strategies.

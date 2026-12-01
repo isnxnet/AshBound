@@ -114,6 +114,14 @@ namespace Ashbound.Combat
             enabled = false;
         }
 
+        public void CancelForRoomTransition()
+        {
+            queuedUntil = -1f;
+            nextSwing = 0f;
+            finisher = false;
+            EndSwing(true);
+        }
+
         public void QueueAttack(int vertical)
         {
             if (!health.Alive)
@@ -195,9 +203,9 @@ namespace Ashbound.Combat
                 effects.PlaySwing(finisher);
         }
 
-        private void EndSwing()
+        private void EndSwing(bool hideSlashImmediately = false)
         {
-            hitbox.End(false);
+            hitbox.End(hideSlashImmediately);
             swinging = false;
             if (motor != null)
                 motor.SetFacingLocked(false);

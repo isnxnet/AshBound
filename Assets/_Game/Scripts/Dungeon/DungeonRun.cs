@@ -1,0 +1,255 @@
+using System.Collections;
+using Ashbound.Combat;
+using Ashbound.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Ashbound.Dungeon
+{
+    public sealed class DungeonRun : MonoBehaviour
+    {
+        public RoomTemplate[] templates;
+        public DungeonRoomView roomPrefab;
+        public PrisonGuard guardPrefab;
+        public AudioClip doorClose, doorOpen, cacheOpen;
+        public CombatHealth player;
+        public CombatFeedback effects;
+        public CourseCamera cameraRig;
+        [Min(0)] public float fadeSeconds = 0.12f;
+        [Min(0.5f)] public float interactRadius = 1.32f;
+
+        private static int? nextSeed;
+        private static int? lastSeed;
+        private static bool launched;
+        private PlayerMotor motor;
+        private PlayerSword sword;
+        private PlayerControls controls;
+        private Rigidbody2D body;
+        private RoomRuntimeState[] states;
+        private DungeonRoomView view;
+        private bool reloading;
+        private float noticeUntil;
+
+        public DungeonGraph Graph { get; private set; }
+        public DungeonNode Current => view.Node;
+        public DungeonRoomView View => view;
+        public RoomRuntimeState State => StateFor(Current);
+        public bool Transitioning { get; private set; }
+        public bool Completed { get; private set; }
+        public int Marks { get; private set; }
+        public int EncountersCleared { get; private set; }
+        public float Fade { get; private set; }
+        public float Elapsed { get; private set; }
+        public string Notice { get; private set; }
+        public bool Ended => Completed || !player.Alive;
+        public RoomRuntimeState StateFor(DungeonNode node) => states[node.Id];
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLaunchState()
+        {
+            nextSeed = lastSeed = null;
+            launched = false;
+        }
+
+        private void Start()
+        {
+            motor = player.GetComponent<PlayerMotor>();
+            sword = player.GetComponent<PlayerSword>();
+            controls = player.GetComponent<PlayerControls>();
+            body = player.GetComponent<Rigidbody2D>();
+            int? commandSeed = launched ? null : ReadCommandSeed();
+            int seed = nextSeed ?? commandSeed ?? NewSeed();
+            nextSeed = null;
+            lastSeed = seed;
+            launched = true;
+            Graph = DungeonGenerator.Generate(seed, templates);
+            DungeonValidation.Validate(Graph);
+            states = new RoomRuntimeState[Graph.Rooms.Count];
+            for (int i = 0; i < states.Length; i++) states[i] = new RoomRuntimeState();
+            Load(Graph.Start, null);
+        }
+
+        private static int NewSeed()
+        {
+            int seed;
+            do { seed = System.Guid.NewGuid().GetHashCode(); } while (seed == lastSeed);
+            return seed;
+        }
+
+        private static int? ReadCommandSeed()
+        {
+            string[] arguments = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < arguments.Length - 1; i++)
+                if (arguments[i] == "--seed" && int.TryParse(arguments[i + 1], out int seed))
+                    return seed;
+            return null;
+        }
+
+        private void Update()
+        {
+            if (!Ended && !Transitioning) Elapsed += Time.deltaTime;
+            if (Notice != null && Time.unscaledTime >= noticeUntil) Notice = null;
+            if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.selectButton.wasPressedThisFrame == true)
+                Restart();
+            if (Keyboard.current?.eKey.wasPressedThisFrame == true || Gamepad.current?.buttonNorth.wasPressedThisFrame == true)
+                Interact();
+        }
+
+        public bool Discovered(DungeonNode room)
+        {
+            if (StateFor(room).Visited) return true;
+            foreach (var next in room.Neighbors.Values)
+                if (StateFor(next).Visited) return true;
+            return false;
+        }
+
+        public string InteractionPrompt()
+        {
+            if (Transitioning || Ended || view == null) return null;
+            if (RewardInReach())
+                return Current.Kind == RoomKind.Final ? "E  ·  Open the descent" : "E  ·  Open supplies";
+            var door = NearbyDoor();
+            if (door == null) return null;
+            if (door.Locked) return "Gate barred while guards remain";
+            string destination = StateFor(door.Destination).Visited
+                ? door.Destination.Template.title
+                : door.Destination.Kind is RoomKind.Treasure or RoomKind.Rest or RoomKind.Final
+                    ? door.Destination.Template.title : "Undiscovered chamber";
+            return $"E  ·  {door.Socket.side} to {destination}";
+        }
+
+        public bool Interact()
+        {
+            if (Ended || Transitioning || view == null || reloading || Time.timeScale <= 0f) return false;
+            if (RewardInReach())
+            {
+                if (Current.Kind == RoomKind.Final)
+                {
+                    Completed = true;
+                    FreezePlayer();
+                }
+                else
+                {
+                    State.RewardCollected = true;
+                    int previous = player.Current;
+                    player.Heal(Current.Template.healing);
+                    Marks += Current.Template.marks;
+                    view.ApplyState(State);
+                    int healed = player.Current - previous;
+                    string marks = Current.Template.marks > 0 ? $"+{Current.Template.marks} prison marks" : "";
+                    string healing = healed > 0 ? $"+{healed} health" : "Health full";
+                    Announce(marks.Length > 0 ? $"{marks}   ·   {healing}" : healing);
+                    effects.Play(cacheOpen, 1f, 0.56f);
+                }
+                return true;
+            }
+
+            var door = NearbyDoor();
+            if (door == null || !door.Available || !door.Destination.Template.Supports(DoorSides.Opposite(door.Socket.side)))
+                return false;
+            StartCoroutine(Travel(door.Destination, DoorSides.Opposite(door.Socket.side)));
+            return true;
+        }
+
+        private bool RewardInReach()
+        {
+            var template = Current.Template;
+            bool ready = Current.Kind == RoomKind.Final || ((template.healing > 0 || template.marks > 0) &&
+                !State.RewardCollected && (Current.Kind != RoomKind.Combat || State.Cleared));
+            return ready && Vector2.Distance(motor.Position, template.reward) <= interactRadius;
+        }
+
+        private DungeonRoomView.Door NearbyDoor()
+        {
+            DungeonRoomView.Door nearest = null;
+            float best = interactRadius;
+            foreach (var door in view.Doors)
+            {
+                if (door.Destination == null) continue;
+                float distance = Vector2.Distance(motor.Position, door.Socket.position);
+                if (distance > best) continue;
+                best = distance;
+                nearest = door;
+            }
+            return nearest;
+        }
+
+        private IEnumerator Travel(DungeonNode destination, DoorSide arrival)
+        {
+            Transitioning = true;
+            FreezePlayer();
+            // Freeze the outgoing world without touching global time or the guard's timing.
+            view.GuardRoot.gameObject.SetActive(false);
+            yield return Curtain(1f);
+            view.gameObject.SetActive(false);
+            Destroy(view.gameObject);
+            Load(destination, arrival);
+            yield return Curtain(0f);
+            body.simulated = true;
+            motor.enabled = controls.enabled = sword.enabled = true;
+            view.GuardRoot.gameObject.SetActive(true);
+            Transitioning = false;
+        }
+
+        private IEnumerator Curtain(float target)
+        {
+            while (!Mathf.Approximately(Fade, target) && fadeSeconds > 0f)
+            {
+                Fade = Mathf.MoveTowards(Fade, target, Time.unscaledDeltaTime / fadeSeconds);
+                yield return null;
+            }
+            Fade = target;
+        }
+
+        private void FreezePlayer()
+        {
+            controls.enabled = false;
+            sword.CancelForRoomTransition();
+            effects.ClearRoomEffects();
+            sword.enabled = motor.enabled = false;
+            body.simulated = false;
+        }
+
+        private void Load(DungeonNode node, DoorSide? arrival)
+        {
+            Notice = null;
+            view = Instantiate(roomPrefab);
+            view.name = node.Template.title;
+            view.Build(node);
+            State.Visited = true;
+            Vector2 spawn = arrival.HasValue ? node.Template.Entrance(arrival.Value).arrival : node.Template.startingPosition;
+            motor.ResetAt(spawn);
+            player.GetComponent<MovementVisual>().ResetVisual();
+            cameraRig.SetRoomBounds(new Rect(-node.Template.size.x * 0.5f, -2, node.Template.size.x, node.Template.size.y + 2));
+            cameraRig.Snap();
+            if (node.Kind == RoomKind.Combat && !State.EncounterStarted)
+            {
+                RoomEncounter.Prepare(view, State, guardPrefab, player, effects, Graph.Seed, () =>
+                {
+                    EncountersCleared++;
+                    view.ApplyState(State);
+                    effects.Play(doorOpen, 1f, 0.55f);
+                    Announce("Room cleared   ·   Gates open");
+                });
+                effects.Play(doorClose, 0.82f, 0.65f);
+                Announce("Gates barred   ·   Defeat the guards");
+            }
+            view.ApplyState(State);
+        }
+
+        private void Announce(string message)
+        {
+            Notice = message;
+            noticeUntil = Time.unscaledTime + 2.0f;
+        }
+
+        public void Restart(int? seed = null)
+        {
+            if (reloading || Transitioning) return;
+            reloading = true;
+            nextSeed = seed;
+            SceneManager.LoadSceneAsync(gameObject.scene.name);
+        }
+    }
+}

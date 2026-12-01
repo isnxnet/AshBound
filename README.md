@@ -2,6 +2,16 @@
 
 Ashbound is an offline 2D action roguelite for Windows. The player descends through an underground kingdom, exploring linked platforming rooms and building a loadout before facing the floor boss. The first playable release will focus on the Forgotten Prison.
 
+## Dungeon prototype
+
+Launch `Builds/Dungeon/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/DungeonRun.unity` in Unity 6000.6.11f1. Explore the Forgotten Prison and open the Lower Seal to finish. Press **E** by a gate, supply chest, or seal. Defeat the guards to unlock a combat room, then collect its cache. Press **Tab** to expand the minimap or **R** to start a fresh run.
+
+Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit.
+
+Use **New run**, **Replay seed**, or the signed seed field on either end screen. To start a standalone run at a specific seed, pass `--seed 12345` to the executable. In Unity Play Mode, **F2** opens the seed and full-map tools.
+
+Use **Ashbound → Build Windows Dungeon Prototype** to build it and **Ashbound → Validate Dungeon Templates** to validate the catalog and 1,000 seeds. See the [room authoring guide](Docs/DUNGEON_ROOMS.md) for template setup.
+
 ## Combat prototype
 
 Launch `Builds/Combat/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/CombatArena.unity` and press Play. Defeat all three Prison Guards. Watch for the raised blade and amber armor before a guard strikes.

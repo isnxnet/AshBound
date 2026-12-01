@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Ashbound.Dungeon
+{
+    public static class DungeonValidation
+    {
+        public static void Validate(DungeonGraph graph)
+        {
+            var rooms = graph.Rooms;
+            Require(rooms.Count is >= 7 and <= 12, "Room count is outside the floor budget.");
+            Require(graph.Start.Kind == RoomKind.Start && rooms.Count(room => room.Kind == RoomKind.Start) == 1,
+                "The floor needs one entrance.");
+            Require(rooms.Count(room => room.Kind == RoomKind.Final) == 1 &&
+                rooms.Single(room => room.Kind == RoomKind.Final).Neighbors.Count == 1, "Expected one terminal destination.");
+            Require(rooms.Count(room => room.Kind == RoomKind.Combat) is >= 4 and <= 7, "Unexpected combat room count.");
+            Require(rooms.Count(room => room.Kind == RoomKind.Treasure && room.Neighbors.Count == 1) == 1,
+                "Treasure must be reachable through an optional dead end.");
+            Require(rooms.Any(room => room.Neighbors.Count >= 3), "Expected a branching route.");
+            Require(rooms.Select(room => room.Id).Distinct().Count() == rooms.Count, "Duplicate room ID.");
+            Require(rooms.Select(room => room.Cell).Distinct().Count() == rooms.Count, "Overlapping room cells.");
+
+            var visited = new HashSet<DungeonNode> { graph.Start };
+            var frontier = new Queue<DungeonNode>();
+            frontier.Enqueue(graph.Start);
+            while (frontier.Count > 0)
+            {
+                var room = frontier.Dequeue();
+                Require(room.Template.kind == room.Kind, "Template type mismatch.");
+                foreach (var connection in room.Neighbors)
+                {
+                    var side = connection.Key;
+                    var other = connection.Value;
+                    var opposite = DoorSides.Opposite(side);
+                    Require(room.Cell + DoorSides.Offset(side) == other.Cell && rooms.Contains(other), "Invalid room cell.");
+                    Require(other.Neighbors.TryGetValue(opposite, out var back) && back == room, "One-sided connection.");
+                    Require(room.Template.Supports(side) && other.Template.Supports(opposite), "Incompatible doors.");
+                    if (visited.Add(other)) frontier.Enqueue(other);
+                }
+            }
+            Require(visited.Count == rooms.Count, "The floor contains unreachable rooms.");
+        }
+
+        public static void ValidateTemplate(RoomTemplate template)
+        {
+            void Check(bool condition, string message) => Require(condition, $"{template.name}: {message}");
+            Check(template.size.x >= 22 && template.size.y >= 12, "Room must contain the side-scrolling camera.");
+            Check(template.sockets.Length > 0 && template.sockets.Select(socket => socket.side).Distinct().Count() == template.sockets.Length,
+                "Door sockets must be unique.");
+            Check((template.kind == RoomKind.Combat) == (template.guards.Length > 0), "Only combat rooms should have guards.");
+            var terrain = template.platforms.Concat(template.upperRoute).Select(platform => platform.Bounds).ToArray();
+            var interior = new Rect(-template.size.x / 2, 0, template.size.x, template.size.y);
+
+            foreach (var rect in terrain)
+                Check(rect.width > 0 && rect.height > 0 && interior.Contains(rect.min) && interior.Contains(rect.max),
+                    "Platforms must be inside the room.");
+            foreach (var socket in template.sockets)
+            {
+                Check(interior.Contains(socket.position) && interior.Contains(socket.arrival), "Door marker outside the room.");
+                Check(Standing(socket.position, 1.5f) && Standing(socket.arrival, 1.5f), "Door needs floor and headroom.");
+                foreach (var guard in template.guards)
+                    Check(Vector2.Distance(socket.arrival, guard) >= 3.5f, "Guard spawn too close to a door arrival.");
+                if (socket.side == DoorSide.Up && socket.position.y >= 0.14f)
+                {
+                    float height = 0;
+                    Rect? previous = null;
+                    foreach (var step in template.upperRoute.OrderBy(platform => platform.Bounds.yMax))
+                    {
+                        var bounds = step.Bounds;
+                        Check(bounds.yMax - height <= 1.85f, "Upper gate staircase rises too far in one step.");
+                        if (previous is Rect last)
+                            Check(Mathf.Max(bounds.xMin - last.xMax, last.xMin - bounds.xMax) <= 3.4f,
+                                "Upper gate staircase crosses too far in one step.");
+                        height = bounds.yMax;
+                        previous = bounds;
+                    }
+                    Check(Mathf.Abs(height - socket.position.y) <= 0.14f, "Upper gate needs an authored staircase.");
+                }
+            }
+            foreach (var guard in template.guards)
+                Check(Standing(guard, 1.8f), "Guard spawn needs floor and headroom.");
+            Check(Standing(template.reward, 1.5f), "Reward or finish point needs floor and headroom.");
+            if (template.kind == RoomKind.Start)
+                Check(Standing(template.startingPosition, 1.5f), "Starting point needs floor and headroom.");
+
+            bool Standing(Vector2 point, float height)
+            {
+                if (Mathf.Abs(point.x) > template.size.x * 0.5f - 0.55f || point.y < 0 || point.y + height > template.size.y)
+                    return false;
+                bool supported = point.y < 0.14f || terrain.Any(rect => point.x > rect.xMin + 0.45f &&
+                    point.x < rect.xMax - 0.45f && Mathf.Abs(point.y - rect.yMax) < 0.14f);
+                var body = new Rect(point.x - 0.45f, point.y + 0.02f, 0.9f, height);
+                return supported && !terrain.Any(rect => rect.Overlaps(body));
+            }
+        }
+
+        private static void Require(bool value, string message)
+        {
+            if (!value) throw new InvalidOperationException(message);
+        }
+    }
+}

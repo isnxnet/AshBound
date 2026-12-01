@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using Ashbound.Combat;
+using UnityEngine;
+
+namespace Ashbound.Dungeon
+{
+    public sealed class DungeonRoomView : MonoBehaviour
+    {
+        public sealed class Door
+        {
+            public RoomTemplate.Socket Socket { get; }
+            public DungeonNode Destination { get; }
+            public bool Discovered { get; internal set; }
+            public bool Locked { get; internal set; }
+            public bool Available => Destination != null && !Locked;
+            internal SpriteRenderer Art;
+
+            internal Door(RoomTemplate.Socket socket, DungeonNode destination)
+            {
+                Socket = socket;
+                Destination = destination;
+            }
+        }
+
+        public Sprite stone, rim, backdrop, gate, hatch, lantern, chest, seal;
+        public Material material;
+        public PhysicsMaterial2D stonePhysics;
+        public DungeonNode Node { get; private set; }
+        public IReadOnlyList<Door> Doors => doors;
+        public Transform GuardRoot { get; private set; }
+        private readonly List<Door> doors = new();
+        private SpriteRenderer rewardArt;
+        private int terrainLayer;
+
+        public void Build(DungeonNode node)
+        {
+            Node = node;
+            terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
+            var template = node.Template;
+            float edge = template.size.x * 0.5f;
+            var background = Paint("Prison bays", backdrop, new Vector2(0, 5.5f), -25);
+            background.color = node.Kind == RoomKind.Final ? new Color(0.79f, 0.72f, 0.85f) : Color.white;
+
+            Terrain("Floor", new Vector2(0, -1), new Vector2(template.size.x, 2), true);
+            Terrain("Left wall", new Vector2(-edge - 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
+            Terrain("Right wall", new Vector2(edge + 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
+            Terrain("Vault", new Vector2(0, template.size.y + 0.5f), new Vector2(template.size.x, 1), false);
+
+            foreach (var platform in template.platforms)
+                Terrain("Platform", platform.center, platform.size, true);
+            if (node.Neighbors.ContainsKey(DoorSide.Up) || template.upperRoute.Length > 2)
+                foreach (var platform in template.upperRoute)
+                    Terrain("Stair to upper gate", platform.center, platform.size, true);
+            foreach (var point in template.lanterns)
+                Paint("Iron lantern", lantern, point, -3);
+
+            foreach (var socket in template.sockets)
+            {
+                node.Neighbors.TryGetValue(socket.side, out var destination);
+                var door = new Door(socket, destination);
+                bool vertical = socket.side is DoorSide.Up or DoorSide.Down;
+                if (destination != null || socket.side is DoorSide.Left or DoorSide.Right)
+                    door.Art = Paint($"{socket.side} gate", vertical ? hatch : gate, socket.position + Vector2.up * 1.22f, 1);
+                doors.Add(door);
+            }
+
+            bool final = node.Kind == RoomKind.Final;
+            if (final || template.healing > 0 || template.marks > 0)
+            {
+                rewardArt = Paint(final ? "Floor seal" : "Supply chest", final ? seal : chest,
+                    template.reward + Vector2.up * (final ? 1.48f : 0.51f), 2);
+            }
+            GuardRoot = new GameObject("Encounter guards").transform;
+            GuardRoot.SetParent(transform, false);
+            GuardRoot.gameObject.SetActive(false);
+        }
+
+        public void ApplyState(RoomRuntimeState state)
+        {
+            foreach (var door in doors)
+            {
+                door.Locked = state.Locked && door.Destination != null;
+                door.Discovered = state.Visited && door.Destination != null;
+                if (door.Art == null) continue;
+                door.Art.color = door.Destination == null ? new Color(0.27f, 0.26f, 0.33f) :
+                    door.Locked ? new Color(1f, 0.47f, 0.46f) : Color.white;
+            }
+            if (rewardArt != null)
+                rewardArt.enabled = !state.RewardCollected && (Node.Kind != RoomKind.Combat || state.Cleared);
+        }
+
+        private void Terrain(string title, Vector2 center, Vector2 size, bool trim)
+        {
+            var tile = Paint(title, stone, center, 0);
+            tile.gameObject.layer = terrainLayer;
+            tile.drawMode = SpriteDrawMode.Tiled;
+            tile.size = size;
+            var shape = tile.gameObject.AddComponent<BoxCollider2D>();
+            shape.size = size;
+            shape.sharedMaterial = stonePhysics;
+            if (!trim) return;
+            var lip = Paint("Stone edge", rim, center + Vector2.up * (size.y * 0.5f - 0.125f), 1);
+            lip.drawMode = SpriteDrawMode.Tiled;
+            lip.size = new Vector2(size.x, 0.25f);
+        }
+
+        private SpriteRenderer Paint(string title, Sprite sprite, Vector2 point, int order)
+        {
+            var child = new GameObject(title);
+            child.transform.SetParent(transform, false);
+            child.transform.localPosition = point;
+            var renderer = child.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = order;
+            return renderer;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (Node?.Template == null) return;
+            var template = Node.Template;
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireCube(new Vector3(0, template.size.y * 0.5f), template.size);
+            foreach (var door in doors)
+                if (door.Destination != null)
+                    Gizmos.DrawLine(door.Socket.position, door.Socket.arrival);
+            Gizmos.color = Color.red;
+            foreach (var guard in template.guards)
+                Gizmos.DrawWireSphere(guard + Vector2.up * 0.55f, 0.5f);
+        }
+    }
+}

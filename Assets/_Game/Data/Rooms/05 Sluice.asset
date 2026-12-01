@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 05 Sluice
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 1
+  title: Sluice Passage
+  size: {x: 23, y: 12}
+  startingPosition: {x: 0, y: 0.06}
+  sockets:
+  - side: 0
+    position: {x: -10.15, y: 0.055}
+    arrival: {x: -9.5, y: 0.055}
+  - side: 1
+    position: {x: 10.15, y: 0.055}
+    arrival: {x: 9.5, y: 0.055}
+  - side: 2
+    position: {x: -8.1, y: 3.305}
+    arrival: {x: -8.1, y: 3.305}
+  - side: 3
+    position: {x: -0.9499998, y: 0.055}
+    arrival: {x: -0.9499998, y: 0.055}
+  platforms:
+  - center: {x: 2, y: 2.2359376}
+    size: {x: 3.1999998, y: 0.328125}
+  - center: {x: 6.3, y: 2.7859375}
+    size: {x: 2.6, y: 0.328125}
+  upperRoute:
+  - center: {x: -3.85, y: 1.4359375}
+    size: {x: 2.9000006, y: 0.328125}
+  - center: {x: -8.15, y: 3.0859375}
+    size: {x: 3.1, y: 0.328125}
+  guards:
+  - {x: 4.2, y: 0.055}
+  reward: {x: 1.8, y: 0.055}
+  lanterns:
+  - {x: 7.25, y: 1.19}
+  healing: 1
+  marks: 1

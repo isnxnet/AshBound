@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a seeded Forgotten Prison dungeon with ten room templates, optional treasure and refuge branches, occasional combat shortcuts, and horizontal and vertical transitions.
+- Added encounter locks, persistent room and pickup state, an exploration minimap, and a complete run loop with seed replay.
+
 - **Combat, movement & enemy AI polish pass**:
   - Diagnosed and fixed camera/render micro-stutter (removed double pixel-snapping in `CourseCamera`, switched URP `PixelPerfectCamera` to `PixelSnapping` with HDR/MSAA disabled, added smooth look-ahead and `ResetAt` transform sync).
   - Upgraded player art and animations (`AshboundPlayer.controller`, 8-frame athletic run with consistent ground contact, breathing idle, landing squash, directional attack poses, hurt, and death frames) and replaced the static floating idle sword.
