@@ -21,8 +21,17 @@ namespace Ashbound.Combat
 
         private static readonly List<PrisonGuard> ActiveGuards = new();
         private static float lastGlobalTelegraphTime = -10f;
+        private static PrisonGuard lastGlobalTelegraphGuard;
         private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
         private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            ActiveGuards.Clear();
+            lastGlobalTelegraphTime = -10f;
+            lastGlobalTelegraphGuard = null;
+        }
 
         [Header("References")]
         public CombatHealth target;
@@ -41,22 +50,22 @@ namespace Ashbound.Combat
         public Sprite[] guardSlashSprites;
 
         [Header("Detection & Movement")]
-        [Min(0.5f)] public float sight = 8.0f;
-        [Min(0.1f)] public float speed = 3.55f;
+        [Min(0.5f)] public float sight = 12f;
+        [Min(0.1f)] public float speed = 3.65f;
         [Min(0.1f)] public float patrolSpeedFactor = 0.38f;
         [Min(0.1f)] public float patrolRadius = 1.6f;
         [Min(0.5f)] public float jumpSpeed = 12.8f;
-        [Min(0.1f)] public float preferredDistance = 1.45f;
-        [Min(0.1f)] public float separationRadius = 1.45f;
-        [Min(0f)] public float reactionDelay = 0.08f;
+        [Min(0.1f)] public float preferredDistance = 1.35f;
+        [Min(0.1f)] public float separationRadius = 1.35f;
+        [Min(0f)] public float reactionDelay = 0.04f;
 
         [Header("Combat Timing")]
         [Min(0.5f)] public float reach = 1.65f;
         [Min(0.2f)] public float attackWidth = 0.92f;
         [Min(0.05f)] public float anticipation = 0.28f;
         [Min(0.02f)] public float activeTime = 0.11f;
-        [Min(0.05f)] public float recovery = 0.36f;
-        [Min(0f)] public float attackCooldown = 0.22f;
+        [Min(0.05f)] public float recovery = 0.34f;
+        [Min(0f)] public float attackCooldown = 0.16f;
         [Min(0f)] public float attackLungeSpeed = 3.4f;
         [Min(1)] public int damage = 1;
         [Min(0f)] public float knockback = 6.2f;
@@ -129,6 +138,11 @@ namespace Ashbound.Combat
 
         private void OnEnable()
         {
+            if (ActiveGuards.Count == 0)
+            {
+                lastGlobalTelegraphTime = -10f;
+                lastGlobalTelegraphGuard = null;
+            }
             if (!ActiveGuards.Contains(this))
                 ActiveGuards.Add(this);
         }
@@ -204,6 +218,7 @@ namespace Ashbound.Combat
                 Phase = State.Telegraph;
                 timer = anticipation * 0.85f;
                 lastGlobalTelegraphTime = Time.time;
+                lastGlobalTelegraphGuard = this;
                 if (effects != null)
                     effects.PlayGuardTelegraph();
             }
@@ -395,6 +410,7 @@ namespace Ashbound.Combat
                     Phase = State.Telegraph;
                     timer = anticipation;
                     lastGlobalTelegraphTime = Time.time;
+                    lastGlobalTelegraphGuard = this;
                     if (effects != null)
                         effects.PlayGuardTelegraph();
                     return;
@@ -423,16 +439,16 @@ namespace Ashbound.Combat
                 }
             }
 
-            // 3. Peer separation & flank slot
+            // 3. Peer separation & aggressive flanking
             float peerPush = ComputePeerSeparation();
-            bool peerCloserOnSameSide = IsPeerCloserOnSameSide(delta.x);
+            bool peerBusyInRange = IsPeerCloserAndEngaging(delta.x);
             float engageDist = Mathf.Min(preferredDistance, strikeRange - 0.22f);
-            float desiredDist = peerCloserOnSameSide
-                ? preferredDistance + 1.05f
+            float desiredDist = peerBusyInRange
+                ? preferredDistance + 0.65f
                 : (cooldownTimer > 0f ? preferredDistance : engageDist);
-            float approachThreshold = cooldownTimer <= 0f && !peerCloserOnSameSide
+            float approachThreshold = cooldownTimer <= 0f && !peerBusyInRange
                 ? Mathf.Min(desiredDist + 0.08f, strikeRange - 0.05f)
-                : desiredDist + 0.18f;
+                : desiredDist + 0.16f;
 
             // 4. Too close during cooldown -> backstep slightly to keep readable combat space
             if (absDx < 0.85f && absDy <= 1.2f && cooldownTimer > 0f)
@@ -536,6 +552,14 @@ namespace Ashbound.Combat
 
         private bool CanStartTelegraphNow()
         {
+            if (Time.time < lastGlobalTelegraphTime)
+            {
+                lastGlobalTelegraphTime = -10f;
+                lastGlobalTelegraphGuard = null;
+                return true;
+            }
+            if (lastGlobalTelegraphGuard == null || lastGlobalTelegraphGuard == this || !lastGlobalTelegraphGuard.isActiveAndEnabled)
+                return true;
             return Time.time - lastGlobalTelegraphTime >= 0.18f;
         }
 
@@ -559,7 +583,7 @@ namespace Ashbound.Combat
             return push;
         }
 
-        private bool IsPeerCloserOnSameSide(float myDeltaX)
+        private bool IsPeerCloserAndEngaging(float myDeltaX)
         {
             float mySide = Mathf.Sign(myDeltaX);
             float myDist = Mathf.Abs(myDeltaX);
@@ -570,9 +594,11 @@ namespace Ashbound.Combat
                     continue;
                 if (Mathf.Abs(other.body.position.y - body.position.y) > 1.5f)
                     continue;
+                if (other.Phase == State.Stagger || other.Phase == State.Recovery)
+                    continue;
 
                 float otherDeltaX = target.transform.position.x - other.body.position.x;
-                if (Mathf.Sign(otherDeltaX) == mySide && Mathf.Abs(otherDeltaX) + 0.25f < myDist)
+                if (Mathf.Sign(otherDeltaX) == mySide && Mathf.Abs(otherDeltaX) + 0.35f < myDist && Mathf.Abs(otherDeltaX) < reach + 0.4f)
                     return true;
             }
             return false;

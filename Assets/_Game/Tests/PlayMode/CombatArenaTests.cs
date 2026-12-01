@@ -295,6 +295,24 @@ namespace Ashbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator GuardAttacksStationaryPlayerEvenAfterStaleGlobalTelegraphClock()
+        {
+            // Simulate a stale static telegraph timestamp (e.g., from a previous run before Time.time reset).
+            var field = typeof(PrisonGuard).GetField("lastGlobalTelegraphTime",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            field.SetValue(null, Time.time + 120f);
+
+            room.guards[1].enabled = false;
+            room.guards[2].enabled = false;
+            StandNear(3.0f);
+
+            for (int i = 0; i < 95 && room.player.Current == 5; i++)
+                yield return tick;
+
+            Assert.That(room.player.Current, Is.LessThan(5), "Guard must aggressively close in and damage a stationary player without waiting for the player to attack first.");
+        }
+
+        [UnityTest]
         public IEnumerator SwordDefeatsGuardsAndRestartResetsClearedRoom()
         {
             foreach (var opponent in room.guards)
