@@ -87,6 +87,7 @@ namespace Ashbound.Combat
         private float walkAnimTime;
         private float jumpCooldown;
         private float losMemoryTimer;
+        private Vector2 lastKnownTarget;
         private float staggerFenceTimer;
         private float deathAnimTimer;
         private int consecutiveHits;
@@ -206,7 +207,9 @@ namespace Ashbound.Combat
             // Face toward attacker after getting hit so enemy stays engaged.
             if (strike.Source != null)
             {
-                float toSource = strike.Source.transform.position.x - body.position.x;
+                lastKnownTarget = strike.Source.transform.position;
+                losMemoryTimer = 1.6f;
+                float toSource = lastKnownTarget.x - body.position.x;
                 if (Mathf.Abs(toSource) > 0.1f)
                     facing = toSource > 0f ? 1 : -1;
             }
@@ -225,7 +228,7 @@ namespace Ashbound.Combat
             else
             {
                 Phase = State.Stagger;
-                timer = strike.IsHeavy ? stagger * 1.4f : stagger;
+                timer = stagger * (strike.Weapon != null ? strike.Weapon.staggerScale : 1f);
             }
         }
 
@@ -380,10 +383,19 @@ namespace Ashbound.Combat
 
             bool hasLos = absDx <= sight && absDy <= 4.6f && HasLineOfSight(targetPos);
             if (hasLos)
+            {
+                lastKnownTarget = targetPos;
                 losMemoryTimer = 1.6f;
+            }
+            else
+            {
+                delta = lastKnownTarget - body.position;
+                absDx = Mathf.Abs(delta.x);
+                absDy = Mathf.Abs(delta.y);
+            }
 
             bool aware = hasLos || (losMemoryTimer > 0f && absDx <= sight * 1.15f);
-            if (!aware)
+            if (!aware || (!hasLos && absDx < 0.35f && absDy < 0.65f))
             {
                 Patrol();
                 return;

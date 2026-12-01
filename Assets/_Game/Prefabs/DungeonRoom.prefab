@@ -51,7 +51,9 @@ MonoBehaviour:
   hatch: {fileID: 21300000, guid: 583621f67e5d3834aaa71cfed46e891b, type: 3}
   lantern: {fileID: 21300000, guid: ca4ee5b4d0f7e104abd45c9142e660b0, type: 3}
   chest: {fileID: 21300000, guid: eb0ac86739573f141be6b069938ed298, type: 3}
+  openChest: {fileID: 21300000, guid: c68ee65769ccf4b44a8f2cba02c42d5e, type: 3}
   seal: {fileID: 21300000, guid: c8c0c4ecbdbdcec4f98ab0597984759c, type: 3}
+  lanternGlow: {fileID: 21300000, guid: bb84ec15337592841abc15c459a6bcae, type: 3}
   material: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
   stonePhysics: {fileID: 6200000, guid: 64ffea8a41428e542a8311453f27d9b1, type: 2}
   pickupPrefab: {fileID: 290865952948399952, guid: 2cccc988539500a4d86e9c7d219b4507, type: 3}

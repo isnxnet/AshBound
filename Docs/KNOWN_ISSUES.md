@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## Gameplay refinement
+
+- The three full-floor checks use scripted positioning and damage immunity. Hands-on runs are still needed to assess pressure, pacing, the audio mix, and whether each weapon offers a fair route across difficult seeds.
+- The performance capture covers a short Editor encounter. Full-session standalone and lower-spec hardware performance remain unmeasured.
+
 ## Weapons, equipment, and loot
 
 - Scripted combat cleared the same seeded floor with each weapon. Hands-on runs across several seeds are still needed to compare weapon difficulty, audio mix, and controller feel.

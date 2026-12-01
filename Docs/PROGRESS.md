@@ -37,3 +37,11 @@ The build now opens in a safe room with the character pedestal, weapon rack, pra
 The Sanctuary rack offers the Straight Sword, Greatsword, and Magic Staff, with a self-resetting training target. Dungeon runs support two carried weapons and shared attack recovery across swaps. Combat and vault chests can reveal physical weapons, with chest results and discarded weapons stored in room state. Returning to the hall restores the selected starting weapon. See [weapon authoring and balance](WEAPONS_AND_LOOT.md).
 
 All 47 Unity tests passed, including scripted floor clears with each weapon. The Windows x64 build at `Builds/Sanctuary/Ashbound.exe` passed startup. See the [test report](TEST_REPORT.md) for the live inspection and remaining playtest checks.
+
+## Milestone 4.5 gameplay refinement
+
+The baseline Play Mode audit identified a lost swap input during a swing, overlapping gate messages on arrival, a pickup card covering the player, and chests that vanished on opening. Source review also found that horizontal melee overlaps ignored intervening terrain, guard sight memory tracked the live position, and idle facing pulled the camera sideways.
+
+The pass prioritized input and combat fairness, then encounter pacing and reward clarity. Weapon swaps queue until the swing closes, horizontal melee stops at terrain, and guards investigate a brief last-known position. Mid-route refuge placement and a bias toward lighter opening encounters vary the pacing. Chests open in place, remain open when revisited, and show reward-specific sparks. A top-center inspection card and new pickup, equip, and landing cues keep feedback readable. Prison bays now have subtle parallax and lantern halos. The camera look-ahead follows movement input and can scale impact shake.
+
+The original Straight Sword timings, movement data, weapon identities, and ten room templates carry forward. The redesigned bonus weights reduce extra marks from 22.5% to 12.5%, with base supplies alone at 10%. Consecutive generated weapon rewards alternate when an eligible replacement exists. See [verification](TEST_REPORT.md), [known issues](KNOWN_ISSUES.md), and the [weapons guide](WEAPONS_AND_LOOT.md).

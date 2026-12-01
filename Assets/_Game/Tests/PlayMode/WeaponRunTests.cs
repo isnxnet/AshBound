@@ -102,6 +102,29 @@ namespace Ashbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator HorizontalSwordDamageStopsAtSolidTerrain()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.FastMelee);
+            var target = hall.dummy.GetComponent<CombatHealth>();
+            hall.Motor.ResetAt((Vector2)target.transform.position - Vector2.right * 1.8f);
+            var wall = new GameObject("Melee test wall");
+            wall.layer = LayerMask.NameToLayer("AshboundTerrain");
+            wall.transform.position = (Vector2)target.transform.position - Vector2.right * 0.9f + Vector2.up;
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(0.14f, 2.4f);
+            var attacks = hall.player.GetComponent<PlayerSword>();
+            int hp = target.Current;
+            attacks.QueueAttack(0);
+            yield return Until(() => attacks.IsSwinging);
+            yield return Until(() => !attacks.IsSwinging);
+            Assert.That(target.Current, Is.EqualTo(hp));
+            Object.Destroy(wall);
+            yield return Until(() => attacks.RecoveryRemaining <= 0f);
+            attacks.QueueAttack(0);
+            yield return Until(() => target.Current < hp);
+        }
+
+        [UnityTest]
         public IEnumerator LootSwapKeepsRecoveryAndDroppedWeaponSurvivesBacktracking()
         {
             yield return OpenHall();
@@ -135,15 +158,16 @@ namespace Ashbound.Tests
             attacks.QueueAttack(0);
             yield return Until(() => attacks.IsSwinging);
             Assert.That(run.Equipment.Switch(1), Is.False);
-            yield return Until(() => !attacks.IsSwinging);
-            float remaining = attacks.RecoveryRemaining;
-            Assert.That(remaining, Is.Positive);
             using (var input = new SimulatedInputScope())
             {
                 var keyboard = InputSystem.AddDevice<Keyboard>();
                 try
                 {
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q));
+                    yield return null;
+                    Assert.That(run.Equipment.ActiveSlot, Is.Zero);
+                    yield return null;
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return Until(() => run.Equipment.ActiveSlot == 1);
                 }
                 finally { InputSystem.RemoveDevice(keyboard); }
@@ -219,7 +243,7 @@ namespace Ashbound.Tests
             yield return Enter();
             var layout = Enumerable.Range(0, 120).Select(seed => DungeonGenerator.Generate(seed, run.templates))
                 .OrderBy(graph => graph.Rooms.TakeWhile(room => room.Kind != RoomKind.Final)
-                    .Sum(room => room.Template.guards.Length)).First();
+                    .Sum(room => room.Template.guards.Length)).Skip((int)style).First();
             run.Restart(layout.Seed);
             yield return BindRun(layout.Seed);
             Assert.That(run.EquippedWeapon.style, Is.EqualTo(style));

@@ -72,6 +72,12 @@ namespace Ashbound.Dungeon
                                   select (host, cell)).ToList();
                 if (candidates.Count == 0)
                     throw new InvalidOperationException("The spine has no space for an optional room.");
+                if (kind == RoomKind.Rest)
+                {
+                    float halfway = (hosts.Length + 1) * 0.5f;
+                    float closest = candidates.Min(option => Mathf.Abs(option.host.Id - halfway));
+                    candidates.RemoveAll(option => Mathf.Abs(option.host.Id - halfway) > closest);
+                }
                 var (from, destination) = candidates[random.Next(candidates.Count)];
                 from.Connect(Add(destination, kind));
             }
@@ -88,6 +94,12 @@ namespace Ashbound.Dungeon
                     throw new InvalidOperationException($"No template fits {room.Kind} at {room.Cell}.");
                 var fresh = compatible.Where(template => !used.Contains(template)).ToList();
                 var pool = fresh.Count > 0 ? fresh : compatible;
+                // Favor a smaller opening fight while leaving every compatible template possible.
+                if (room.Id == 1 && random.Next(3) != 0)
+                {
+                    int lightest = pool.Min(template => template.guards.Length);
+                    pool = pool.Where(template => template.guards.Length <= lightest + 1).ToList();
+                }
                 room.Template = pool[random.Next(pool.Count)];
                 used.Add(room.Template);
             }

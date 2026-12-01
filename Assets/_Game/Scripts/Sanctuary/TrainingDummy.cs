@@ -10,6 +10,7 @@ namespace Ashbound.Sanctuary
         private CombatHealth health;
         private float flashUntil, resetAt;
         public int LastDamage { get; private set; }
+        public string LastWeapon { get; private set; }
         public float ReportUntil { get; private set; }
 
         private void Awake()
@@ -24,6 +25,7 @@ namespace Ashbound.Sanctuary
         {
             float now = Time.unscaledTime;
             LastDamage = strike.Damage;
+            LastWeapon = strike.Weapon != null ? strike.Weapon.DisplayName : "Practice hit";
             flashUntil = now + 0.12f;
             resetAt = now + 1.1f;
             ReportUntil = now + 1.35f;

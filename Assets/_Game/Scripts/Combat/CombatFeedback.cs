@@ -19,6 +19,7 @@ namespace Ashbound.Combat
         public AudioClip guardSwing;
         public AudioClip guardDeath;
         public AudioClip playerHurt;
+        public AudioClip weaponEquip, lootPickup, landing;
 
         [Header("Visuals")]
         public Sprite spark;
@@ -71,10 +72,19 @@ namespace Ashbound.Combat
                 return;
             lastPlayedAt[clip] = now;
 
-            AudioSource voice = voicePool[nextVoice];
-            nextVoice = (nextVoice + 1) % voicePool.Length;
+            int selected = nextVoice;
+            for (int i = 0; i < voicePool.Length; i++)
+            {
+                int candidate = (nextVoice + i) % voicePool.Length;
+                if (voicePool[candidate].isPlaying) continue;
+                selected = candidate;
+                break;
+            }
+            AudioSource voice = voicePool[selected];
+            nextVoice = (selected + 1) % voicePool.Length;
+            voice.Stop();
             voice.pitch = Mathf.Clamp(pitch, 0.5f, 1.8f);
-            voice.PlayOneShot(clip, Mathf.Clamp01(volume));
+            voice.PlayOneShot(clip, Mathf.Clamp01(volume) * 0.85f);
         }
 
         public void PlaySwing(bool finisher)
@@ -231,6 +241,17 @@ namespace Ashbound.Combat
                 float life = death ? Random.Range(0.24f, 0.42f) : Random.Range(0.14f, 0.24f);
                 var sr = MakeEffect(spark, point, c, velocity, life, 10);
                 sr.transform.localScale = Vector3.one * (death ? Random.Range(0.9f, 1.45f) : Random.Range(0.8f, 1.25f));
+            }
+        }
+
+        public void RewardBurst(Vector2 point, Color color)
+        {
+            if (spark == null) return;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 velocity = new(Random.Range(-2.4f, 2.4f), Random.Range(0.8f, 4f));
+                var particle = MakeEffect(spark, point, color, velocity, Random.Range(0.18f, 0.37f), 10);
+                particle.transform.localScale = Vector3.one * Random.Range(0.65f, 1f);
             }
         }
 

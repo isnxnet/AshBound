@@ -14,6 +14,7 @@ namespace Ashbound.Combat
         private readonly List<Collider2D> overlaps = new(16);
         private readonly ContactFilter2D filter = new() { useTriggers = true };
         private CombatHealth owner;
+        private int terrainMask;
         private SlashEffect slashEffect;
         private Vector2 direction;
         private Vector2 size;
@@ -34,6 +35,7 @@ namespace Ashbound.Combat
         private void Awake()
         {
             owner = GetComponent<CombatHealth>();
+            terrainMask = LayerMask.GetMask("AshboundTerrain");
             EnsureSlashEffect();
         }
 
@@ -125,6 +127,11 @@ namespace Ashbound.Combat
                 Vector2 hitPoint = col.ClosestPoint(probePoint);
                 if ((hitPoint - probePoint).sqrMagnitude < 0.0001f)
                     hitPoint = col.bounds.center;
+
+                // Preserve vertical slash and pogo behavior across ledge lips.
+                if (Mathf.Abs(direction.x) > 0.5f &&
+                    Physics2D.Linecast(Origin, hitPoint, terrainMask).collider != null)
+                    continue;
 
                 Vector2 legacyImpulse = direction * shove + Vector2.up * 1.8f;
                 var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy, weapon);

@@ -63,7 +63,8 @@ namespace Ashbound.Combat
         [Min(0.1f)] public float downReach = 1.95f;
         [Min(0.1f)] public float downWidth = 1.28f;
 
-        [Header("Enemy Knockback")]
+        [Header("Enemy Knockback & Stagger")]
+        [Min(0f)] public float staggerScale = 1f;
         [Min(0f)] public float knockback = 7.6f;
         [Min(0f)] public float upwardKnockback = 3.8f;
         [Min(0f)] public float downwardKnockback = 3.0f;

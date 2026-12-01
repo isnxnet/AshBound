@@ -4,6 +4,8 @@
 
 `Tools/generate_weapon_art.py` produces the original weapon, bolt, heavy sweep, impact, and training target sprites under `Assets/_Game/Art/Weapons` and four synthesized attack and impact cues under `Assets/_Game/Audio/Weapons`. The sprites use point-filtered 32 PPU imports. The new player animation clips reuse the existing character frames. No external asset charges were incurred.
 
+`Tools/generate_dungeon_art.py` also creates the open chest and lantern halo sprites under `Assets/_Game/Art/Dungeon` and four short synthesized cues under `Assets/_Game/Audio/Dungeon`. The sprites reuse the prison palette and point-filtered 32 PPU imports. All six assets are original.
+
 ## Sanctuary Hall
 
 `Tools/generate_sanctuary_art.py` draws the four original textures in `Assets/_Game/Art/Sanctuary` with Pillow. The backdrop, pedestal, rack, and gate use 32 pixels per unit and point filtering. The character panel reuses the player's idle sprite. The weapon panel reuses the straight sword sprite, and the gate uses an existing audio cue.

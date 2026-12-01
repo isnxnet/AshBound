@@ -10,6 +10,8 @@ namespace Ashbound.Combat
         private readonly WeaponDefinition[] slots = new WeaponDefinition[2];
         private PlayerSword attacks;
         private CombatHealth health;
+        private int requestedSlot = -1;
+        public float LastSwitchTime { get; private set; } = -10f;
         public int ActiveSlot { get; private set; }
         public WeaponDefinition Current => slots[ActiveSlot];
         public bool Full => slots[1] != null;
@@ -26,6 +28,8 @@ namespace Ashbound.Combat
             slots[0] = startingWeapon;
             slots[1] = null;
             ActiveSlot = 0;
+            requestedSlot = -1;
+            LastSwitchTime = -10f;
             attacks.Equip(startingWeapon);
             EquippedChanged?.Invoke(startingWeapon);
         }
@@ -35,14 +39,24 @@ namespace Ashbound.Combat
 
         private void Update()
         {
-            if (!attacks.enabled || !health.Alive || !Full) return;
+            if (!attacks.enabled || !health.Alive || !Full)
+            {
+                requestedSlot = -1;
+                return;
+            }
             var keys = Keyboard.current;
             if (keys?.qKey.wasPressedThisFrame == true || Gamepad.current?.leftShoulder.wasPressedThisFrame == true)
-                Switch(1 - ActiveSlot);
+                requestedSlot = requestedSlot < 0 ? 1 - ActiveSlot : -1;
             else if (keys?.digit1Key.wasPressedThisFrame == true)
-                Switch(0);
+                requestedSlot = 0;
             else if (keys?.digit2Key.wasPressedThisFrame == true)
-                Switch(1);
+                requestedSlot = 1;
+
+            if (requestedSlot >= 0 && !attacks.IsSwinging)
+            {
+                Switch(requestedSlot);
+                requestedSlot = -1;
+            }
         }
 
         public bool Switch(int index)
@@ -50,8 +64,7 @@ namespace Ashbound.Combat
             if (index is < 0 or > 1 || !health.Alive || !attacks.enabled ||
                 index == ActiveSlot || slots[index] == null || attacks.IsSwinging) return false;
             ActiveSlot = index;
-            attacks.Equip(slots[index]);
-            EquippedChanged?.Invoke(slots[index]);
+            ChangeWeapon(slots[index]);
             return true;
         }
 
@@ -67,9 +80,18 @@ namespace Ashbound.Combat
             if (attacks.IsSwinging) return false;
             dropped = slots[ActiveSlot];
             slots[ActiveSlot] = weapon;
-            attacks.Equip(weapon);
-            EquippedChanged?.Invoke(weapon);
+            ChangeWeapon(weapon);
             return true;
+        }
+
+        private void ChangeWeapon(WeaponDefinition weapon)
+        {
+            requestedSlot = -1;
+            LastSwitchTime = Time.unscaledTime;
+            attacks.Equip(weapon);
+            var feedback = attacks.effects;
+            if (feedback != null) feedback.Play(feedback.weaponEquip, 1f, 0.48f);
+            EquippedChanged?.Invoke(weapon);
         }
     }
 }

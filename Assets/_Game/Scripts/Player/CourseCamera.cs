@@ -15,6 +15,9 @@ namespace Ashbound.Player
         [SerializeField, Min(0.01f)] private float lookAheadSmoothTime = 0.18f;
         [SerializeField, Min(0)] private int pixelsPerUnit = 0;
 
+        [SerializeField, Range(0f, 1f)] private float shakeIntensity = 1f;
+        public Vector2 Center => center;
+
         private Vector2 center;
         private float velocityX;
         private float velocityY;
@@ -28,10 +31,12 @@ namespace Ashbound.Player
 
         public void SetRoomBounds(Rect room)
         {
+            // The pixel-perfect reference height is 360 pixels at 32 pixels per unit.
             const float halfHeight = 5.625f;
-            const float halfWidth = 10f;
-            minimumCenter = room.min + new Vector2(halfWidth, halfHeight);
-            maximumCenter = room.max - new Vector2(halfWidth, halfHeight);
+            float halfWidth = halfHeight * GetComponent<Camera>().aspect;
+            Vector2 extent = Vector2.Min(new Vector2(halfWidth, halfHeight), room.size * 0.5f);
+            minimumCenter = room.min + extent;
+            maximumCenter = room.max - extent;
         }
 
         public void Impulse(Vector2 direction, float kickStrength, float shake)
@@ -46,7 +51,7 @@ namespace Ashbound.Player
         private void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
-            float targetLookAhead = player.Facing * lookAheadDistance;
+            float targetLookAhead = player.MoveInput * lookAheadDistance;
             lookAheadX = Mathf.SmoothDamp(lookAheadX, targetLookAhead, ref lookAheadVelocity, lookAheadSmoothTime, Mathf.Infinity, dt);
 
             Vector2 target = TargetCenter((Vector2)player.transform.position + new Vector2(lookAheadX, 0f));
@@ -96,6 +101,7 @@ namespace Ashbound.Player
                 shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, dt * 0.9f);
             }
 
+            position = Vector2.Lerp(center, position, shakeIntensity);
             if (pixelsPerUnit > 0)
             {
                 position = new Vector2(

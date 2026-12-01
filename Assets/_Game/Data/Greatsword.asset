@@ -51,6 +51,7 @@ MonoBehaviour:
   upWidth: 1.58
   downReach: 2.45
   downWidth: 1.58
+  staggerScale: 1.4
   knockback: 12
   upwardKnockback: 6.1
   downwardKnockback: 4.8

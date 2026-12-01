@@ -30,12 +30,12 @@ namespace Ashbound.Sanctuary
             {
                 Fill(new Rect(24, height - 55, 515, 34), Surface);
                 GUI.Label(new Rect(38, height - 55, 490, 34),
-                    "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Slash   ·   W/S Aim", hint);
+                    "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   W/S Aim", hint);
                 if (hall.dummy != null && Time.unscaledTime < hall.dummy.ReportUntil)
                 {
-                    var report = new Rect(width * 0.5f - 121, 21, 242, 32);
+                    var report = new Rect(width * 0.5f - 163, 21, 326, 32);
                     Fill(report, Surface);
-                    GUI.Label(report, $"Practice hit  ·  {hall.dummy.LastDamage} damage", centered);
+                    GUI.Label(report, $"{hall.dummy.LastWeapon}  ·  {hall.dummy.LastDamage} damage", centered);
                 }
                 string prompt = hall.Notice;
                 var target = hall.Nearby();

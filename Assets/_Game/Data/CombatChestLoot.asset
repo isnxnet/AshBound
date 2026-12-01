@@ -26,8 +26,12 @@ MonoBehaviour:
     units: 0
     weapon: {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}
   - kind: 2
-    weight: 45
+    weight: 25
     units: 1
+    weapon: {fileID: 0}
+  - kind: 0
+    weight: 20
+    units: 0
     weapon: {fileID: 0}
   - kind: 3
     weight: 95

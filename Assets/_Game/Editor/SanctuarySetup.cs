@@ -47,6 +47,7 @@ namespace Ashbound.Editor
             hall.player = player;
             hall.cameraRig = camera;
             hall.effects = feedback;
+            RefinementSetup.ConfigureFeedback(feedback);
             var sword = player.GetComponent<PlayerSword>().weapon;
             AddSwordPresentation(sword);
             hall.characters = new[] { CreateExile(sword, player.maximum) };

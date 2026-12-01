@@ -96,6 +96,7 @@ namespace Ashbound.Editor
                 weapon.downwardKnockback = 4.8f;
                 weapon.horizontalRecoil = 2.8f;
                 weapon.movementScale = 0.68f;
+                weapon.staggerScale = 1.4f;
                 weapon.allowPogo = false;
                 weapon.hitStop = 0.058f;
                 weapon.killHitStop = 0.092f;
@@ -165,7 +166,8 @@ namespace Ashbound.Editor
             var weapons = new[] { Drop(sword, 30), Drop(heavy, 60), Drop(staff, 90) };
             var combat = Create<LootTable>("CombatChestLoot.asset", table => table.entries = weapons.Concat(new[]
             {
-                new LootTable.Entry { kind = LootKind.Marks, weight = 45, units = 1 },
+                new LootTable.Entry { kind = LootKind.Marks, weight = 25, units = 1 },
+                new LootTable.Entry { kind = LootKind.None, weight = 20 },
                 new LootTable.Entry { kind = LootKind.Healing, weight = 95, units = 1 }
             }).ToArray());
             var treasure = Create<LootTable>("VaultChestLoot.asset", table => table.entries = weapons);

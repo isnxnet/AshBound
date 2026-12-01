@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Buffered weapon swaps during attacks while preserving recovery, and blocked horizontal melee damage through solid terrain.
+- Refined guard pursuit, combat-room pacing, camera look-ahead, and prison lantern lighting.
+- Added an opening chest pose, clearer loot reveals, a quieter six-voice feedback mix, and pickup, equip, and landing sounds.
+
 - Added a heavy sweeping Greatsword and a directional projectile Magic Staff alongside the existing Straight Sword.
 - Added a Sanctuary practice dummy and a three-weapon rack with weapon art, damage, speed, and range previews.
 - Added two weapon slots, switching with shared attack recovery, and seeded chest loot. Replacing an equipped weapon leaves it in the room for later collection.

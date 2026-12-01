@@ -344,6 +344,7 @@ MonoBehaviour:
   lookAheadDistance: 0.65
   lookAheadSmoothTime: 0.18
   pixelsPerUnit: 0
+  shakeIntensity: 1
 --- !u!81 &1079677533
 AudioListener:
   m_ObjectHideFlags: 0
@@ -485,6 +486,9 @@ MonoBehaviour:
   guardSwing: {fileID: 8300000, guid: 1eddac4b1645a394a99ccde2b77f94f0, type: 3}
   guardDeath: {fileID: 8300000, guid: 0a4449f618b23824d9b22cb45af028f2, type: 3}
   playerHurt: {fileID: 8300000, guid: f76d9d954717bda42aafd589af87b416, type: 3}
+  weaponEquip: {fileID: 8300000, guid: 22d742e476aca444389e083fcc947c41, type: 3}
+  lootPickup: {fileID: 8300000, guid: 1503f9b93f8db334b89844d6107475e8, type: 3}
+  landing: {fileID: 8300000, guid: b7cd1f8f5a51456448504be6369c4ed4, type: 3}
   spark: {fileID: 21300000, guid: 7e1f185161bd9544eaeff0e83858d82e, type: 3}
   hitCross: {fileID: 21300000, guid: 557a0e4e202412945814e4ab47b762ca, type: 3}
   spriteMaterial: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
@@ -647,7 +651,7 @@ MonoBehaviour:
   guardPrefab: {fileID: 7938030911368637143, guid: 147856cf3e04e194c832d0a30eb4355d, type: 3}
   doorClose: {fileID: 8300000, guid: b4281cbd210f42745af2b17bd3603259, type: 3}
   doorOpen: {fileID: 8300000, guid: ea95d0382a4da1b4e922b17e1a85069b, type: 3}
-  cacheOpen: {fileID: 8300000, guid: a591bef5d0a55124294b5ddcf0ec70c0, type: 3}
+  cacheOpen: {fileID: 8300000, guid: ac1ca3f36cc8c3544a37908e0b5a8a01, type: 3}
   player: {fileID: 1810967856}
   effects: {fileID: 1550072545}
   cameraRig: {fileID: 1079677532}

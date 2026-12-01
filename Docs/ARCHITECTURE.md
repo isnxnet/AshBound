@@ -50,6 +50,8 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 `RoomEncounter` instantiates the polished guard prefab at authored markers with small deterministic timing and speed differences. The remaining-enemy count drives locks and the cache. `DungeonHud` displays visited rooms and their neighbors and reads clear state from the run. Reloading the dungeon scene creates the next run or replays a supplied seed. See [room authoring](DUNGEON_ROOMS.md).
 
+Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView`. The run remains authoritative for the reward and opened state. `PlayerEquipment` buffers slot selection until the active attack ends, and `PrisonGuard` follows its last-known position briefly when sight breaks.
+
 - Represent future weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
 - Separate permanent progression and options from run health, inventory, currency, and dungeon state. Version local saves, validate inputs, and preserve recoverable data if a read or write fails.
 - Give UI and audio system events to observe. Gameplay state remains authoritative. Profile before adding pooling or more complicated loading strategies.

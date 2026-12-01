@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ashbound.Combat;
+using Ashbound.Player;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -22,7 +23,7 @@ namespace Ashbound.Dungeon
             }
         }
 
-        public Sprite stone, rim, backdrop, gate, hatch, lantern, chest, seal;
+        public Sprite stone, rim, backdrop, gate, hatch, lantern, chest, openChest, seal, lanternGlow;
         public Material material;
         public PhysicsMaterial2D stonePhysics;
         public WeaponPickup pickupPrefab;
@@ -31,18 +32,29 @@ namespace Ashbound.Dungeon
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
         private readonly List<Door> doors = new();
-        private SpriteRenderer rewardArt;
+        private SpriteRenderer rewardArt, background;
+        private readonly List<SpriteRenderer> torchGlows = new();
+        private CourseCamera cameraRig;
+        private Vector3 rewardRestingPlace;
+        private float openedAt = -10f;
         private WeaponPickup pickup;
         private int terrainLayer;
 
-        public void Build(DungeonNode node)
+        public void Build(DungeonNode node, CourseCamera camera)
         {
             Node = node;
+            cameraRig = camera;
             terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
             var template = node.Template;
             float edge = template.size.x * 0.5f;
-            var background = Paint("Prison bays", backdrop, new Vector2(0, 5.5f), -25);
-            background.color = node.Kind == RoomKind.Final ? new Color(0.79f, 0.72f, 0.85f) : Color.white;
+            background = Paint("Prison bays", backdrop, new Vector2(0, 5.5f), -25);
+            background.color = node.Kind switch
+            {
+                RoomKind.Treasure => new Color(1f, 0.87f, 0.75f),
+                RoomKind.Rest => new Color(0.83f, 0.99f, 0.94f),
+                RoomKind.Final => new Color(0.79f, 0.72f, 0.85f),
+                _ => Color.white
+            };
 
             Terrain("Floor", new Vector2(0, -1), new Vector2(template.size.x, 2), true);
             Terrain("Left wall", new Vector2(-edge - 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
@@ -55,7 +67,11 @@ namespace Ashbound.Dungeon
                 foreach (var platform in template.upperRoute)
                     Terrain("Stair to upper gate", platform.center, platform.size, true);
             foreach (var point in template.lanterns)
+            {
                 Paint("Iron lantern", lantern, point, -3);
+                if (lanternGlow != null)
+                    torchGlows.Add(Paint("Lantern glow", lanternGlow, point + Vector2.up * 0.25f, -4));
+            }
 
             foreach (var socket in template.sockets)
             {
@@ -72,6 +88,7 @@ namespace Ashbound.Dungeon
             {
                 rewardArt = Paint(final ? "Floor seal" : "Supply chest", final ? seal : chest,
                     template.reward + Vector2.up * (final ? 1.48f : 0.51f), 2);
+                rewardRestingPlace = rewardArt.transform.localPosition;
             }
             GuardRoot = new GameObject("Encounter guards").transform;
             GuardRoot.SetParent(transform, false);
@@ -89,7 +106,11 @@ namespace Ashbound.Dungeon
                     door.Locked ? new Color(1f, 0.47f, 0.46f) : Color.white;
             }
             if (rewardArt != null)
-                rewardArt.enabled = !state.RewardCollected && (Node.Kind != RoomKind.Combat || state.Cleared);
+            {
+                rewardArt.enabled = Node.Kind != RoomKind.Combat || state.Cleared;
+                if (Node.Kind != RoomKind.Final && state.RewardCollected && openChest != null)
+                    rewardArt.sprite = openChest;
+            }
             if (state.DroppedWeapon == null)
             {
                 if (pickup != null) pickup.gameObject.SetActive(false);
@@ -100,6 +121,24 @@ namespace Ashbound.Dungeon
                     pickup = Instantiate(pickupPrefab, PickupPosition, Quaternion.identity, transform);
                 pickup.Show(state.DroppedWeapon);
             }
+        }
+
+        public void AnimateChest() => openedAt = Time.time;
+
+        private void LateUpdate()
+        {
+            if (background == null || cameraRig == null) return;
+            Vector2 center = cameraRig.Center;
+            background.transform.localPosition = new Vector3(center.x * 0.095f, 5.5f + (center.y - 3.625f) * 0.07f);
+            for (int i = 0; i < torchGlows.Count; i++)
+            {
+                float time = Time.time * (3.4f + i * 0.6f) + Node.Id + i;
+                torchGlows[i].color = new Color(1f, 0.88f, 0.75f, 0.76f + Mathf.Sin(time) * 0.16f);
+            }
+            if (rewardArt == null || openedAt < 0) return;
+            float phase = Mathf.Clamp01((Time.time - openedAt) / 0.23f);
+            rewardArt.transform.localPosition = rewardRestingPlace + Vector3.up * (Mathf.Sin(phase * Mathf.PI) * 0.16f);
+            if (phase >= 1f) openedAt = -10f;
         }
 
         private void Terrain(string title, Vector2 center, Vector2 size, bool trim)

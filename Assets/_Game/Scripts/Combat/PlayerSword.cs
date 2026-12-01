@@ -47,6 +47,7 @@ namespace Ashbound.Combat
             health.Damaged += OnHit;
             health.Died += OnDeath;
             motor.DashStarted += OnDash;
+            motor.Landed += OnLanding;
 
             if (blade != null)
                 blade.enabled = false;
@@ -60,7 +61,10 @@ namespace Ashbound.Combat
                 health.Died -= OnDeath;
             }
             if (motor != null)
+            {
                 motor.DashStarted -= OnDash;
+                motor.Landed -= OnLanding;
+            }
         }
 
         private void OnHit(Strike strike)
@@ -90,6 +94,13 @@ namespace Ashbound.Combat
                     effects.shake * 1.35f,
                     effects.cameraImpulse * 1.1f);
             }
+        }
+
+        private void OnLanding(float speed)
+        {
+            if (effects != null)
+                effects.Play(effects.landing, 1.08f - Mathf.Min(speed, 18f) * 0.01f,
+                    Mathf.Lerp(0.12f, 0.38f, Mathf.InverseLerp(3f, 17f, speed)), 0.1f);
         }
 
         private void OnDash()

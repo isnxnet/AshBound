@@ -130,6 +130,7 @@ namespace Ashbound.Sanctuary
             Notice = null;
             Panel = kind;
             Option = Mathf.Max(0, selected);
+            effects.Play(effects.weaponEquip, 0.8f, 0.25f);
             SuspendPlayer();
         }
 
@@ -137,7 +138,9 @@ namespace Ashbound.Sanctuary
         {
             int count = Panel == StationPanel.Character ? characters.Length :
                 Panel == StationPanel.Weapon ? weapons.Length : 0;
-            if (count > 0) Option = (Option + direction + count) % count;
+            if (count <= 1) return;
+            Option = (Option + direction + count) % count;
+            effects.Play(effects.weaponEquip, 1.15f, 0.22f);
         }
 
         public void ConfirmOption()
@@ -146,6 +149,7 @@ namespace Ashbound.Sanctuary
                 SetLoadout(new StartingLoadout(characters[Option], Loadout.Weapon));
             else if (Panel == StationPanel.Weapon)
                 SetLoadout(new StartingLoadout(Loadout.Character, weapons[Option]));
+            effects.Play(effects.weaponEquip, 1f, 0.47f);
             ClosePanel();
         }
 

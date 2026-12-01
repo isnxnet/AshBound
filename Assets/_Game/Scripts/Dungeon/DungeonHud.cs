@@ -55,7 +55,7 @@ namespace Ashbound.Dungeon
             Fill(new Rect(22, height - 56, 758, 36), Panel);
             GUI.Label(new Rect(36, height - 53, 731, 30),
                 "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map", text);
-            if (run.Notice != null && !run.Ended)
+            if (run.Notice != null && !run.Ended && run.NearbyWeapon == null)
             {
                 var notice = new Rect(width / 2 - 195, 20, 390, 38);
                 Fill(notice, Panel);
@@ -65,7 +65,7 @@ namespace Ashbound.Dungeon
             var pickup = run.NearbyWeapon;
             if (pickup != null)
             {
-                var bounds = new Rect(width / 2 - 235, height - 194, 470, 122);
+                var bounds = new Rect(width / 2 - 235, 20, 470, 122);
                 Fill(bounds, Panel);
                 SpritePreview.Draw(pickup.icon, new Rect(bounds.x + 12, bounds.y + 9, 55, 44));
                 GUI.Label(new Rect(bounds.x + 80, bounds.y + 5, 360, 24), pickup.DisplayName, title);
@@ -115,7 +115,12 @@ namespace Ashbound.Dungeon
         {
             Fill(area, Panel);
             bool active = run.Equipment.ActiveSlot == slot;
-            if (active) Fill(new Rect(area.x, area.y, 3, area.height), Brass);
+            if (active)
+            {
+                float flash = 1f - Mathf.Clamp01((Time.unscaledTime - run.Equipment.LastSwitchTime) / 0.22f);
+                Fill(area, new Color(Brass.r, Brass.g, Brass.b, flash * 0.21f));
+                Fill(new Rect(area.x, area.y, 3, area.height), Brass);
+            }
             var weapon = run.Equipment.GetSlot(slot);
             GUI.Label(new Rect(area.x + 10, area.y, 20, area.height), (slot + 1).ToString(), active ? text : muted);
             if (weapon != null)

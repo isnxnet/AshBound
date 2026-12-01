@@ -68,7 +68,8 @@ namespace Ashbound.Editor
             run.roomPrefab = SaveRoomPrefab();
             run.doorClose = effects.guardTelegraph;
             run.doorOpen = effects.pogo;
-            run.cacheOpen = effects.impactAlt;
+            RefinementSetup.ConfigureFeedback(effects);
+            RefinementSetup.ConfigureRun(run);
             var ui = effects.gameObject.AddComponent<DungeonHud>();
             ui.run = run;
 
@@ -102,6 +103,8 @@ namespace Ashbound.Editor
             view.gate = Load<Sprite>(Art + "gate.png");
             view.hatch = Load<Sprite>(Art + "hatch.png");
             view.chest = Load<Sprite>(Art + "chest.png");
+            view.openChest = Load<Sprite>(Art + "chest_open.png");
+            view.lanternGlow = Load<Sprite>(Art + "lantern_glow.png");
             view.seal = Load<Sprite>(Art + "seal.png");
             view.material = Load<Material>(data + "MovementSprites.mat");
             view.stonePhysics = Load<PhysicsMaterial2D>(data + "PlayerMovement.physicsMaterial2D");
@@ -110,7 +113,7 @@ namespace Ashbound.Editor
             return asset.GetComponent<DungeonRoomView>();
         }
 
-        private static void ImportSprites()
+        internal static void ImportSprites()
         {
             foreach (var file in Directory.GetFiles(Art, "*.png"))
             {

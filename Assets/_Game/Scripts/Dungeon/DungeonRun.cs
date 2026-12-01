@@ -75,12 +75,19 @@ namespace Ashbound.Dungeon
             Graph = DungeonGenerator.Generate(seed, templates);
             DungeonValidation.Validate(Graph);
             states = new RoomRuntimeState[Graph.Rooms.Count];
+            WeaponDefinition previousDrop = null;
             foreach (var room in Graph.Rooms)
-                states[room.Id] = new RoomRuntimeState
+            {
+                var table = room.Template.bonusLoot;
+                var bonus = table != null ? table.Roll(seed, room.Id, Equipment.Current) : default;
+                if (bonus.Weapon != null && bonus.Weapon == previousDrop)
                 {
-                    Bonus = room.Template.bonusLoot != null
-                        ? room.Template.bonusLoot.Roll(seed, room.Id, Equipment.Current) : default
-                };
+                    var alternative = table.RollAlternativeWeapon(seed, room.Id, Equipment.Current, previousDrop);
+                    if (alternative.Weapon != null) bonus = alternative;
+                }
+                if (bonus.Weapon != null) previousDrop = bonus.Weapon;
+                states[room.Id] = new RoomRuntimeState { Bonus = bonus };
+            }
             Load(Graph.Start, null);
             if (StartingLoadout.ConsumeDungeonEntry())
                 StartCoroutine(RevealEntry());
@@ -131,6 +138,7 @@ namespace Ashbound.Dungeon
                     Equipment.Full ? $"E  ·  Replace {Equipment.Current.DisplayName}" : "E  ·  Take weapon";
             var door = NearbyDoor();
             if (door == null) return null;
+            if (door.Locked && Notice == EncounterNotice) return null;
             if (door.Locked) return "Gate barred while guards remain";
             string destination = StateFor(door.Destination).Visited
                 ? door.Destination.Template.title
@@ -159,11 +167,16 @@ namespace Ashbound.Dungeon
                     Marks += markUnits;
                     if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;
                     view.ApplyState(State);
+                    view.AnimateChest();
                     int healed = player.Current - previous;
+                    Color rewardColor = State.DroppedWeapon != null ? new Color(0.53f, 0.9f, 1f) :
+                        healed > 0 ? new Color(0.5f, 0.91f, 0.7f) : new Color(1f, 0.76f, 0.43f);
+                    effects.RewardBurst(Current.Template.reward + Vector2.up * 0.85f, rewardColor);
                     string marks = markUnits > 0 ? $"+{markUnits} prison marks" : "";
                     string healing = healed > 0 ? $"+{healed} health" : "Health full";
                     Announce(State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
-                        marks.Length > 0 ? $"{marks}   ·   {healing}" : healing);
+                        marks.Length > 0 && healed > 0 ? $"{marks}   ·   {healing}" :
+                        marks.Length > 0 ? marks : healed > 0 ? healing : "Supplies opened   ·   Health full");
                     effects.Play(cacheOpen, 1f, 0.56f);
                 }
                 return true;
@@ -176,7 +189,8 @@ namespace Ashbound.Dungeon
                 State.DroppedWeapon = dropped;
                 view.ApplyState(State);
                 Announce(dropped != null ? $"Equipped {item.DisplayName}" : $"Added {item.DisplayName} to slot 2");
-                effects.Play(cacheOpen, 1.13f, 0.5f);
+                effects.RewardBurst(view.PickupPosition + Vector2.up * 0.82f, new Color(0.61f, 0.90f, 1f));
+                effects.Play(effects.lootPickup, 1f, 0.56f);
                 return true;
             }
 
@@ -266,7 +280,7 @@ namespace Ashbound.Dungeon
             Notice = null;
             view = Instantiate(roomPrefab);
             view.name = node.Template.title;
-            view.Build(node);
+            view.Build(node, cameraRig);
             State.Visited = true;
             Vector2 spawn = arrival.HasValue ? node.Template.Entrance(arrival.Value).arrival : node.Template.startingPosition;
             motor.ResetAt(spawn);
@@ -283,10 +297,12 @@ namespace Ashbound.Dungeon
                     Announce("Room cleared   ·   Gates open");
                 });
                 effects.Play(doorClose, 0.82f, 0.65f);
-                Announce("Gates barred   ·   Defeat the guards");
+                Announce(EncounterNotice);
             }
             view.ApplyState(State);
         }
+
+        private const string EncounterNotice = "Gates barred   ·   Defeat the guards";
 
         private void Announce(string message)
         {

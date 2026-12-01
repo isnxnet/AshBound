@@ -34,28 +34,35 @@ namespace Ashbound.Dungeon
 
         public Entry[] entries = Array.Empty<Entry>();
 
-        public ChestReward Roll(int floorSeed, int roomId, WeaponDefinition startingWeapon)
+        public ChestReward Roll(int floorSeed, int roomId, WeaponDefinition startingWeapon) =>
+            Roll(floorSeed, roomId, startingWeapon, null);
+
+        internal ChestReward RollAlternativeWeapon(int floorSeed, int roomId, WeaponDefinition startingWeapon,
+            WeaponDefinition previousWeapon) => Roll(floorSeed, roomId, startingWeapon, previousWeapon);
+
+        private ChestReward Roll(int floorSeed, int roomId, WeaponDefinition startingWeapon, WeaponDefinition previousWeapon)
         {
             var random = new System.Random(unchecked(floorSeed * 397 ^ (roomId + 1) * 7919 ^ 0x61C3));
             int total = 0;
             foreach (var entry in entries)
-                total += Weight(entry, startingWeapon);
+                total += Weight(entry, startingWeapon, previousWeapon);
             if (total == 0) return default;
 
             int roll = random.Next(total);
             foreach (var entry in entries)
             {
-                roll -= Weight(entry, startingWeapon);
+                roll -= Weight(entry, startingWeapon, previousWeapon);
                 if (roll < 0) return new ChestReward(entry.kind, entry.units, entry.weapon);
             }
             return default;
         }
 
-        private static int Weight(Entry entry, WeaponDefinition startingWeapon)
+        private static int Weight(Entry entry, WeaponDefinition startingWeapon, WeaponDefinition previousWeapon)
         {
             if (entry.weight <= 0) return 0;
-            if (entry.kind != LootKind.Weapon) return entry.weight;
-            if (entry.weapon == null || !entry.weapon.lootAvailable || entry.weapon == startingWeapon) return 0;
+            if (entry.kind != LootKind.Weapon) return previousWeapon == null ? entry.weight : 0;
+            if (entry.weapon == null || !entry.weapon.lootAvailable ||
+                entry.weapon == startingWeapon || entry.weapon == previousWeapon) return 0;
             return Mathf.Max(1, entry.weight / (1 + (int)entry.weapon.rarity));
         }
     }

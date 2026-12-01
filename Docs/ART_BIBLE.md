@@ -8,6 +8,8 @@ Warm torch pools, tall stone arches, and brass fixtures distinguish the safe hub
 
 Modular stone, a contrasting lip, and prison bays carry the same 32-pixel density as the fighters. Brass identifies horizontal gates and supplies. Teal identifies vertical transitions. Guard locks tint gates red, and the minimap frames the current room in brass. A distinct seal marks the floor exit.
 
+The prison bays follow a small fraction of the camera movement. Warm pixel halos flicker behind lanterns, and the refuge and vault use distinct background tints. Open supply chests retain their silhouette and inventory cards stay at the top of the screen to leave the floor clear.
+
 ## Weapons and practice
 
 Keep the Straight Sword's narrow silhouettes and quick directional slashes. The Greatsword uses a broad iron blade and an amber sweep with a readable wind-up. The Magic Staff uses a cyan crystal, a compact casting flash, a bright moving bolt, and a brief rune ring at impact. Distinguish these effects by shape and timing so they read against guards' crimson arcs and the prison backdrop.

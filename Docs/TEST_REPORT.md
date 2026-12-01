@@ -1,5 +1,23 @@
 # Test report
 
+## Milestone 4.5 gameplay refinement
+
+### Automated checks
+
+On Unity 6000.6.11f1, the unchanged baseline passed 6 Edit Mode and 41 Play Mode tests. The refined project compiled with zero script errors or warnings and passed **6/6 Edit Mode and 42/42 Play Mode tests**. The suite validates all ten room templates, 1,000 generated seeds, movement and guard behavior, all weapon types, terrain collision for melee and staff bolts, buffered switching with recovery preserved, projectile cleanup, loot and equipment persistence, death, completion, and repeated runs.
+
+The scripted full-floor checks defeated guards with the Straight Sword, Greatsword, and Magic Staff on three different seeds. The script positioned the player and enabled damage immunity to verify combat and completion paths.
+
+### Live inspection
+
+Inspected the Sanctuary rack, Greatsword impact, Magic Staff cast, a vertical gate into a three-guard fight, the animated chest, the weapon inspection card, and the two-slot HUD. The chest capture used scripted damage to clear the room before normal chest and pickup interactions. The opened chest used the saved open sprite and remained visible. The Unity console showed no errors during this inspection.
+
+The Unity Profiler sampled a short 1280 × 720 Jailer’s Court encounter in the Editor. Of 179 analyzed frames, the CPU median was **3.09 ms**, the 95th percentile was **3.90 ms**, and none exceeded 16.67 ms. This capture represents one encounter segment. Sustained standalone performance, subjective weapon balance, the listening mix, and physical controller feel still need hands-on testing.
+
+### Windows build
+
+Unity reported a successful Windows x64 build at `Builds/Sanctuary/Ashbound.exe` with 141,078,123 bytes of output. The executable remained responsive at the seven-second startup check with Direct3D 12 and input initialized. The build emitted the existing AI Inference compute-shader variant warnings. Gameplay tests ran in the Editor.
+
 ## Weapons, equipment, and loot
 
 Unity 6000.6.11f1 compiled with zero script errors and warnings. The suite passed **6/6 Edit Mode tests and 41/41 Play Mode tests**, including 38 earlier tests for movement, combat, dungeon generation, and Sanctuary Hall.

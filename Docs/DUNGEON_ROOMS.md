@@ -2,6 +2,8 @@
 
 The floor generates a route from Intake Chamber to The Lower Seal. Branches lead to a supply vault, a refuge, and sometimes another fight. A subset of seeds creates a shortcut among combat chambers. Each chamber has its own terrain. An upward gate sits at the top of a short staircase, even though its neighboring chamber's corresponding downward gate sits at floor level.
 
+The first fight favors compatible single- and two-guard templates. The refuge branches from the available chamber nearest the middle of the route. Seed replay reproduces the layout under the current generator.
+
 ## Template catalog
 
 | Template | Layout and encounter |
