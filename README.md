@@ -6,7 +6,7 @@ Ashbound is an offline 2D action roguelite for Windows. The player descends thro
 
 Launch `Builds/Sanctuary/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/SanctuaryHall.unity` in Unity 6000.6.11f1. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
 
-Practice movement and attacks in the hall, then press **E** at the gate on the right to enter the Forgotten Prison. Choose **Return to Hall** after death or completion to recover and prepare for another run. Use **Ashbound → Build Windows Sanctuary Prototype** to build it. See [Sanctuary Hall](Docs/SANCTUARY_HALL.md) for the run lifecycle and station authoring.
+Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try them on the practice target. Press **E** at the gate to enter the Forgotten Prison. In a run, press **E** to open a chest and again near a weapon to collect it. **Q** switches between the two carried weapons. Choose **Return to Hall** after death or completion. [Weapons and loot guide](Docs/WEAPONS_AND_LOOT.md)
 
 ## Dungeon prototype
 

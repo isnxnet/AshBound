@@ -1589,10 +1589,13 @@ MonoBehaviour:
   effects: {fileID: 1550072545}
   spawn: {fileID: 1371467477}
   stations: {fileID: 919846086}
+  dummy: {fileID: 1776301762}
   characters:
   - {fileID: 11400000, guid: f7ff30720a23ac446bf29e996f38f66f, type: 2}
   weapons:
   - {fileID: 11400000, guid: 14493dc456bda9140864c9d0f24605ad, type: 2}
+  - {fileID: 11400000, guid: 41fcfe5d8b2b90f49a525270cd203261, type: 2}
+  - {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}
   fadeSeconds: 0.18
   roomBounds:
     serializedVersion: 2
@@ -1845,6 +1848,74 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1001 &1776301761
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2304118534122381935, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_Name
+      value: TrainingDummy
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2788531632519393300, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+--- !u!114 &1776301762 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2749162226367117548, guid: 44431acf2e539ac4399f28c94fc5e4da, type: 3}
+  m_PrefabInstance: {fileID: 1776301761}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88b9238ab0fd05047b3b92d694711cb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Sanctuary.TrainingDummy
 --- !u!1001 &1810967849
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1923,6 +1994,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1810967853}
+    - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1810967857}
   m_SourcePrefab: {fileID: 100100000, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
 --- !u!114 &1810967850 stripped
 MonoBehaviour:
@@ -2012,6 +2086,18 @@ MonoBehaviour:
   faction: 0
   maximum: 5
   immunityAfterHit: 0.65
+--- !u!114 &1810967857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810967852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493afc3e9680ff848adbcaa29950d1d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Combat.PlayerEquipment
 --- !u!1 &2038420260
 GameObject:
   m_ObjectHideFlags: 0
@@ -2175,3 +2261,4 @@ SceneRoots:
   - {fileID: 1550072549}
   - {fileID: 25855101}
   - {fileID: 919846086}
+  - {fileID: 1776301761}

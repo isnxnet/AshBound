@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48fceb7a4c4a41146b946f94836fb8c0, type: 3}
+  m_Name: Greatsword
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Combat.WeaponDefinition
+  displayName: Greatsword
+  description: A wide, heavy sweep with a short wind-up. Slow recovery rewards deliberate spacing.
+  icon: {fileID: 21300000, guid: f293cff1d4e3f56498680530ae0890fa, type: 3}
+  id: greatsword
+  style: 1
+  rarity: 1
+  startingAvailable: 1
+  lootAvailable: 1
+  worldSprite: {fileID: 21300000, guid: f293cff1d4e3f56498680530ae0890fa, type: 3}
+  attackSound: {fileID: 8300000, guid: 7024837a2e4344442b3d1dac98113954, type: 3}
+  impactSound: {fileID: 8300000, guid: 46b7acb50f98c5e40912d93823e29a88, type: 3}
+  slashFrames:
+  - {fileID: 21300000, guid: eb48fb39679346e49a1716cf533178ae, type: 3}
+  - {fileID: 21300000, guid: 224217880345b474589727622965c747, type: 3}
+  - {fileID: 21300000, guid: 2d0efe5f37ba3db4baccdb5151bf9bc3, type: 3}
+  - {fileID: 21300000, guid: 6f19b32480911e145a47be9091fa30c1, type: 3}
+  impactSprite: {fileID: 21300000, guid: 69c9b1e429ede074da6275aac5a9ca60, type: 3}
+  allowUp: 1
+  allowDown: 1
+  allowPogo: 0
+  movementScale: 0.68
+  projectile: {fileID: 0}
+  projectileSpeed: 19
+  projectileRange: 9
+  projectileLifetime: 0.55
+  projectileRadius: 0.15
+  damage: 4
+  windup: 0.1
+  active: 0.12
+  recovery: 0.28
+  inputBuffer: 0.25
+  comboWindow: 0.4
+  reach: 2.95
+  width: 1.6
+  finisherReachBonus: 0.15
+  upReach: 2.45
+  upWidth: 1.58
+  downReach: 2.45
+  downWidth: 1.58
+  knockback: 12
+  upwardKnockback: 6.1
+  downwardKnockback: 4.8
+  horizontalRecoil: 2.8
+  recoilLockTime: 0.065
+  upwardRecoil: 0
+  pogoSpeed: 12.2
+  hitStop: 0.058
+  pogoHitStop: 0.048
+  killHitStop: 0.092
+  cameraImpulse: 0.085
+  cameraShake: 0.057
+  killCameraShake: 0.085

@@ -43,7 +43,10 @@ namespace Ashbound.Dungeon
         public float Fade { get; private set; }
         public float Elapsed { get; private set; }
         public string Notice { get; private set; }
-        public SwordDefinition EquippedWeapon => sword.weapon;
+        public WeaponDefinition EquippedWeapon => sword.weapon;
+        public PlayerEquipment Equipment { get; private set; }
+        public WeaponDefinition NearbyWeapon => view != null && !Transitioning && !Ended &&
+            Vector2.Distance(motor.Position, view.PickupPosition) <= interactRadius ? State.DroppedWeapon : null;
         public bool Ended => Completed || !player.Alive;
         public RoomRuntimeState StateFor(DungeonNode node) => states[node.Id];
 
@@ -60,8 +63,10 @@ namespace Ashbound.Dungeon
             sword = player.GetComponent<PlayerSword>();
             controls = player.GetComponent<PlayerControls>();
             body = player.GetComponent<Rigidbody2D>();
+            Equipment = player.GetComponent<PlayerEquipment>();
             var loadout = StartingLoadout.Selected;
             if (loadout.Valid) loadout.Apply(player);
+            else Equipment.Initialize(sword.weapon);
             int? commandSeed = launched ? null : ReadCommandSeed();
             int seed = nextSeed ?? commandSeed ?? NewSeed();
             nextSeed = null;
@@ -70,7 +75,12 @@ namespace Ashbound.Dungeon
             Graph = DungeonGenerator.Generate(seed, templates);
             DungeonValidation.Validate(Graph);
             states = new RoomRuntimeState[Graph.Rooms.Count];
-            for (int i = 0; i < states.Length; i++) states[i] = new RoomRuntimeState();
+            foreach (var room in Graph.Rooms)
+                states[room.Id] = new RoomRuntimeState
+                {
+                    Bonus = room.Template.bonusLoot != null
+                        ? room.Template.bonusLoot.Roll(seed, room.Id, Equipment.Current) : default
+                };
             Load(Graph.Start, null);
             if (StartingLoadout.ConsumeDungeonEntry())
                 StartCoroutine(RevealEntry());
@@ -115,6 +125,10 @@ namespace Ashbound.Dungeon
             if (Transitioning || Ended || view == null) return null;
             if (RewardInReach())
                 return Current.Kind == RoomKind.Final ? "E  ·  Open the descent" : "E  ·  Open supplies";
+            var item = NearbyWeapon;
+            if (item != null)
+                return Equipment.Carries(item) ? $"Already carrying {item.DisplayName}" :
+                    Equipment.Full ? $"E  ·  Replace {Equipment.Current.DisplayName}" : "E  ·  Take weapon";
             var door = NearbyDoor();
             if (door == null) return null;
             if (door.Locked) return "Gate barred while guards remain";
@@ -139,15 +153,30 @@ namespace Ashbound.Dungeon
                 {
                     State.RewardCollected = true;
                     int previous = player.Current;
-                    player.Heal(Current.Template.healing);
-                    Marks += Current.Template.marks;
+                    int healingUnits = Current.Template.healing + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
+                    int markUnits = Current.Template.marks + (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
+                    player.Heal(healingUnits);
+                    Marks += markUnits;
+                    if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;
                     view.ApplyState(State);
                     int healed = player.Current - previous;
-                    string marks = Current.Template.marks > 0 ? $"+{Current.Template.marks} prison marks" : "";
+                    string marks = markUnits > 0 ? $"+{markUnits} prison marks" : "";
                     string healing = healed > 0 ? $"+{healed} health" : "Health full";
-                    Announce(marks.Length > 0 ? $"{marks}   ·   {healing}" : healing);
+                    Announce(State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
+                        marks.Length > 0 ? $"{marks}   ·   {healing}" : healing);
                     effects.Play(cacheOpen, 1f, 0.56f);
                 }
+                return true;
+            }
+
+            var item = NearbyWeapon;
+            if (item != null)
+            {
+                if (!Equipment.TryCollect(item, out var dropped)) return false;
+                State.DroppedWeapon = dropped;
+                view.ApplyState(State);
+                Announce(dropped != null ? $"Equipped {item.DisplayName}" : $"Added {item.DisplayName} to slot 2");
+                effects.Play(cacheOpen, 1.13f, 0.5f);
                 return true;
             }
 
@@ -161,7 +190,7 @@ namespace Ashbound.Dungeon
         private bool RewardInReach()
         {
             var template = Current.Template;
-            bool ready = Current.Kind == RoomKind.Final || ((template.healing > 0 || template.marks > 0) &&
+            bool ready = Current.Kind == RoomKind.Final || (template.HasChest &&
                 !State.RewardCollected && (Current.Kind != RoomKind.Combat || State.Cleared));
             return ready && Vector2.Distance(motor.Position, template.reward) <= interactRadius;
         }

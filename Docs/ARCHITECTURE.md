@@ -16,6 +16,8 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 ## Version 0.1 architecture
 
+`WeaponDefinition` configures the three attack styles through the shared player attack controller. `PlayerEquipment` owns the two run slots. `WeaponProjectile` sweeps to the first valid collision and belongs to the room's transient effects root. `LootTable` resolves weighted rewards into room state, and a physical pickup presents the pending weapon. See [weapons and loot](WEAPONS_AND_LOOT.md).
+
 ### Sanctuary and starting loadout
 
 `SanctuaryHall` handles nearby actions and modal input. Reusable `ProximityInteractable` components connect the pedestal, rack, and gate through UnityEvents. The hall and dungeon recognize the same interaction input. `CharacterDefinition` holds portrait, starting health, movement, and default equipment. The existing `SwordDefinition` carries the weapon's presentation and tuning.

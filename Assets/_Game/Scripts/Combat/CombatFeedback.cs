@@ -114,9 +114,14 @@ namespace Ashbound.Combat
             bool hitPlayer,
             float freezeDuration,
             float shakeAmount,
-            float impulseAmount)
+            float impulseAmount,
+            WeaponDefinition weapon = null)
         {
-            if (hitPlayer)
+            if (!hitPlayer && weapon != null && weapon.impactSound != null)
+            {
+                Play(weapon.impactSound, 1f + Random.Range(-0.025f, 0.025f), 0.88f);
+            }
+            else if (hitPlayer)
             {
                 Play(playerHurt != null ? playerHurt : impact, 0.96f + Random.Range(-0.03f, 0.03f), 0.9f, 0.04f);
             }
@@ -130,7 +135,10 @@ namespace Ashbound.Combat
                 Play(clip, 1f + Random.Range(-0.06f, 0.06f), 0.85f, 0.025f);
             }
 
-            SpawnImpactCross(point, direction, hitPlayer);
+            if (weapon != null && weapon.impactSprite != null)
+                WeaponEffect(weapon.impactSprite, point, direction, 0.14f);
+            else
+                SpawnImpactCross(point, direction, hitPlayer);
             DirectionalBurst(point, direction, killed, hitPlayer);
 
             if (tracker != null)
@@ -237,6 +245,27 @@ namespace Ashbound.Combat
 
         private Transform roomEffects;
 
+        internal Transform TransientRoot
+        {
+            get
+            {
+                if (roomEffects == null)
+                {
+                    roomEffects = new GameObject("Combat effects").transform;
+                    roomEffects.SetParent(transform, false);
+                }
+                return roomEffects;
+            }
+        }
+
+        public void WeaponEffect(Sprite sprite, Vector2 point, Vector2 direction, float lifespan, float scale = 1f)
+        {
+            if (sprite == null) return;
+            var renderer = MakeEffect(sprite, point, Color.white, Vector2.zero, lifespan, 11);
+            renderer.transform.rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, direction));
+            renderer.transform.localScale = Vector3.one * scale;
+        }
+
         public void ClearRoomEffects()
         {
             RestoreTime();
@@ -248,13 +277,8 @@ namespace Ashbound.Combat
 
         private SpriteRenderer MakeEffect(Sprite sprite, Vector2 point, Color color, Vector2 velocity, float life, int order)
         {
-            if (roomEffects == null)
-            {
-                roomEffects = new GameObject("Combat effects").transform;
-                roomEffects.SetParent(transform, false);
-            }
             var node = new GameObject("Combat effect");
-            node.transform.SetParent(roomEffects, false);
+            node.transform.SetParent(TransientRoot, false);
             node.transform.position = point;
             var renderer = node.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;

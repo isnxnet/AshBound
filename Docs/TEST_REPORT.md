@@ -1,5 +1,26 @@
 # Test report
 
+## Weapons, equipment, and loot
+
+Unity 6000.6.11f1 compiled with zero script errors and warnings. The suite passed **6/6 Edit Mode tests and 41/41 Play Mode tests**, including 38 earlier tests for movement, combat, dungeon generation, and Sanctuary Hall.
+
+| Check | Evidence |
+| --- | --- |
+| Weapon assets and loot | Edit Mode verified the original Straight Sword timing, all three definitions and their art references, repeatable weighted loot across 1,000 seeds, and exclusion of the starting weapon. |
+| Practice and impacts | All three weapons hit the dummy for the configured damage exactly once per attack. The Greatsword delivered heavy knockback, and the dummy restored its health. |
+| Projectiles | The staff bolt moved toward the target but stopped at intervening terrain. The room transition removed a live bolt. |
+| Two slots and chest state | A scripted run collected a second weapon, switched using **Q** during recovery, and preserved the cooldown and both slots between rooms. Replacing and reclaiming a dropped weapon each left exactly one item on the floor. Backtracking preserved the drop and the opened chest. |
+| Return and restart | Death and return restored the Sanctuary starting choice. The next run began with an empty second slot and zero marks. |
+| Full floor with each weapon | Three scripted Play Mode runs cleared the same seeded floor with the Straight Sword, Greatsword, and Magic Staff respectively. Weapon attacks defeated the guards in at least four encounters per run. The script positioned the player and granted damage immunity to verify completion. |
+
+### Live inspection
+
+Inspected 1280 × 720 Game View captures while frames were advancing. The Greatsword hit the dummy for 4 damage. The Magic Staff cast produced a visible bolt. The seeded dungeon check opened a chest, inspected a physical drop and its details, collected the weapon, and switched to slot 2. Inspection led to two-line rack stats, wrapped pickup descriptions, and a smaller staff flash. The separate chest inspection used scripted damage to clear the encounter. Subjective balance, sound mix, and physical controller feel still need hands-on playtesting.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 with 140,993,115 bytes of reported output, including the Sanctuary Hall and dungeon scenes. A hidden startup check verified that the process remained responsive after seven seconds with Direct3D 12 and the Input System initialized. The build emitted the existing AI Inference compute-shader variant warnings.
+
 ## Sanctuary Hall
 
 Unity 6000.6.11f1 compiled the hall and run integration with zero script errors and warnings. The suite passed **4/4 Edit Mode tests and 34/34 Play Mode tests**, including the 30 movement, combat, and dungeon regressions and the 1,000-seed graph check.

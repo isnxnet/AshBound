@@ -12,6 +12,6 @@ namespace Ashbound.Sanctuary
         public Sprite portrait;
         [Min(1)] public int startingHealth = 5;
         public MovementSettings movement;
-        public SwordDefinition startingWeapon;
+        public WeaponDefinition startingWeapon;
     }
 }

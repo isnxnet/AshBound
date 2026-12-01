@@ -54,7 +54,8 @@ namespace Ashbound.Combat
             float width,
             bool reverse = false,
             float visualDuration = 0.14f,
-            Color? tint = null)
+            Color? tint = null,
+            Sprite[] weaponFrames = null)
         {
             EnsureSlashEffect();
             struck.Clear();
@@ -68,7 +69,7 @@ namespace Ashbound.Combat
                 return;
 
             bool useDome = Mathf.Abs(direction.y) > 0.5f && domeSlashFrames != null && domeSlashFrames.Length > 0;
-            Sprite[] frames = useDome
+            Sprite[] frames = weaponFrames != null && weaponFrames.Length > 0 ? weaponFrames : useDome
                 ? domeSlashFrames
                 : (horizontalSlashFrames != null && horizontalSlashFrames.Length > 0
                     ? horizontalSlashFrames
@@ -103,7 +104,8 @@ namespace Ashbound.Combat
             return SampleHits(damage, shove).HitCount > 0;
         }
 
-        public HitResult SampleHits(int damage, float shove, bool isPogo = false, bool isHeavy = false)
+        public HitResult SampleHits(int damage, float shove, bool isPogo = false, bool isHeavy = false,
+            WeaponDefinition weapon = null)
         {
             HitResult result = default;
             if (!Active || owner == null || !owner.Alive)
@@ -125,7 +127,7 @@ namespace Ashbound.Combat
                     hitPoint = col.bounds.center;
 
                 Vector2 legacyImpulse = direction * shove + Vector2.up * 1.8f;
-                var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy);
+                var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy, weapon);
                 if (hurt.Health.Receive(strike))
                 {
                     struck.Add(hurt.Health);

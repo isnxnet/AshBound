@@ -48,6 +48,9 @@ namespace Ashbound.Player
 
         public void UseSettings(MovementSettings movement) => settings = movement;
 
+        private float attackMovementScale = 1f;
+        public void SetAttackMovementScale(float scale) => attackMovementScale = Mathf.Clamp01(scale);
+
         public void ApplyImpulse(Vector2 impulse)
         {
             ApplyDamageKnockback(impulse, settings != null ? settings.hurtControlLock : 0.16f);
@@ -193,7 +196,7 @@ namespace Ashbound.Player
                 if (recoilLockRemaining > 0f)
                     acceleration *= 0.22f;
 
-                velocity.x = Mathf.MoveTowards(velocity.x, move * settings.runSpeed, acceleration * step);
+                velocity.x = Mathf.MoveTowards(velocity.x, move * settings.runSpeed * attackMovementScale, acceleration * step);
                 float gravity = velocity.y > 0f ? settings.riseGravity : settings.fallGravity;
                 velocity.y = Mathf.Max(-settings.maximumFallSpeed, velocity.y - gravity * step);
                 body.linearVelocity = velocity;

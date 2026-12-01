@@ -1,3 +1,4 @@
+using Ashbound.UI;
 using UnityEngine;
 
 namespace Ashbound.Sanctuary
@@ -30,6 +31,12 @@ namespace Ashbound.Sanctuary
                 Fill(new Rect(24, height - 55, 515, 34), Surface);
                 GUI.Label(new Rect(38, height - 55, 490, 34),
                     "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Slash   ·   W/S Aim", hint);
+                if (hall.dummy != null && Time.unscaledTime < hall.dummy.ReportUntil)
+                {
+                    var report = new Rect(width * 0.5f - 121, 21, 242, 32);
+                    Fill(report, Surface);
+                    GUI.Label(report, $"Practice hit  ·  {hall.dummy.LastDamage} damage", centered);
+                }
                 string prompt = hall.Notice;
                 var target = hall.Nearby();
                 if (target != null) prompt = $"E  ·  {target.prompt}";
@@ -76,7 +83,7 @@ namespace Ashbound.Sanctuary
                 GUI.Label(new Rect(card.x + 394, card.y + 14, 114, 27), isCharacter ? "SELECTED" : "EQUIPPED", hint);
             var preview = new Rect(card.x + 24, card.y + 58, 134, 144);
             Fill(preview, new Color(0.125f, 0.101f, 0.126f));
-            DrawSprite(character != null ? character.portrait : weapon.icon,
+            SpritePreview.Draw(character != null ? character.portrait : weapon.icon,
                 new Rect(preview.x + 16, preview.y + 13, preview.width - 32, preview.height - 26));
 
             float textX = card.x + 179;
@@ -84,10 +91,13 @@ namespace Ashbound.Sanctuary
             string details = isCharacter ? character.description : weapon.description;
             string stats = isCharacter
                 ? $"Health  {character.startingHealth}    Run speed  {character.movement.runSpeed:0.#}"
-                : $"Damage  {weapon.damage}    Reach  {weapon.reach:0.##}";
+                : $"{weapon.Category}  ·  {weapon.damage} damage";
             GUI.Label(new Rect(textX, card.y + 57, 325, 38), itemName, heading);
             GUI.Label(new Rect(textX, card.y + 106, 309, 75), details, description);
-            GUI.Label(new Rect(textX, card.y + 179, 312, 26), stats, hint);
+            GUI.Label(new Rect(textX, card.y + 173, 312, 22), stats, hint);
+            if (!isCharacter)
+                GUI.Label(new Rect(textX, card.y + 195, 312, 22),
+                    $"{weapon.Cycle:0.00}s attack cycle  ·  {weapon.EffectiveRange:0.##} range", hint);
 
             if (count > 1)
             {
@@ -98,18 +108,6 @@ namespace Ashbound.Sanctuary
                 hall.ConfirmOption();
             if (GUI.Button(new Rect(textX + 184, card.y + 230, 129, 34), "Close  ·  Esc", button))
                 hall.ClosePanel();
-        }
-
-        private static void DrawSprite(Sprite sprite, Rect available)
-        {
-            if (sprite == null) return;
-            Rect source = sprite.textureRect;
-            float factor = Mathf.Min(available.width / source.width, available.height / source.height);
-            var target = new Rect(available.center.x - source.width * factor * 0.5f,
-                available.center.y - source.height * factor * 0.5f, source.width * factor, source.height * factor);
-            var uv = new Rect(source.x / sprite.texture.width, source.y / sprite.texture.height,
-                source.width / sprite.texture.width, source.height / sprite.texture.height);
-            GUI.DrawTextureWithTexCoords(target, sprite.texture, uv);
         }
 
         private void PrepareStyles()

@@ -20,8 +20,9 @@ namespace Ashbound.Sanctuary
         public CombatFeedback effects;
         public Transform spawn;
         public Transform stations;
+        public TrainingDummy dummy;
         public CharacterDefinition[] characters;
-        public SwordDefinition[] weapons;
+        public WeaponDefinition[] weapons;
         [Min(0)] public float fadeSeconds = 0.18f;
         public Rect roomBounds = new(-13, -2, 26, 13.5f);
 
@@ -155,7 +156,7 @@ namespace Ashbound.Sanctuary
             resumeControl = true;
         }
 
-        private SwordDefinition PreferredWeapon(CharacterDefinition character) =>
+        private WeaponDefinition PreferredWeapon(CharacterDefinition character) =>
             Array.IndexOf(weapons, character.startingWeapon) >= 0 ? character.startingWeapon : weapons[0];
 
         private void SetLoadout(StartingLoadout loadout)

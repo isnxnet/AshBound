@@ -225,7 +225,7 @@ namespace Ashbound.Combat
             else
             {
                 Phase = State.Stagger;
-                timer = stagger;
+                timer = strike.IsHeavy ? stagger * 1.4f : stagger;
             }
         }
 

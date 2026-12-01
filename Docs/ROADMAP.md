@@ -9,7 +9,8 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 | 2. Combat prototype | Add health, damage, inspectable hurtboxes and hitboxes, the straight sword and directional attacks, downward bounce, a test enemy, and hit feedback. |
 | 3. Dungeon foundation | Play the seeded Forgotten Prison floor with ten authored templates, optional supplies, persistent encounters, vertical and horizontal gates, and an incremental minimap. |
 | Sanctuary Hall | Prepare in a permanent launch hub, inspect the default character and sword, enter the dungeon, and return after death or completion. |
-| 4. Weapons and relics | Add the greatsword and magic staff, eight relics and bounded synergies, and reward acquisition and equipment swaps. |
+| 4. Weapons, equipment, and loot | Select and practice with three weapons, equip two per run, and find or replace weapons in seeded chest drops. |
+| Relics and synergies | Add eight relics and bounded effects using the weapon and damage hooks. |
 | 5. Enemies and boss | Add Prison Guard, Bone Archer, Hollow Bat, and the Warden. Verify readable attack patterns and recovery windows. |
 | 6. Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
 | 7. Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |

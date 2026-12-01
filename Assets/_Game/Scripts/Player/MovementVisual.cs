@@ -1,3 +1,4 @@
+using Ashbound.Combat;
 using UnityEngine;
 
 namespace Ashbound.Player
@@ -17,7 +18,9 @@ namespace Ashbound.Player
             AttackUp = 8,
             AttackDown = 9,
             Hurt = 10,
-            Death = 11
+            Death = 11,
+            HeavyAttack = 12,
+            Cast = 13
         }
 
         private static readonly int StateParam = Animator.StringToHash("State");
@@ -77,14 +80,18 @@ namespace Ashbound.Player
             landTimer = fallSpeed > 9f ? 0.085f : 0.055f;
         }
 
-        public void PlayAttack(Vector2 aim, bool finisher, float duration)
+        public void PlayAttack(Vector2 aim, bool finisher, float duration, WeaponStyle style = WeaponStyle.FastMelee)
         {
             if (dead)
                 return;
 
             attackTimer = Mathf.Max(0.08f, duration);
             landTimer = 0f;
-            if (aim.y > 0.5f)
+            if (style == WeaponStyle.HeavyMelee)
+                attackState = VisualState.HeavyAttack;
+            else if (style == WeaponStyle.Projectile)
+                attackState = VisualState.Cast;
+            else if (aim.y > 0.5f)
                 attackState = VisualState.AttackUp;
             else if (aim.y < -0.5f)
                 attackState = VisualState.AttackDown;
@@ -99,6 +106,8 @@ namespace Ashbound.Player
             hurtTimer = Mathf.Max(hurtTimer, duration);
             TriggerFlash(flashDuration, new Color(1f, 0.94f, 0.88f, 1f));
         }
+
+        public void CancelAttackPose() => attackTimer = 0f;
 
         public void TriggerFlash(float duration, Color color)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Ashbound.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,7 @@ namespace Ashbound.Dungeon
     public sealed class DungeonHud : MonoBehaviour
     {
         public DungeonRun run;
-        private GUIStyle title, text, muted, glyph, center, button, input;
+        private GUIStyle title, text, muted, glyph, center, button, input, pickupDescription;
         private bool expanded;
         private bool debug;
         private string seedText = "";
@@ -44,14 +45,16 @@ namespace Ashbound.Dungeon
             for (int i = 0; i < run.player.maximum; i++)
                 Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
             string status = run.State.Locked ? $"Guards  {run.State.EnemiesRemaining}" :
-                run.Current.Kind == RoomKind.Start ? "Find the lower seal" : run.EquippedWeapon.DisplayName;
+                run.Current.Kind == RoomKind.Start ? "Find the lower seal" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
+            for (int slot = 0; slot < 2; slot++)
+                DrawWeaponSlot(new Rect(22 + slot * 180, 122, 175, 37), slot);
 
             DrawMap(new Rect(width - (expanded ? 385 : 249), 20, expanded ? 363 : 227, expanded ? 302 : 181));
 
-            Fill(new Rect(22, height - 56, 663, 36), Panel);
-            GUI.Label(new Rect(36, height - 53, 636, 30),
-                "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Slash   ·   E Interact   ·   Tab Map", text);
+            Fill(new Rect(22, height - 56, 758, 36), Panel);
+            GUI.Label(new Rect(36, height - 53, 731, 30),
+                "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map", text);
             if (run.Notice != null && !run.Ended)
             {
                 var notice = new Rect(width / 2 - 195, 20, 390, 38);
@@ -59,7 +62,19 @@ namespace Ashbound.Dungeon
                 GUI.Label(notice, run.Notice, center);
             }
             string message = run.InteractionPrompt();
-            if (message != null)
+            var pickup = run.NearbyWeapon;
+            if (pickup != null)
+            {
+                var bounds = new Rect(width / 2 - 235, height - 194, 470, 122);
+                Fill(bounds, Panel);
+                SpritePreview.Draw(pickup.icon, new Rect(bounds.x + 12, bounds.y + 9, 55, 44));
+                GUI.Label(new Rect(bounds.x + 80, bounds.y + 5, 360, 24), pickup.DisplayName, title);
+                GUI.Label(new Rect(bounds.x + 80, bounds.y + 30, 355, 23),
+                    $"{pickup.rarity}  ·  {pickup.Category}  ·  {pickup.damage} damage  ·  {pickup.EffectiveRange:0.##} range", text);
+                GUI.Label(new Rect(bounds.x + 12, bounds.y + 56, 446, 37), pickup.description, pickupDescription);
+                GUI.Label(new Rect(bounds.x + 12, bounds.y + 95, 446, 23), message, center);
+            }
+            else if (message != null)
             {
                 Fill(new Rect(width / 2 - 225, height - 110, 450, 37), Panel);
                 GUI.Label(new Rect(width / 2 - 225, height - 110, 450, 37), message, center);
@@ -67,10 +82,10 @@ namespace Ashbound.Dungeon
 
             if (debug && !run.Ended)
             {
-                Fill(new Rect(22, 126, 355, 122), Panel);
-                GUI.Label(new Rect(36, 128, 320, 27), $"Seed {run.Graph.Seed}   ·   Room {run.Current.Id}", text);
-                GUI.Label(new Rect(36, 153, 320, 26), $"Visited {run.Graph.Rooms.Count(room => run.StateFor(room).Visited)} / {run.Graph.Rooms.Count}", muted);
-                DrawSeedInput(36, 185);
+                Fill(new Rect(22, 166, 355, 122), Panel);
+                GUI.Label(new Rect(36, 168, 320, 27), $"Seed {run.Graph.Seed}   ·   Room {run.Current.Id}", text);
+                GUI.Label(new Rect(36, 193, 320, 26), $"Visited {run.Graph.Rooms.Count(room => run.StateFor(room).Visited)} / {run.Graph.Rooms.Count}", muted);
+                DrawSeedInput(36, 225);
             }
 
             if (run.Ended)
@@ -94,6 +109,18 @@ namespace Ashbound.Dungeon
             if (run.Fade > 0f)
                 Fill(new Rect(0, 0, width, height), new Color(0.04f, 0.035f, 0.057f, run.Fade));
             GUI.matrix = previous;
+        }
+
+        private void DrawWeaponSlot(Rect area, int slot)
+        {
+            Fill(area, Panel);
+            bool active = run.Equipment.ActiveSlot == slot;
+            if (active) Fill(new Rect(area.x, area.y, 3, area.height), Brass);
+            var weapon = run.Equipment.GetSlot(slot);
+            GUI.Label(new Rect(area.x + 10, area.y, 20, area.height), (slot + 1).ToString(), active ? text : muted);
+            if (weapon != null)
+                SpritePreview.Draw(weapon.icon, new Rect(area.x + 30, area.y + 7, 34, 23));
+            GUI.Label(new Rect(area.x + 70, area.y, 103, area.height), weapon != null ? weapon.DisplayName : "Empty", active ? text : muted);
         }
 
         private void DrawSeedInput(float x, float y)
@@ -162,6 +189,7 @@ namespace Ashbound.Dungeon
             title = Label(23, Brass, FontStyle.Bold);
             text = Label(15, Paper);
             muted = Label(14, Dim);
+            pickupDescription = new GUIStyle(muted) { wordWrap = true, alignment = TextAnchor.UpperLeft };
             glyph = Label(12, Paper, FontStyle.Bold, TextAnchor.MiddleCenter);
             center = Label(16, Paper, FontStyle.Bold, TextAnchor.MiddleCenter);
             button = new GUIStyle(GUI.skin.button) { fontSize = 15 };

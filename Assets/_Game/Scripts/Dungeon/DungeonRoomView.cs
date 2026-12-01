@@ -25,11 +25,14 @@ namespace Ashbound.Dungeon
         public Sprite stone, rim, backdrop, gate, hatch, lantern, chest, seal;
         public Material material;
         public PhysicsMaterial2D stonePhysics;
+        public WeaponPickup pickupPrefab;
+        public Vector2 PickupPosition => Node.Template.reward + Vector2.right * 1.75f;
         public DungeonNode Node { get; private set; }
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
         private readonly List<Door> doors = new();
         private SpriteRenderer rewardArt;
+        private WeaponPickup pickup;
         private int terrainLayer;
 
         public void Build(DungeonNode node)
@@ -65,7 +68,7 @@ namespace Ashbound.Dungeon
             }
 
             bool final = node.Kind == RoomKind.Final;
-            if (final || template.healing > 0 || template.marks > 0)
+            if (final || template.HasChest)
             {
                 rewardArt = Paint(final ? "Floor seal" : "Supply chest", final ? seal : chest,
                     template.reward + Vector2.up * (final ? 1.48f : 0.51f), 2);
@@ -87,6 +90,16 @@ namespace Ashbound.Dungeon
             }
             if (rewardArt != null)
                 rewardArt.enabled = !state.RewardCollected && (Node.Kind != RoomKind.Combat || state.Cleared);
+            if (state.DroppedWeapon == null)
+            {
+                if (pickup != null) pickup.gameObject.SetActive(false);
+            }
+            else
+            {
+                if (pickup == null)
+                    pickup = Instantiate(pickupPrefab, PickupPosition, Quaternion.identity, transform);
+                pickup.Show(state.DroppedWeapon);
+            }
         }
 
         private void Terrain(string title, Vector2 center, Vector2 size, bool trim)

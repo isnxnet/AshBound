@@ -7,7 +7,7 @@ namespace Ashbound.Combat
     [DefaultExecutionOrder(10)]
     public sealed class PlayerSword : MonoBehaviour
     {
-        public SwordDefinition weapon;
+        public WeaponDefinition weapon;
         public SpriteRenderer blade;
         public CombatFeedback effects;
         [Min(0f)] public float dashImmunity = 0.15f;
@@ -28,10 +28,14 @@ namespace Ashbound.Combat
         private bool bounced;
         private bool recoilApplied;
         private bool hitStopTriggeredThisSwing;
+        private bool comboEligible;
 
         public Vector2 Aim { get; private set; }
         public bool Finisher => finisher;
         public bool IsSwinging => swinging;
+        public float RecoveryRemaining => Mathf.Max(0f, nextSwing - Time.time);
+        public event System.Action<WeaponDefinition, Vector2> AttackStarted;
+        public event System.Action<WeaponProjectile> ProjectileSpawned;
 
         private void Awake()
         {
@@ -117,9 +121,15 @@ namespace Ashbound.Combat
         public void CancelForRoomTransition()
         {
             queuedUntil = -1f;
-            nextSwing = 0f;
             finisher = false;
+            comboEligible = false;
             EndSwing(true);
+        }
+
+        internal void Equip(WeaponDefinition definition)
+        {
+            CancelForRoomTransition();
+            weapon = definition;
         }
 
         public void QueueAttack(int vertical)
@@ -165,13 +175,20 @@ namespace Ashbound.Combat
 
             if (!opened)
             {
-                GetAttackDimensions(Aim, finisher, out float reach, out float width);
-                hitbox.Begin(Aim, reach, width, finisher, weapon.active + 0.045f);
                 opened = true;
+                if (weapon.style == WeaponStyle.Projectile)
+                    LaunchProjectile();
+                else
+                {
+                    GetAttackDimensions(Aim, finisher, out float reach, out float width);
+                    hitbox.Begin(Aim, reach, width, finisher, weapon.active + 0.045f, weaponFrames: weapon.slashFrames);
+                }
             }
+            if (weapon.style == WeaponStyle.Projectile) return;
 
             float knockbackForce = ResolveKnockback(Aim);
-            var hitResult = hitbox.SampleHits(weapon.damage, knockbackForce, Aim == Vector2.down, false);
+            var hitResult = hitbox.SampleHits(weapon.damage, knockbackForce, Aim == Vector2.down && weapon.allowPogo,
+                weapon.style == WeaponStyle.HeavyMelee, weapon);
             if (hitResult.HitCount > 0)
             {
                 ApplyPlayerImpactReaction();
@@ -181,12 +198,13 @@ namespace Ashbound.Combat
 
         private void BeginSwing(float now)
         {
-            finisher = !finisher && nextSwing > 0f && now <= nextSwing + weapon.comboWindow;
-            Aim = queuedAim > 0 ? Vector2.up
-                : (queuedAim < 0 && !motor.IsGrounded ? Vector2.down : Vector2.right * motor.Facing);
+            finisher = comboEligible && !finisher && now <= nextSwing + weapon.comboWindow;
+            comboEligible = weapon.style == WeaponStyle.FastMelee;
+            Aim = queuedAim > 0 && weapon.allowUp ? Vector2.up
+                : (queuedAim < 0 && weapon.allowDown && !motor.IsGrounded ? Vector2.down : Vector2.right * motor.Facing);
 
             started = now;
-            nextSwing = now + weapon.windup + weapon.active + weapon.recovery;
+            nextSwing = now + weapon.Cycle;
             swinging = true;
             opened = false;
             bounced = false;
@@ -195,20 +213,39 @@ namespace Ashbound.Combat
             queuedUntil = -1f;
 
             motor.SetFacingLocked(true);
+            motor.SetAttackMovementScale(weapon.movementScale);
 
             if (visual != null)
-                visual.PlayAttack(Aim, finisher, weapon.windup + weapon.active + weapon.recovery * 0.45f);
+                visual.PlayAttack(Aim, finisher, weapon.windup + weapon.active + weapon.recovery * 0.45f, weapon.style);
 
             if (effects != null)
-                effects.PlaySwing(finisher);
+            {
+                if (weapon.style == WeaponStyle.FastMelee) effects.PlaySwing(finisher);
+                else if (weapon.style == WeaponStyle.HeavyMelee) effects.Play(weapon.attackSound);
+            }
+            AttackStarted?.Invoke(weapon, Aim);
+        }
+
+        private void LaunchProjectile()
+        {
+            if (weapon.projectile == null || effects == null) return;
+            effects.Play(weapon.attackSound);
+            effects.WeaponEffect(weapon.impactSprite, hitbox.Origin, Aim, 0.12f, 0.44f);
+            var projectile = Instantiate(weapon.projectile, hitbox.Origin, Quaternion.identity, effects.TransientRoot);
+            projectile.Launch(health, effects, weapon, Aim);
+            ProjectileSpawned?.Invoke(projectile);
         }
 
         private void EndSwing(bool hideSlashImmediately = false)
         {
             hitbox.End(hideSlashImmediately);
+            if (hideSlashImmediately && visual != null) visual.CancelAttackPose();
             swinging = false;
             if (motor != null)
+            {
                 motor.SetFacingLocked(false);
+                motor.SetAttackMovementScale(1f);
+            }
         }
 
         private void GetAttackDimensions(Vector2 aim, bool isFinisher, out float reach, out float width)
@@ -241,7 +278,7 @@ namespace Ashbound.Combat
 
         private void ApplyPlayerImpactReaction()
         {
-            if (Aim == Vector2.down)
+            if (Aim == Vector2.down && weapon.allowPogo)
             {
                 if (!bounced)
                 {
@@ -274,7 +311,7 @@ namespace Ashbound.Combat
 
             hitStopTriggeredThisSwing = true;
             bool killed = hitResult.KilledAny;
-            bool pogoHit = Aim == Vector2.down;
+            bool pogoHit = Aim == Vector2.down && weapon.allowPogo;
             float freeze = killed ? weapon.killHitStop : (pogoHit ? weapon.pogoHitStop : weapon.hitStop);
             float shake = killed ? weapon.killCameraShake : weapon.cameraShake;
             float impulse = killed ? weapon.cameraImpulse * 1.35f : weapon.cameraImpulse;
@@ -287,7 +324,8 @@ namespace Ashbound.Combat
                 false,
                 freeze,
                 shake,
-                impulse);
+                impulse,
+                weapon);
         }
 
         private void LateUpdate()
@@ -295,8 +333,7 @@ namespace Ashbound.Combat
             if (visual != null)
                 visual.SetInvulnerableBlink(health != null && health.Alive && health.IsImmune && !motor.IsDashing);
 
-            if (blade != null)
-                blade.enabled = false;
+            RenderHeldWeapon();
 
             if (motor.IsDashing && Time.time >= nextGhost)
             {
@@ -304,6 +341,27 @@ namespace Ashbound.Combat
                     effects.Ghost(visual.View);
                 nextGhost = Time.time + 0.045f;
             }
+        }
+
+        private void RenderHeldWeapon()
+        {
+            if (blade == null) return;
+            blade.enabled = weapon.worldSprite != null;
+            if (!blade.enabled) return;
+            blade.sprite = weapon.worldSprite;
+            blade.flipY = motor.Facing < 0;
+            blade.transform.localPosition = new Vector3(motor.Facing * 0.24f, 0.86f);
+            float idleAngle = motor.Facing > 0 ? 64f : 116f;
+            float angle = idleAngle;
+            if (swinging)
+            {
+                float aim = Vector2.SignedAngle(Vector2.right, Aim);
+                float age = Time.time - started;
+                angle = weapon.style == WeaponStyle.Projectile ? (opened ? aim : aim + 28f * motor.Facing) :
+                    age < weapon.windup ? aim + 105f * motor.Facing :
+                    aim + Mathf.Lerp(80f, -55f, (age - weapon.windup) / weapon.active) * motor.Facing;
+            }
+            blade.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
     }
 }

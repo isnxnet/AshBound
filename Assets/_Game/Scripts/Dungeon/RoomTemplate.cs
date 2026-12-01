@@ -35,7 +35,9 @@ namespace Ashbound.Dungeon
         public Vector2[] lanterns;
         [Min(0)] public int healing;
         [Min(0)] public int marks;
+        public LootTable bonusLoot;
 
+        public bool HasChest => healing > 0 || marks > 0 || bonusLoot != null;
         public bool Supports(DoorSide side) => Array.Exists(sockets, socket => socket.side == side);
         public Socket Entrance(DoorSide side) => sockets.First(socket => socket.side == side);
     }

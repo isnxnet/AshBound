@@ -31,3 +31,9 @@ The dungeon scene and guard prefab use the current arena's player, camera, enemy
 ## Sanctuary Hall
 
 The build now opens in a safe room with the character pedestal, weapon rack, practice floor, and Forgotten Prison gate. The Exile and Straight Sword are equipped by default. Station panels suspend movement and attack input until dismissed. A short fade opens the next run. Death and completion return to a fresh hall spawn and restore starting health while retaining the selected loadout. See the [hall guide](SANCTUARY_HALL.md) and [test report](TEST_REPORT.md).
+
+## Weapons, equipment, and loot
+
+The Sanctuary rack offers the Straight Sword, Greatsword, and Magic Staff, with a self-resetting training target. Dungeon runs support two carried weapons and shared attack recovery across swaps. Combat and vault chests can reveal physical weapons, with chest results and discarded weapons stored in room state. Returning to the hall restores the selected starting weapon. See [weapon authoring and balance](WEAPONS_AND_LOOT.md).
+
+All 47 Unity tests passed, including scripted floor clears with each weapon. The Windows x64 build at `Builds/Sanctuary/Ashbound.exe` passed startup. See the [test report](TEST_REPORT.md) for the live inspection and remaining playtest checks.

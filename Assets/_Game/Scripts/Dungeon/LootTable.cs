@@ -1,0 +1,62 @@
+using System;
+using Ashbound.Combat;
+using UnityEngine;
+
+namespace Ashbound.Dungeon
+{
+    public enum LootKind { None, Weapon, Marks, Healing }
+
+    public readonly struct ChestReward
+    {
+        public LootKind Kind { get; }
+        public WeaponDefinition Weapon { get; }
+        public int Units { get; }
+
+        public ChestReward(LootKind kind, int units = 0, WeaponDefinition weapon = null)
+        {
+            Kind = kind;
+            Units = units;
+            Weapon = weapon;
+        }
+    }
+
+    [CreateAssetMenu(menuName = "Ashbound/Chest Loot")]
+    public sealed class LootTable : ScriptableObject
+    {
+        [Serializable]
+        public struct Entry
+        {
+            public LootKind kind;
+            [Min(0)] public int weight;
+            [Min(0)] public int units;
+            public WeaponDefinition weapon;
+        }
+
+        public Entry[] entries = Array.Empty<Entry>();
+
+        public ChestReward Roll(int floorSeed, int roomId, WeaponDefinition startingWeapon)
+        {
+            var random = new System.Random(unchecked(floorSeed * 397 ^ (roomId + 1) * 7919 ^ 0x61C3));
+            int total = 0;
+            foreach (var entry in entries)
+                total += Weight(entry, startingWeapon);
+            if (total == 0) return default;
+
+            int roll = random.Next(total);
+            foreach (var entry in entries)
+            {
+                roll -= Weight(entry, startingWeapon);
+                if (roll < 0) return new ChestReward(entry.kind, entry.units, entry.weapon);
+            }
+            return default;
+        }
+
+        private static int Weight(Entry entry, WeaponDefinition startingWeapon)
+        {
+            if (entry.weight <= 0) return 0;
+            if (entry.kind != LootKind.Weapon) return entry.weight;
+            if (entry.weapon == null || !entry.weapon.lootAvailable || entry.weapon == startingWeapon) return 0;
+            return Mathf.Max(1, entry.weight / (1 + (int)entry.weapon.rarity));
+        }
+    }
+}

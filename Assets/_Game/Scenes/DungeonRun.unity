@@ -731,6 +731,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1810967853}
+    - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1810967857}
   m_SourcePrefab: {fileID: 100100000, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
 --- !u!114 &1810967850 stripped
 MonoBehaviour:
@@ -820,6 +823,18 @@ MonoBehaviour:
   faction: 0
   maximum: 5
   immunityAfterHit: 0.65
+--- !u!114 &1810967857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810967852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493afc3e9680ff848adbcaa29950d1d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Combat.PlayerEquipment
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

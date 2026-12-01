@@ -7,12 +7,12 @@ namespace Ashbound.Sanctuary
     public readonly struct StartingLoadout
     {
         public CharacterDefinition Character { get; }
-        public SwordDefinition Weapon { get; }
+        public WeaponDefinition Weapon { get; }
         public bool Valid => Character != null && Character.movement != null && Weapon != null;
         public static StartingLoadout Selected { get; private set; }
         private static bool arrivingFromHall;
 
-        public StartingLoadout(CharacterDefinition character, SwordDefinition weapon)
+        public StartingLoadout(CharacterDefinition character, WeaponDefinition weapon)
         {
             Character = character;
             Weapon = weapon;
@@ -39,7 +39,8 @@ namespace Ashbound.Sanctuary
         {
             player.InitializeStartingHealth(Character.startingHealth);
             player.GetComponent<PlayerMotor>().UseSettings(Character.movement);
-            player.GetComponent<PlayerSword>().weapon = Weapon;
+            if (player.TryGetComponent<PlayerEquipment>(out var equipment)) equipment.Initialize(Weapon);
+            else player.GetComponent<PlayerSword>().weapon = Weapon;
         }
     }
 }

@@ -50,7 +50,7 @@ namespace Ashbound.Editor
             var sword = player.GetComponent<PlayerSword>().weapon;
             AddSwordPresentation(sword);
             hall.characters = new[] { CreateExile(sword, player.maximum) };
-            hall.weapons = new[] { sword };
+            WeaponsSetup.ConfigureHall(hall);
             hall.gameObject.AddComponent<SanctuaryHud>().hall = hall;
             hall.spawn = Anchor("Hall spawn", hall.transform, new Vector2(-0.6f, 0.055f));
             player.transform.position = hall.spawn.position;
@@ -84,7 +84,7 @@ namespace Ashbound.Editor
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
-        private static CharacterDefinition CreateExile(SwordDefinition sword, int health)
+        private static CharacterDefinition CreateExile(WeaponDefinition sword, int health)
         {
             string path = Data + "Exile.asset";
             var existing = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
@@ -100,7 +100,7 @@ namespace Ashbound.Editor
             return exile;
         }
 
-        private static void AddSwordPresentation(SwordDefinition sword)
+        private static void AddSwordPresentation(WeaponDefinition sword)
         {
             if (string.IsNullOrWhiteSpace(sword.description))
                 sword.description = "A balanced blade for quick cuts. Aim up at targets overhead or strike down in the air to bounce off an enemy.";

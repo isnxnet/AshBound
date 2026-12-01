@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a heavy sweeping Greatsword and a directional projectile Magic Staff alongside the existing Straight Sword.
+- Added a Sanctuary practice dummy and a three-weapon rack with weapon art, damage, speed, and range previews.
+- Added two weapon slots, switching with shared attack recovery, and seeded chest loot. Replacing an equipped weapon leaves it in the room for later collection.
+
 - Added Sanctuary Hall as the launch scene with a character pedestal, weapon rack, and dungeon entrance.
 - Added starting loadout selection and return-to-hall flow after death or completion.
 

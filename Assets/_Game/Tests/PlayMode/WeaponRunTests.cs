@@ -1,0 +1,318 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ashbound.Combat;
+using Ashbound.Dungeon;
+using Ashbound.Player;
+using Ashbound.Sanctuary;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Ashbound.Tests
+{
+    public sealed class WeaponRunTests
+    {
+        private SanctuaryHall hall;
+        private DungeonRun run;
+
+        private IEnumerator OpenHall()
+        {
+            yield return SceneManager.LoadSceneAsync(SanctuaryHall.SceneName);
+            yield return Until(() => (hall = Object.FindAnyObjectByType<SanctuaryHall>()) != null &&
+                hall.Ready && hall.Motor.enabled);
+        }
+
+        private IEnumerator Choose(WeaponStyle style)
+        {
+            hall.Motor.ResetAt(hall.stations.Find("Weapon rack").position);
+            Assert.That(hall.TryInteract(), Is.True);
+            for (int i = 0; i < hall.weapons.Length && hall.weapons[hall.Option].style != style; i++) hall.Browse(1);
+            hall.ConfirmOption();
+            yield return Until(() => hall.Motor.enabled);
+            Assert.That(hall.Loadout.Weapon.style, Is.EqualTo(style));
+        }
+
+        [UnityTest]
+        public IEnumerator AllThreeWeaponsHitThePracticeTargetAndItRecovers()
+        {
+            yield return OpenHall();
+            Assert.That(hall.weapons.Length, Is.EqualTo(3));
+            var attacks = hall.player.GetComponent<PlayerSword>();
+            var target = hall.dummy.GetComponent<CombatHealth>();
+            foreach (var style in Enum.GetValues(typeof(WeaponStyle)).Cast<WeaponStyle>())
+            {
+                yield return Choose(style);
+                var weapon = hall.Loadout.Weapon;
+                float distance = style == WeaponStyle.Projectile ? 4f : style == WeaponStyle.HeavyMelee ? 2.7f : 1.45f;
+                hall.Motor.ResetAt((Vector2)target.transform.position - Vector2.right * distance);
+                int before = target.Current;
+                int hits = 0;
+                void Hit(Strike strike)
+                {
+                    hits++;
+                    Assert.That(strike.Weapon, Is.SameAs(weapon));
+                    if (style == WeaponStyle.HeavyMelee)
+                    {
+                        Assert.That(strike.IsHeavy, Is.True);
+                        Assert.That(strike.Knockback, Is.GreaterThan(10f));
+                    }
+                }
+                target.Damaged += Hit;
+                yield return Until(() => attacks.RecoveryRemaining <= 0f);
+                attacks.QueueAttack(0);
+                yield return Until(() => target.Current < before);
+                Assert.That(target.Current, Is.EqualTo(before - weapon.damage));
+                Assert.That(hall.dummy.LastDamage, Is.EqualTo(weapon.damage));
+                yield return Until(() => attacks.RecoveryRemaining <= 0f);
+                Assert.That(hits, Is.EqualTo(1));
+                target.Damaged -= Hit;
+            }
+            yield return Until(() => target.Current == target.maximum);
+            Assert.That(hall.player.Alive, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator SweptProjectileStopsAtATerrainWallBeforeTheTarget()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.Projectile);
+            var attacks = hall.player.GetComponent<PlayerSword>();
+            var target = hall.dummy.GetComponent<CombatHealth>();
+            hall.Motor.ResetAt(new Vector2(-2.1f, 0.055f));
+            var wall = new GameObject("Test terrain barrier");
+            wall.layer = LayerMask.NameToLayer("AshboundTerrain");
+            wall.transform.position = new Vector3(0.5f, 1f);
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(0.12f, 3f);
+            int hp = target.Current;
+            attacks.QueueAttack(0);
+            yield return Until(() => Object.FindAnyObjectByType<WeaponProjectile>() != null);
+            var bolt = Object.FindAnyObjectByType<WeaponProjectile>();
+            float initial = bolt.transform.position.x;
+            yield return Until(() => bolt != null && bolt.transform.position.x > initial + 0.5f);
+            float spawnedAt = Time.time;
+            yield return Until(() => bolt == null);
+            Assert.That(Time.time - spawnedAt, Is.LessThan(0.28f));
+            Assert.That(target.Current, Is.EqualTo(hp));
+        }
+
+        [UnityTest]
+        public IEnumerator LootSwapKeepsRecoveryAndDroppedWeaponSurvivesBacktracking()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.FastMelee);
+            yield return Enter();
+            int seed = Enumerable.Range(0, 500).First(candidate =>
+                DungeonGenerator.Generate(candidate, run.templates).Rooms.Where(room => room.Id <= 2).Select(room =>
+                    room.Template.bonusLoot?.Roll(candidate, room.Id, run.EquippedWeapon).Weapon)
+                    .Where(item => item != null).Distinct().Count() == 2);
+            run.Restart(seed);
+            yield return BindRun(seed);
+
+            var rewardRooms = run.Graph.Rooms.Where(room => room.Id <= 2 && run.StateFor(room).Bonus.Weapon != null)
+                .GroupBy(room => run.StateFor(room).Bonus.Weapon).Select(group => group.First()).ToArray();
+            var first = rewardRooms[0];
+            var second = rewardRooms[1];
+            Assert.That(run.Equipment.GetSlot(1), Is.Null);
+
+            yield return WalkTo(first);
+            TakeChest();
+            var secondary = run.State.DroppedWeapon;
+            Assert.That(secondary, Is.Not.Null);
+            var motor = run.player.GetComponent<PlayerMotor>();
+            motor.ResetAt(run.View.PickupPosition);
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.Equipment.GetSlot(1), Is.SameAs(secondary));
+            Assert.That(run.Equipment.ActiveSlot, Is.Zero);
+            Assert.That(run.State.DroppedWeapon, Is.Null);
+
+            var attacks = run.player.GetComponent<PlayerSword>();
+            attacks.QueueAttack(0);
+            yield return Until(() => attacks.IsSwinging);
+            Assert.That(run.Equipment.Switch(1), Is.False);
+            yield return Until(() => !attacks.IsSwinging);
+            float remaining = attacks.RecoveryRemaining;
+            Assert.That(remaining, Is.Positive);
+            using (var input = new SimulatedInputScope())
+            {
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                try
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q));
+                    yield return Until(() => run.Equipment.ActiveSlot == 1);
+                }
+                finally { InputSystem.RemoveDevice(keyboard); }
+            }
+            Assert.That(attacks.RecoveryRemaining, Is.Positive);
+            Assert.That(run.EquippedWeapon, Is.SameAs(secondary));
+
+            yield return WalkTo(second);
+            Assert.That(run.Equipment.ActiveSlot, Is.EqualTo(1));
+            Assert.That(run.EquippedWeapon, Is.SameAs(secondary));
+            TakeChest();
+            var offered = run.State.DroppedWeapon;
+            motor.ResetAt(run.View.PickupPosition);
+            Assert.That(run.InteractionPrompt(), Does.Contain("Replace"));
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.EquippedWeapon, Is.SameAs(offered));
+            Assert.That(run.State.DroppedWeapon, Is.SameAs(secondary));
+
+            var neighbor = second.Neighbors.Values.First();
+            yield return Move(neighbor);
+            ClearEncounter();
+            yield return Move(second);
+            Assert.That(run.State.DroppedWeapon, Is.SameAs(secondary));
+            Assert.That(run.State.RewardCollected, Is.True);
+            motor.ResetAt(run.View.PickupPosition);
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.State.DroppedWeapon, Is.SameAs(offered));
+            Assert.That(run.EquippedWeapon, Is.SameAs(secondary));
+
+            var fight = run.Graph.Rooms.First(room => room.Kind == RoomKind.Combat && !run.StateFor(room).Cleared);
+            yield return WalkTo(fight, clearDestination: false);
+            var enemy = run.View.GuardRoot.GetComponentInChildren<CombatHealth>();
+            Assert.That(run.player.Receive(new Strike(enemy, 100, Vector2.zero)), Is.True);
+            Assert.That(run.ReturnToHall(), Is.True);
+            yield return Until(() => (hall = Object.FindAnyObjectByType<SanctuaryHall>()) != null && hall.Ready && hall.Motor.enabled);
+            Assert.That(hall.Loadout.Weapon.style, Is.EqualTo(WeaponStyle.FastMelee));
+            yield return Enter();
+            Assert.That(run.Equipment.GetSlot(1), Is.Null);
+            Assert.That(run.Marks, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator LiveStaffProjectileIsRemovedAtTheDoor()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.Projectile);
+            yield return Enter();
+            var door = run.View.Doors.First(item => item.Available);
+            var motor = run.player.GetComponent<PlayerMotor>();
+            var attacks = run.player.GetComponent<PlayerSword>();
+            motor.ResetAt(door.Socket.position);
+            attacks.QueueAttack(1);
+            yield return Until(() => Object.FindAnyObjectByType<WeaponProjectile>() != null);
+            Assert.That(run.Interact(), Is.True);
+            yield return Until(() => !run.Transitioning);
+            Assert.That(Object.FindObjectsByType<WeaponProjectile>(), Is.Empty);
+            Assert.That(run.EquippedWeapon.style, Is.EqualTo(WeaponStyle.Projectile));
+        }
+
+        [UnityTest]
+        public IEnumerator StraightSwordClearsASeededFloor() => ClearFloor(WeaponStyle.FastMelee);
+
+        [UnityTest]
+        public IEnumerator GreatswordClearsASeededFloor() => ClearFloor(WeaponStyle.HeavyMelee);
+
+        [UnityTest]
+        public IEnumerator MagicStaffClearsASeededFloor() => ClearFloor(WeaponStyle.Projectile);
+
+        private IEnumerator ClearFloor(WeaponStyle style)
+        {
+            yield return OpenHall();
+            yield return Choose(style);
+            yield return Enter();
+            var layout = Enumerable.Range(0, 120).Select(seed => DungeonGenerator.Generate(seed, run.templates))
+                .OrderBy(graph => graph.Rooms.TakeWhile(room => room.Kind != RoomKind.Final)
+                    .Sum(room => room.Template.guards.Length)).First();
+            run.Restart(layout.Seed);
+            yield return BindRun(layout.Seed);
+            Assert.That(run.EquippedWeapon.style, Is.EqualTo(style));
+            Assert.That(run.Equipment.GetSlot(1), Is.Null);
+
+            run.player.Protect(600f);
+            var attacks = run.player.GetComponent<PlayerSword>();
+            var motor = run.player.GetComponent<PlayerMotor>();
+            while (run.Current.Kind != RoomKind.Final)
+            {
+                yield return Move(run.Current.Neighbors.Values.Single(node => node.Id == run.Current.Id + 1));
+                run.player.GetComponent<PlayerControls>().enabled = false;
+                foreach (var guard in run.View.GuardRoot.GetComponentsInChildren<CombatHealth>())
+                {
+                    int attempts = 0;
+                    while (guard.Alive && attempts++ < 8)
+                    {
+                        yield return Until(() => attacks.RecoveryRemaining <= 0f);
+                        float distance = style == WeaponStyle.Projectile ? 2.75f : 1.35f;
+                        Vector2 target = guard.transform.position;
+                        float facing = target.x - distance > -run.Current.Template.size.x * 0.5f + 0.8f ? 1f : -1f;
+                        motor.ResetAt(target - new Vector2(facing * distance, 0f));
+                        motor.SetInput(facing, false, false, false);
+                        yield return new WaitForFixedUpdate();
+                        motor.SetInput(0f, false, false, false);
+                        attacks.QueueAttack(0);
+                        yield return new WaitForSeconds(0.3f);
+                    }
+                    Assert.That(guard.Alive, Is.False, $"{style} did not defeat a guard in {run.Current.Template.title}.");
+                }
+            }
+            motor.ResetAt(run.Current.Template.reward);
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.Completed, Is.True);
+            Assert.That(run.EncountersCleared, Is.GreaterThanOrEqualTo(4));
+        }
+
+        private IEnumerator Enter()
+        {
+            hall.Motor.ResetAt(hall.stations.Find("Dungeon gate").position);
+            Assert.That(hall.TryInteract(), Is.True);
+            yield return BindRun();
+        }
+
+        private IEnumerator BindRun(int? seed = null)
+        {
+            yield return Until(() => (run = Object.FindAnyObjectByType<DungeonRun>()) != null &&
+                run.View != null && !run.Transitioning && (!seed.HasValue || run.Graph.Seed == seed));
+        }
+
+        private IEnumerator WalkTo(DungeonNode destination, bool clearDestination = true)
+        {
+            var from = new Dictionary<DungeonNode, DungeonNode> { [run.Current] = null };
+            var pending = new Queue<DungeonNode>();
+            pending.Enqueue(run.Current);
+            while (pending.TryDequeue(out var node))
+                foreach (var next in node.Neighbors.Values)
+                    if (from.TryAdd(next, node)) pending.Enqueue(next);
+            var path = new Stack<DungeonNode>();
+            for (var node = destination; from[node] != null; node = from[node]) path.Push(node);
+            foreach (var step in path)
+            {
+                yield return Move(step);
+                if (step != destination || clearDestination) ClearEncounter();
+            }
+        }
+
+        private IEnumerator Move(DungeonNode node)
+        {
+            var door = run.View.Doors.Single(item => item.Destination == node);
+            run.player.GetComponent<PlayerMotor>().ResetAt(door.Socket.position);
+            run.fadeSeconds = 0.045f;
+            Assert.That(run.Interact(), Is.True);
+            yield return Until(() => run.Current == node && !run.Transitioning);
+        }
+
+        private void ClearEncounter()
+        {
+            foreach (var opponent in run.View.GuardRoot.GetComponentsInChildren<CombatHealth>())
+                if (opponent.Alive) Assert.That(opponent.Receive(new Strike(run.player, 100, Vector2.zero)), Is.True);
+        }
+
+        private void TakeChest()
+        {
+            run.player.GetComponent<PlayerMotor>().ResetAt(run.Current.Template.reward);
+            Assert.That(run.Interact(), Is.True);
+        }
+
+        private static IEnumerator Until(Func<bool> condition)
+        {
+            float deadline = Time.realtimeSinceStartup + 7f;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(condition(), Is.True, "Timed out waiting for the requested gameplay state.");
+        }
+    }
+}

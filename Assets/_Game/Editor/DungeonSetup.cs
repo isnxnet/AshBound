@@ -48,6 +48,7 @@ namespace Ashbound.Editor
             var effects = encounter.GetComponent<CombatFeedback>();
             var hud = encounter.GetComponent<CombatHud>();
             var player = encounter.player;
+            WeaponsSetup.EnsureEquipment(player);
             var camera = player.GetComponent<PlayerSword>().effects.tracker;
             var guard = SaveGuard(encounter.guards[0]);
             foreach (var fighter in encounter.guards)

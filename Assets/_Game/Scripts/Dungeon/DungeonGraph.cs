@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Ashbound.Combat;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -72,6 +73,8 @@ namespace Ashbound.Dungeon
         public bool EncounterStarted { get; internal set; }
         public int EnemiesRemaining { get; internal set; }
         public bool RewardCollected { get; internal set; }
+        public ChestReward Bonus { get; internal set; }
+        public WeaponDefinition DroppedWeapon { get; internal set; }
         public bool Locked => EncounterStarted && EnemiesRemaining > 0;
         public bool Cleared => EncounterStarted && EnemiesRemaining == 0;
     }

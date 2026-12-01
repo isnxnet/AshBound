@@ -15,6 +15,7 @@ namespace Ashbound.Combat
         public readonly Vector2 HitPoint;
         public readonly bool IsPogo;
         public readonly bool IsHeavy;
+        public readonly WeaponDefinition Weapon;
 
         public Strike(CombatHealth source, int damage, Vector2 impulse)
             : this(source, damage, impulse, impulse.sqrMagnitude > 0.001f ? impulse.normalized : Vector2.right,
@@ -30,7 +31,8 @@ namespace Ashbound.Combat
             float knockback,
             Vector2 hitPoint,
             bool isPogo = false,
-            bool isHeavy = false)
+            bool isHeavy = false,
+            WeaponDefinition weapon = null)
         {
             Source = source;
             Damage = damage;
@@ -40,6 +42,7 @@ namespace Ashbound.Combat
             HitPoint = hitPoint;
             IsPogo = isPogo;
             IsHeavy = isHeavy;
+            Weapon = weapon;
         }
     }
 

@@ -47,3 +47,4 @@ MonoBehaviour:
   - {x: 10.75, y: 1.19}
   healing: 1
   marks: 1
+  bonusLoot: {fileID: 11400000, guid: e72d241a400b2004f8be00cc429128e1, type: 2}

@@ -1,9 +1,14 @@
 # Known issues and release gaps
 
+## Weapons, equipment, and loot
+
+- Scripted combat cleared the same seeded floor with each weapon. Hands-on runs across several seeds are still needed to compare weapon difficulty, audio mix, and controller feel.
+- Weapon rarity affects loot weighting and display. Weapons have fixed stats for this milestone. Relics and item synergies remain on the roadmap.
+
 ## Sanctuary Hall
 
 - Selection lives for the current application session. Permanent unlocks and save data are scheduled for later milestones.
-- The practice floor supports the existing move set and attack effects. A training target and production audio ambience are future additions.
+- The practice target reports damage and resets after a pause. Production Sanctuary ambience remains a future addition.
 - Subjective controller feel and accessibility of the temporary station panels still need hands-on review.
 
 ## Movement and combat polish pass
@@ -13,7 +18,7 @@
 
 ## Dungeon prototype
 
-- The Lower Seal is the temporary floor objective. The Warden, additional weapon and enemy types, relics, and permanent progression are scheduled for later milestones.
+- The Lower Seal is the temporary floor objective. The Warden, additional enemy types, relics, and permanent progression are scheduled for later milestones.
 - Room and reward state lasts for the current run. Seed replay reconstructs the layout and starts with a fresh player and encounters. Mid-run save and resume are pending.
 - The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it. The art uses provisional dungeon props and the existing prison backdrop.
 - Scripted traversal exercises gates, stairs, encounters, and end states. Run duration, route balance, audio, and physical controller input still need hands-on playtesting across several floors.
@@ -23,8 +28,8 @@
 | Acceptance area | Remaining |
 | --- | --- |
 | Launch and menus | Build and verify the Version 0.1 release executable, main menu, and entry into a new run. |
-| Movement and combat | Tune the straight sword through a full run. Add the greatsword, magic staff, and eight relics in their scheduled milestones. |
-| Dungeon and rewards | Tune the Forgotten Prison layouts through complete playtests. Add equipment and relic drops in their scheduled milestones. |
+| Movement and combat | Playtest and tune all three weapons across complete runs. Add the eight relics in the scheduled milestone. |
+| Dungeon and rewards | Tune Forgotten Prison layouts and chest rewards through complete playtests. Add relic drops in the scheduled milestone. |
 | Enemies and end states | Add the Bone Archer, Hollow Bat, and Warden, then validate full-run victory, defeat, summaries, and replay. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
 | Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |

@@ -8,6 +8,12 @@ Warm torch pools, tall stone arches, and brass fixtures distinguish the safe hub
 
 Modular stone, a contrasting lip, and prison bays carry the same 32-pixel density as the fighters. Brass identifies horizontal gates and supplies. Teal identifies vertical transitions. Guard locks tint gates red, and the minimap frames the current room in brass. A distinct seal marks the floor exit.
 
+## Weapons and practice
+
+Keep the Straight Sword's narrow silhouettes and quick directional slashes. The Greatsword uses a broad iron blade and an amber sweep with a readable wind-up. The Magic Staff uses a cyan crystal, a compact casting flash, a bright moving bolt, and a brief rune ring at impact. Distinguish these effects by shape and timing so they read against guards' crimson arcs and the prison backdrop.
+
+Weapon icons and held sprites share the 32-pixel density and point-filtered imports. In the dungeon, drops keep their weapon silhouette, and the pickup card carries the name and rarity. Straw, wood, and brass make the Sanctuary dummy recognizable as a practice target.
+
 ## Forgotten Prison
 
 Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chains, timber, and chipped masonry against purple slate recesses and blue shadows. Reserve warm amber for torchlight and the player visor. Use teal sparingly for safe interactables and keep enemies and hazards readable in low light. The movement course uses an original procedural backdrop, tiles, lanterns, and a provisional armored character with a red cloak.
