@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb61fc0e938685349a0801486b6da143, type: 3}
+  m_Name: frozen-clock
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Relics.RelicDefinition
+  id: frozen-clock
+  title: Frozen Clock
+  shortDescription: Unlocks weapon critical hits that slow enemies.
+  category: Control
+  description: "Your weapons have a 10% chance to deal 1.5\xD7 damage and slow surviving enemies by 36% for 1.7 seconds."
+  flavor: The hands tick only when the prison is silent.
+  icon: {fileID: 21300000, guid: d91e02aa1d2d7734c9fb17adb0c42617, type: 3}
+  pickupSprite: {fileID: 21300000, guid: d91e02aa1d2d7734c9fb17adb0c42617, type: 3}
+  effectSprite: {fileID: 21300000, guid: e0c7b3ff42a394b419b1d3ae91802486, type: 3}
+  rarity: 1
+  lootWeight: 22
+  meleeStarterWeight: 1
+  activation: {fileID: 8300000, guid: 3b1d1049e383f8f429ab92cd316d817c, type: 3}
+  effect:
+    rid: 8764639344207069290
+  references:
+    version: 2
+    RefIds:
+    - rid: 8764639344207069290
+      type: {class: FrozenClockEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        duration: 1.7
+        movementScale: 0.64

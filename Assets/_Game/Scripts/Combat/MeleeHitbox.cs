@@ -107,7 +107,7 @@ namespace Ashbound.Combat
         }
 
         public HitResult SampleHits(int damage, float shove, bool isPogo = false, bool isHeavy = false,
-            WeaponDefinition weapon = null)
+            WeaponDefinition weapon = null, AttackToken attack = null)
         {
             HitResult result = default;
             if (!Active || owner == null || !owner.Alive)
@@ -134,7 +134,8 @@ namespace Ashbound.Combat
                     continue;
 
                 Vector2 legacyImpulse = direction * shove + Vector2.up * 1.8f;
-                var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy, weapon);
+                var strike = new Strike(owner, damage, legacyImpulse, direction, shove, hitPoint, isPogo, isHeavy, weapon,
+                    weapon != null ? DamageKind.Melee : DamageKind.Other, attack);
                 if (hurt.Health.Receive(strike))
                 {
                     struck.Add(hurt.Health);

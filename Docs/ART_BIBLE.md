@@ -16,6 +16,10 @@ Keep the Straight Sword's narrow silhouettes and quick directional slashes. The 
 
 Weapon icons and held sprites share the 32-pixel density and point-filtered imports. In the dungeon, drops keep their weapon silhouette, and the pickup card carries the name and rarity. Straw, wood, and brass make the Sanctuary dummy recognizable as a practice target.
 
+## Relics
+
+Relic icons use 32 × 32 silhouettes with upper-left highlights, a plum outline, and localized accent colors. A floating ring identifies the physical pickup. Combat status icons and proc effects stay compact and preserve guard telegraphs.
+
 ## Forgotten Prison
 
 Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chains, timber, and chipped masonry against purple slate recesses and blue shadows. Reserve warm amber for torchlight and the player visor. Use teal sparingly for safe interactables and keep enemies and hazards readable in low light. The movement course uses an original procedural backdrop, tiles, lanterns, and a provisional armored character with a red cloak.

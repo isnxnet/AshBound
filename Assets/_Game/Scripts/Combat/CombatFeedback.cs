@@ -279,12 +279,15 @@ namespace Ashbound.Combat
             }
         }
 
-        public void WeaponEffect(Sprite sprite, Vector2 point, Vector2 direction, float lifespan, float scale = 1f)
+        public void WeaponEffect(Sprite sprite, Vector2 point, Vector2 direction, float lifespan, float scale = 1f,
+            Vector2? footprint = null)
         {
             if (sprite == null) return;
             var renderer = MakeEffect(sprite, point, Color.white, Vector2.zero, lifespan, 11);
             renderer.transform.rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, direction));
-            renderer.transform.localScale = Vector3.one * scale;
+            renderer.transform.localScale = footprint is Vector2 size
+                ? new Vector3(size.x / sprite.bounds.size.x, size.y / sprite.bounds.size.y, 1f)
+                : Vector3.one * scale;
         }
 
         public void ClearRoomEffects()

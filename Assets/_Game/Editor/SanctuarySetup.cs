@@ -52,6 +52,7 @@ namespace Ashbound.Editor
             AddSwordPresentation(sword);
             hall.characters = new[] { CreateExile(sword, player.maximum) };
             WeaponsSetup.ConfigureHall(hall);
+            RelicSetup.ConfigureHall(hall);
             hall.gameObject.AddComponent<SanctuaryHud>().hall = hall;
             hall.spawn = Anchor("Hall spawn", hall.transform, new Vector2(-0.6f, 0.055f));
             player.transform.position = hall.spawn.position;

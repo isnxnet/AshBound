@@ -1,5 +1,37 @@
 # Test report
 
+## Milestone 5 relics and synergies
+
+### Unity tests
+
+Unity 6000.6.11f1 compiled the game with zero script errors or warnings. The suite passed **8/8 Edit Mode tests and 48/48 Play Mode tests**. The previous regression suite exercised movement, pogo, recoil, enemy reactions, dungeon generation, and the Sanctuary run flow.
+
+| Check | Executed coverage |
+| --- | --- |
+| Burn and frost | Preserved a stronger burn across a weaker refresh. Measured damage and expiration. Verified critical damage, slow, recovery, and a noncritical hit. |
+| Staff synergies | A live bolt kept Staff ownership after switching weapons. It created exactly two fragments, skipped its original target, ignited a different target, and triggered a spectral strike and frost. Secondary hits produced no further splits. A room transition removed both projectile kinds. |
+| Greatsword and aerial builds | One Greatsword attack token produced one spectral strike across multiple targets. A downward sword hit bounced the player and produced one shockwave. Accepted dash lightning struck once during repeated dash attempts. Shockwave and lightning damage used player ownership and could ignite. |
+| Healing and survival | Iron Soul raised both health values and persisted between rooms. Player-owned burn and projectile kills healed through Blood Bloom. Killing the practice dummy and striking a defeated guard granted no healing. |
+| Ordinary acquisition and reset | A guaranteed Vault relic persisted through an unclaimed revisit. Binding it left weapon slots available. Swapping weapons and revisiting preserved the inventory and consumed drop. Death and the next run restored base maximum health. |
+| Complete runs | Three scripted clears used the three starting weapons on different seeds. They defeated guards with weapon attacks, bound relics from regular combat chests, and reached the Lower Seal. Player positioning and damage immunity made these deterministic combat checks. |
+
+### Loot simulation
+
+Across 1,500 generated Straight Sword floors, opening every mandatory combat chest would expose 3,218 relics, or **2.15 per floor**. Every sampled floor had at least one. Counting all optional branches and Vaults raised the total to 5,011, or **3.34 per floor**. These are simulated availability counts. Among 7,503 mandatory chests, the main bonus was a relic for 3,216, a weapon for 1,311, healing for 2,021, a mark for 526, or base supplies for 429. Two weapon chests also received a fallback relic.
+
+### Live Game View inspection
+
+In seed 1 with the Magic Staff, a regular Sluice Passage chest revealed Iron Soul. Inspection showed its effect, binding it changed health from 5/5 to 6/6, and **I** opened the inventory. The visual capture used scripted damage to prepare the chest. A separate debug test equipped all eight in Jailers’ Court. A live staff hit showed a fragment flare plus burn and frost indicators on a guard. The Editor logged no runtime errors during these inspections.
+
+### Encounter profile
+
+In the 1280 × 720 Editor capture with all eight relics equipped, the CPU frame-time median was **5.61 ms**, the 95th percentile was **8.46 ms**, and 1 of 179 frames exceeded 16.67 ms. The short capture used slowed game time to observe overlapping effects. It does not measure sustained standalone frame rate. The original sound cues measured peak levels of −13.3 to −9.3 dBFS before runtime gain. Their balance in a full fight still needs hands-on listening.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 with 141,256,523 bytes of reported output. The process remained responsive at the seven-second startup check with Direct3D 12 and the Input System initialized. The build emitted the existing AI Inference shader variant warnings. The full gameplay runs and relic inspection checks used the Editor.
+
+
 ## Milestone 4.5 gameplay refinement
 
 ### Automated checks

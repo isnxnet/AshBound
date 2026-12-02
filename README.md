@@ -10,6 +10,8 @@ Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try the
 
 ## Dungeon prototype
 
+Bind discovered relics with **E**. Press **I** to inspect your bound relics. The optional Vault contains a relic and a weapon. [Relic guide](Docs/RELICS.md)
+
 Launch `Builds/Dungeon/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/DungeonRun.unity` in Unity 6000.6.11f1. Explore the Forgotten Prison and open the Lower Seal to finish. Press **E** by a gate, supply chest, or seal. Defeat the guards to unlock a combat room, then collect its cache. Press **Tab** to expand the minimap or **R** to start a fresh run.
 
 Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit.

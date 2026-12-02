@@ -12,17 +12,45 @@ namespace Ashbound.Combat
         private Vector2 direction;
         private float remainingDistance, remainingTime, nextTrail;
         private int terrainLayer;
+        private DamageKind kind;
+        private int damage;
+        private float radius;
+        private AttackToken attack;
+        private CombatHealth excludedTarget;
+        private Sprite impactSprite;
 
-        public void Launch(CombatHealth source, CombatFeedback feedback, WeaponDefinition definition, Vector2 aim)
+        public DamageKind Kind => kind;
+
+        public void Launch(CombatHealth source, CombatFeedback feedback, WeaponDefinition definition, Vector2 aim,
+            AttackToken parent = null)
         {
             owner = source;
             effects = feedback;
             weapon = definition;
-            direction = aim;
+            direction = aim.normalized;
+            kind = DamageKind.Projectile;
+            damage = definition.damage;
+            radius = definition.projectileRadius;
+            attack = parent;
+            impactSprite = definition.impactSprite;
             remainingDistance = weapon.projectileRange;
             remainingTime = weapon.projectileLifetime;
             terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
             transform.rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, direction));
+        }
+
+        public void LaunchFragment(Strike parent, CombatFeedback feedback, Vector2 aim, int fragmentDamage,
+            CombatHealth excluded, Sprite fragmentImpact)
+        {
+            Launch(parent.Source, feedback, parent.Weapon, aim);
+            kind = DamageKind.Split;
+            damage = fragmentDamage;
+            radius *= 0.65f;
+            remainingDistance *= 0.66f;
+            remainingTime *= 0.75f;
+            excludedTarget = excluded;
+            impactSprite = fragmentImpact != null ? fragmentImpact : parent.Weapon.impactSprite;
+            transform.localScale *= 0.65f;
         }
 
         private void FixedUpdate()
@@ -37,7 +65,7 @@ namespace Ashbound.Combat
             float distance = Mathf.Min(remainingDistance, dt * weapon.projectileSpeed);
             Vector2 origin = transform.position;
             var filter = new ContactFilter2D { useTriggers = true };
-            Physics2D.CircleCast(origin, weapon.projectileRadius, direction, filter, contacts, distance);
+            Physics2D.CircleCast(origin, radius, direction, filter, contacts, distance);
 
             RaycastHit2D closest = default;
             CombatHealth target = null;
@@ -49,7 +77,8 @@ namespace Ashbound.Combat
                 {
                     if (!contact.collider.TryGetComponent<Hurtbox>(out var hurtbox)) continue;
                     candidate = hurtbox.Health;
-                    if (candidate == null || !candidate.Alive || candidate.faction == owner.faction) continue;
+                    if (candidate == null || candidate == excludedTarget || !candidate.Alive ||
+                        candidate.faction == owner.faction) continue;
                 }
 
                 if (closest.collider != null && (contact.distance > closest.distance ||
@@ -76,7 +105,7 @@ namespace Ashbound.Combat
 
             if (Time.time >= nextTrail)
             {
-                effects.WeaponEffect(weapon.impactSprite, origin - direction * 0.15f, direction, 0.06f, 0.18f);
+                effects.WeaponEffect(impactSprite, origin - direction * 0.15f, direction, 0.06f, 0.18f);
                 nextTrail = Time.time + 0.042f;
             }
         }
@@ -84,9 +113,11 @@ namespace Ashbound.Combat
         private void Impact(RaycastHit2D hit, CombatHealth target)
         {
             Vector2 point = hit.distance > 0f ? hit.point : (Vector2)transform.position;
-            var strike = new Strike(owner, weapon.damage, direction * weapon.knockback, direction,
-                weapon.knockback, point, weapon: weapon);
-            if (target != null && target.Receive(strike))
+            float shove = kind == DamageKind.Projectile ? weapon.knockback : 0f;
+            var strike = new Strike(owner, damage, direction * shove, direction, shove, point,
+                weapon: weapon, kind: kind, attack: attack);
+            bool hitEnemy = target != null && target.Receive(strike);
+            if (hitEnemy && kind == DamageKind.Projectile)
             {
                 effects.ImpactStrike(point, direction, !target.Alive, false, false,
                     target.Alive ? weapon.hitStop : weapon.killHitStop,
@@ -94,8 +125,9 @@ namespace Ashbound.Combat
             }
             else
             {
-                effects.WeaponEffect(weapon.impactSprite, point, direction, 0.14f);
-                effects.Play(weapon.impactSound, 1.1f, 0.38f);
+                float scale = kind == DamageKind.Split ? 0.55f : 1f;
+                effects.WeaponEffect(impactSprite, point, direction, 0.14f, scale);
+                if (kind == DamageKind.Projectile) effects.Play(weapon.impactSound, 1.1f, 0.38f);
             }
             Destroy(gameObject);
         }

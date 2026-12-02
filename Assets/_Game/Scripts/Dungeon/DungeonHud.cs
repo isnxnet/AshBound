@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Ashbound.Relics;
 using Ashbound.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,6 +13,7 @@ namespace Ashbound.Dungeon
         private GUIStyle title, text, muted, glyph, center, button, input, pickupDescription;
         private bool expanded;
         private bool debug;
+        private bool inspectRelics;
         private string seedText = "";
         private static readonly Color Paper = new(0.93f, 0.88f, 0.78f);
         private static readonly Color Brass = new(0.91f, 0.68f, 0.38f);
@@ -21,6 +23,9 @@ namespace Ashbound.Dungeon
         private void Update()
         {
             if (Keyboard.current?.tabKey.wasPressedThisFrame == true) expanded = !expanded;
+            if (Keyboard.current?.iKey.wasPressedThisFrame == true || Gamepad.current?.rightStickButton.wasPressedThisFrame == true)
+                inspectRelics = !inspectRelics;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) inspectRelics = false;
             if (Debug.isDebugBuild && Keyboard.current?.f2Key.wasPressedThisFrame == true)
             {
                 debug = !debug;
@@ -52,10 +57,13 @@ namespace Ashbound.Dungeon
 
             DrawMap(new Rect(width - (expanded ? 385 : 249), 20, expanded ? 363 : 227, expanded ? 302 : 181));
 
-            Fill(new Rect(22, height - 56, 758, 36), Panel);
-            GUI.Label(new Rect(36, height - 53, 731, 30),
-                "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map", text);
-            if (run.Notice != null && !run.Ended && run.NearbyWeapon == null)
+            if (!run.Ended) DrawRelicStrip();
+            Fill(new Rect(22, height - 56, 838, 36), Panel);
+            GUI.Label(new Rect(36, height - 53, 810, 30),
+                "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map   ·   I Relics", text);
+            var nearbyRelic = run.NearbyRelic;
+            bool showAcquired = !inspectRelics && run.AcquiredRelic != null && !run.Ended && Time.unscaledTime < run.AcquiredRelicUntil;
+            if (run.Notice != null && !run.Ended && run.NearbyWeapon == null && nearbyRelic == null && !showAcquired)
             {
                 var notice = new Rect(width / 2 - 195, 20, 390, 38);
                 Fill(notice, Panel);
@@ -63,7 +71,9 @@ namespace Ashbound.Dungeon
             }
             string message = run.InteractionPrompt();
             var pickup = run.NearbyWeapon;
-            if (pickup != null)
+            if (nearbyRelic != null)
+                DrawRelicCard(new Rect(width / 2 - 235, 20, 470, 122), nearbyRelic, message, true);
+            else if (pickup != null)
             {
                 var bounds = new Rect(width / 2 - 235, 20, 470, 122);
                 Fill(bounds, Panel);
@@ -74,6 +84,8 @@ namespace Ashbound.Dungeon
                 GUI.Label(new Rect(bounds.x + 12, bounds.y + 56, 446, 37), pickup.description, pickupDescription);
                 GUI.Label(new Rect(bounds.x + 12, bounds.y + 95, 446, 23), message, center);
             }
+            else if (showAcquired)
+                DrawRelicCard(new Rect(width / 2 - 235, 20, 470, 91), run.AcquiredRelic, "Relic bound", false);
             else if (message != null)
             {
                 Fill(new Rect(width / 2 - 225, height - 110, 450, 37), Panel);
@@ -82,12 +94,13 @@ namespace Ashbound.Dungeon
 
             if (debug && !run.Ended)
             {
-                Fill(new Rect(22, 166, 355, 122), Panel);
-                GUI.Label(new Rect(36, 168, 320, 27), $"Seed {run.Graph.Seed}   ·   Room {run.Current.Id}", text);
-                GUI.Label(new Rect(36, 193, 320, 26), $"Visited {run.Graph.Rooms.Count(room => run.StateFor(room).Visited)} / {run.Graph.Rooms.Count}", muted);
-                DrawSeedInput(36, 225);
+                Fill(new Rect(22, 218, 355, 122), Panel);
+                GUI.Label(new Rect(36, 220, 320, 27), $"Seed {run.Graph.Seed}   ·   Room {run.Current.Id}", text);
+                GUI.Label(new Rect(36, 245, 320, 26), $"Visited {run.Graph.Rooms.Count(room => run.StateFor(room).Visited)} / {run.Graph.Rooms.Count}", muted);
+                DrawSeedInput(36, 277);
             }
 
+            if (inspectRelics && !run.Ended && !run.Transitioning) DrawRelicInventory(width);
             if (run.Ended)
             {
                 Fill(new Rect(0, 0, width, height), new Color(0.04f, 0.037f, 0.062f, 0.70f));
@@ -109,6 +122,57 @@ namespace Ashbound.Dungeon
             if (run.Fade > 0f)
                 Fill(new Rect(0, 0, width, height), new Color(0.04f, 0.035f, 0.057f, run.Fade));
             GUI.matrix = previous;
+        }
+
+        private void DrawRelicStrip()
+        {
+            var items = run.Relics.Items;
+            if (items.Count == 0) return;
+            Fill(new Rect(22, 165, 8 + Mathf.Min(items.Count, 8) * 43, 44 + ((items.Count - 1) / 8) * 43), Panel);
+            for (int i = 0; i < items.Count; i++)
+            {
+                var slot = items[i];
+                var bounds = new Rect(27 + (i % 8) * 43, 169 + (i / 8) * 43, 38, 35);
+                float flash = 1f - Mathf.Clamp01((Time.unscaledTime - slot.LastActivation) / 0.35f);
+                Color accent = slot.Definition.Accent;
+                if (flash > 0f)
+                    Fill(bounds, new Color(accent.r, accent.g, accent.b, flash * 0.24f));
+                SpritePreview.Draw(slot.Definition.icon, new Rect(bounds.x + 5, bounds.y + 1, 28, 28));
+                Fill(new Rect(bounds.x + 10, bounds.y + 31, 18, 2), accent);
+            }
+        }
+
+        private void DrawRelicCard(Rect bounds, RelicDefinition item, string action, bool preview, bool detailed = false)
+        {
+            Fill(bounds, Panel);
+            Fill(new Rect(bounds.x, bounds.y, 2, bounds.height), item.Accent);
+            SpritePreview.Draw(item.icon, new Rect(bounds.x + 13, bounds.y + 11, 45, 45));
+            GUI.Label(new Rect(bounds.x + 69, bounds.y + 8, bounds.width - 82, 24), item.title, title);
+            GUI.Label(new Rect(bounds.x + 69, bounds.y + 34, bounds.width - 82, 20),
+                preview || detailed ? $"{item.rarity}  ·  {item.category}" : $"{action}  ·  {item.rarity}", muted);
+            GUI.Label(new Rect(bounds.x + 13, bounds.y + 59, bounds.width - 26, preview || detailed ? 37 : 29),
+                preview || detailed ? item.description : item.shortDescription, pickupDescription);
+            if (preview)
+                GUI.Label(new Rect(bounds.x + 13, bounds.y + 96, bounds.width - 26, 23), action, center);
+        }
+
+        private void DrawRelicInventory(float width)
+        {
+            var entries = run.Relics.Items;
+            int columns = entries.Count > 1 ? 2 : 1;
+            int rows = Mathf.Max(1, (entries.Count + columns - 1) / columns);
+            float panelWidth = 437 + (columns - 1) * 405;
+            var panel = new Rect((width - panelWidth) * 0.5f, 151, panelWidth, 62 + rows * 99);
+            Fill(panel, Panel);
+            Fill(new Rect(panel.x, panel.y, panel.width, 2), Brass);
+            GUI.Label(new Rect(panel.x + 18, panel.y + 11, 380, 33), "Bound relics", title);
+            GUI.Label(new Rect(panel.xMax - 128, panel.y + 16, 110, 26), "I / Esc  ·  Close", muted);
+            if (entries.Count == 0) GUI.Label(new Rect(panel.x + 18, panel.y + 57, 650, 27), "No relics bound this run.", text);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var bounds = new Rect(panel.x + 18 + (i % columns) * 405, panel.y + 54 + (i / columns) * 99, 401, 96);
+                DrawRelicCard(bounds, entries[i].Definition, null, false, true);
+            }
         }
 
         private void DrawWeaponSlot(Rect area, int slot)

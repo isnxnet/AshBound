@@ -45,3 +45,9 @@ The baseline Play Mode audit identified a lost swap input during a swing, overla
 The pass prioritized input and combat fairness, then encounter pacing and reward clarity. Weapon swaps queue until the swing closes, horizontal melee stops at terrain, and guards investigate a brief last-known position. Mid-route refuge placement and a bias toward lighter opening encounters vary the pacing. Chests open in place, remain open when revisited, and show reward-specific sparks. A top-center inspection card and new pickup, equip, and landing cues keep feedback readable. Prison bays now have subtle parallax and lantern halos. The camera look-ahead follows movement input and can scale impact shake.
 
 The original Straight Sword timings, movement data, weapon identities, and ten room templates carry forward. The redesigned bonus weights reduce extra marks from 22.5% to 12.5%, with base supplies alone at 10%. Consecutive generated weapon rewards alternate when an eligible replacement exists. See [verification](TEST_REPORT.md), [known issues](KNOWN_ISSUES.md), and the [weapons guide](WEAPONS_AND_LOOT.md).
+
+## Milestone 5 relics and synergies
+
+Eight passive relics now bind from dungeon chests, with a guaranteed relic alongside the Vault weapon. The run keeps relic inventory, health modifiers, and room reservation state. Damage receipts retain ownership and explicit permissions for burn, fragments, phantoms, lightning, shockwaves, frost, and kill-based healing. The Sanctuary and dungeon expose a developer test panel, and the normal run has a compact relic strip and inspection interface. See [relic tuning and compatibility](RELICS.md).
+
+All 56 Unity tests passed, and the Windows x64 standalone passed startup. The loot simulation and scripted full runs are recorded in the [test report](TEST_REPORT.md).

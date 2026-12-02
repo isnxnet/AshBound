@@ -1,5 +1,9 @@
 # Asset manifest
 
+## Relics
+
+`Tools/generate_relic_art.py` generates eight original 32 × 32 icons reused as pickups, seven effect sprites, a pickup halo, and nine original mono cues in the Relics art and audio folders. The sprites use 32 PPU and point filtering. No third-party source or paid generation was used.
+
 ## Weapons and training
 
 `Tools/generate_weapon_art.py` produces the original weapon, bolt, heavy sweep, impact, and training target sprites under `Assets/_Game/Art/Weapons` and four synthesized attack and impact cues under `Assets/_Game/Audio/Weapons`. The sprites use point-filtered 32 PPU imports. The new player animation clips reuse the existing character frames. No external asset charges were incurred.

@@ -52,6 +52,10 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView`. The run remains authoritative for the reward and opened state. `PlayerEquipment` buffers slot selection until the active attack ends, and `PrisonGuard` follows its last-known position briefly when sight breaks.
 
+### Run relics
+
+`CombatHealth` publishes a damage receipt to the owner after resolving each accepted strike. `RelicInventory` subscribes to these receipts and accepted dashes. Per-attack tokens limit effects to one activation, while the damage kind defines allowed chains. `EnemyStatus` owns a single burn and frost clock per target. `RunRewards` reserves unique relics by seed and keeps pending loot in room state. See [relics and synergies](RELICS.md).
+
 - Represent future weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
 - Separate permanent progression and options from run health, inventory, currency, and dungeon state. Version local saves, validate inputs, and preserve recoverable data if a read or write fails.
 - Give UI and audio system events to observe. Gameplay state remains authoritative. Profile before adding pooling or more complicated loading strategies.

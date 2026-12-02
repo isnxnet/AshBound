@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added eight passive relics, seeded chest drops, a guaranteed Vault relic, a compact relic HUD, and inventory inspection.
+- Added damage ownership and explicit effect permissions for burns, split projectiles, spectral strikes, dash lightning, shockwaves, critical frost, and guard-kill healing.
+- Added a developer relic panel for the Sanctuary and dungeon with individual grants, deterministic procs, and presets.
+
 - Buffered weapon swaps during attacks while preserving recovery, and blocked horizontal melee damage through solid terrain.
 - Refined guard pursuit, combat-room pacing, camera look-ahead, and prison lantern lighting.
 - Added an opening chest pose, clearer loot reveals, a quieter six-voice feedback mix, and pickup, equip, and landing sounds.

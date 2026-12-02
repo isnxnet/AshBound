@@ -11,12 +11,12 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 | Sanctuary Hall | Prepare in a permanent launch hub, inspect the default character and sword, enter the dungeon, and return after death or completion. |
 | 4. Weapons, equipment, and loot | Select and practice with three weapons, equip two per run, and find or replace weapons in seeded chest drops. |
 | 4.5. Gameplay refinement | Improve input, guard reactions, room pacing, loot feedback, camera, atmosphere, and interface readability across the existing build. |
-| Relics and synergies | Add eight relics and bounded effects using the weapon and damage hooks. |
-| 5. Enemies and boss | Add Prison Guard, Bone Archer, Hollow Bat, and the Warden. Verify readable attack patterns and recovery windows. |
-| 6. Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
-| 7. Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
-| 8. Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
-| 9. First playable release | Verify the standalone Windows build and all §54 criteria in the [game design](GAME_DESIGN.md). Record known limitations and ship playtest instructions. |
+| 5. Relics and synergies | Add eight run passives, seeded relic drops, a relic HUD, and bounded combat effects. |
+| Enemies and boss | Add Bone Archer, Hollow Bat, and the Warden. Verify readable attack patterns and recovery windows. |
+| Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
+| Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
+| Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
+| First playable release | Verify the standalone Windows build and all §54 criteria in the [game design](GAME_DESIGN.md). Record known limitations and ship playtest instructions. |
 
 ## Next playtest
 
@@ -24,6 +24,6 @@ Play complete floors and record how route choice, elevated fights, and healing a
 
 ## After Version 0.1
 
-The hall can grow to include character and weapon unlocks, relic displays, permanent upgrades, a blacksmith or merchant, training, difficulty and biome selection, run statistics, lore, and achievements.
+The hall can grow to include character and weapon unlocks, relic displays and discovery history, a relic encyclopedia, permanent upgrades, a blacksmith or merchant, training, difficulty and biome selection, run statistics, lore, and achievements.
 
 Preserve the Hollow Gardens, Ironworks, Silent Cathedral, and Abyss, plus the Rootmother, Automaton, and Nameless One. Expand toward four characters, 100+ room templates, 40+ weapons, 80+ relics, 25+ enemies, 8–12 bosses, roughly three merchant types, complete controller support, and 25–45-minute runs. Keep biome variants, unlocks, lore, and difficulty modifiers aligned with build variety and exploration. The complete backlog remains in the [game design](GAME_DESIGN.md).

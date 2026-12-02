@@ -4,6 +4,36 @@ using UnityEngine;
 namespace Ashbound.Combat
 {
     public enum Allegiance { Player, Prison }
+    public enum DamageKind { Other, Melee, Projectile, Split, Phantom, Lightning, Shockwave, Burn }
+
+    [Flags]
+    public enum AttackProc { Phantom = 1, Gravity = 2 }
+
+    public sealed class AttackToken
+    {
+        private AttackProc used;
+
+        public bool Claim(AttackProc proc)
+        {
+            if ((used & proc) != 0) return false;
+            used |= proc;
+            return true;
+        }
+    }
+
+    public readonly struct DamageReceipt
+    {
+        public readonly CombatHealth Target;
+        public readonly Strike Strike;
+        public readonly bool Killed;
+
+        public DamageReceipt(CombatHealth target, Strike strike, bool killed)
+        {
+            Target = target;
+            Strike = strike;
+            Killed = killed;
+        }
+    }
 
     public readonly struct Strike
     {
@@ -16,6 +46,13 @@ namespace Ashbound.Combat
         public readonly bool IsPogo;
         public readonly bool IsHeavy;
         public readonly WeaponDefinition Weapon;
+        public readonly DamageKind Kind;
+        public readonly AttackToken Attack;
+        public readonly int BaseDamage;
+        public readonly bool Critical;
+        public bool Primary => Kind is DamageKind.Melee or DamageKind.Projectile;
+        public bool IsRelicDamage => Kind is DamageKind.Split or DamageKind.Phantom or
+            DamageKind.Lightning or DamageKind.Shockwave or DamageKind.Burn;
 
         public Strike(CombatHealth source, int damage, Vector2 impulse)
             : this(source, damage, impulse, impulse.sqrMagnitude > 0.001f ? impulse.normalized : Vector2.right,
@@ -32,7 +69,11 @@ namespace Ashbound.Combat
             Vector2 hitPoint,
             bool isPogo = false,
             bool isHeavy = false,
-            WeaponDefinition weapon = null)
+            WeaponDefinition weapon = null,
+            DamageKind kind = DamageKind.Other,
+            AttackToken attack = null,
+            bool critical = false,
+            int baseDamage = 0)
         {
             Source = source;
             Damage = damage;
@@ -43,7 +84,14 @@ namespace Ashbound.Combat
             IsPogo = isPogo;
             IsHeavy = isHeavy;
             Weapon = weapon;
+            Kind = kind;
+            Attack = attack;
+            Critical = critical;
+            BaseDamage = baseDamage > 0 ? baseDamage : damage;
         }
+
+        public Strike AsCritical(int damage) => new(Source, damage, Impulse, Direction, Knockback,
+            HitPoint, IsPogo, IsHeavy, Weapon, Kind, Attack, true, BaseDamage);
     }
 
     public sealed class CombatHealth : MonoBehaviour
@@ -58,6 +106,8 @@ namespace Ashbound.Combat
         public float ImmunityRemaining => Mathf.Max(0f, immuneUntil - Time.time);
 
         public event Action<Strike> Damaged;
+        public event Action<DamageReceipt> DamageDealt;
+        internal Func<Strike, Strike> PrepareStrike;
         public event Action Died;
 
         private float immuneUntil;
@@ -76,15 +126,25 @@ namespace Ashbound.Combat
         public bool Receive(Strike strike)
         {
             if (!Alive || strike.Source == null || !strike.Source.Alive || strike.Source.faction == faction ||
-                strike.Damage <= 0 || Time.time < immuneUntil)
+                strike.Damage <= 0 || (Time.time < immuneUntil && (!strike.IsRelicDamage || faction != Allegiance.Prison)))
                 return false;
 
+            if (strike.Primary && strike.Source.PrepareStrike != null)
+                strike = strike.Source.PrepareStrike(strike);
             Current = Mathf.Max(0, Current - strike.Damage);
-            Protect(immunityAfterHit);
+            bool killed = !Alive;
+            // A relic can follow a weapon hit without extending the target's immunity window.
+            if (!strike.IsRelicDamage) Protect(immunityAfterHit);
             Damaged?.Invoke(strike);
-            if (!Alive)
-                Died?.Invoke();
+            if (killed) Died?.Invoke();
+            strike.Source.DamageDealt?.Invoke(new DamageReceipt(this, strike, killed));
             return true;
+        }
+
+        public void ChangeMaxHealth(int amount)
+        {
+            maximum = Mathf.Max(1, maximum + amount);
+            if (Alive) Current = Mathf.Clamp(Current + Mathf.Max(0, amount), 1, maximum);
         }
 
         public void Heal(int units)

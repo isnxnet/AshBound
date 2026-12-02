@@ -25,3 +25,4 @@ MonoBehaviour:
     weight: 90
     units: 0
     weapon: {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}
+  guaranteesRelic: 1

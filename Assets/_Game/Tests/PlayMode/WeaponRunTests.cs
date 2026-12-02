@@ -131,9 +131,11 @@ namespace Ashbound.Tests
             yield return Choose(WeaponStyle.FastMelee);
             yield return Enter();
             int seed = Enumerable.Range(0, 500).First(candidate =>
-                DungeonGenerator.Generate(candidate, run.templates).Rooms.Where(room => room.Id <= 2).Select(room =>
-                    room.Template.bonusLoot?.Roll(candidate, room.Id, run.EquippedWeapon).Weapon)
-                    .Where(item => item != null).Distinct().Count() == 2);
+            {
+                var graph = DungeonGenerator.Generate(candidate, run.templates);
+                return RunRewards.Prepare(graph, run.EquippedWeapon, run.relicCatalog).Take(3)
+                    .Select(state => state.Bonus.Weapon).Where(item => item != null).Distinct().Count() == 2;
+            });
             run.Restart(seed);
             yield return BindRun(seed);
 
@@ -221,10 +223,72 @@ namespace Ashbound.Tests
             motor.ResetAt(door.Socket.position);
             attacks.QueueAttack(1);
             yield return Until(() => Object.FindAnyObjectByType<WeaponProjectile>() != null);
+            var staff = run.EquippedWeapon;
+            var fragment = Object.Instantiate(staff.projectile, (Vector2)run.player.transform.position + Vector2.up,
+                Quaternion.identity, Object.FindAnyObjectByType<WeaponProjectile>().transform.parent);
+            fragment.LaunchFragment(new Strike(run.player, staff.damage, Vector2.zero, Vector2.right, 0f,
+                fragment.transform.position, weapon: staff), run.effects, Vector2.up, 1, null, staff.impactSprite);
+            Assert.That(fragment.Kind, Is.EqualTo(DamageKind.Split));
             Assert.That(run.Interact(), Is.True);
             yield return Until(() => !run.Transitioning);
             Assert.That(Object.FindObjectsByType<WeaponProjectile>(), Is.Empty);
             Assert.That(run.EquippedWeapon.style, Is.EqualTo(WeaponStyle.Projectile));
+        }
+
+        [UnityTest]
+        public IEnumerator NormalVaultRelicPersistsBacktracksAndResetsOnDeath()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.FastMelee);
+            yield return Enter();
+            var vault = run.Graph.Rooms.Single(room => room.Kind == RoomKind.Treasure);
+            yield return WalkTo(vault);
+            TakeChest();
+            var item = run.State.AvailableRelic;
+            Assert.That(item, Is.Not.Null);
+            Assert.That(run.State.DroppedWeapon, Is.Not.Null);
+            Assert.That(run.Relics.Items, Is.Empty);
+            var junction = vault.Neighbors.Values.Single();
+            yield return Move(junction);
+            yield return Move(vault);
+            Assert.That(run.State.AvailableRelic, Is.SameAs(item));
+
+            var motor = run.player.GetComponent<PlayerMotor>();
+            motor.ResetAt(run.View.RelicPosition);
+            Assert.That(run.NearbyRelic, Is.SameAs(item));
+            Assert.That(run.InteractionPrompt(), Does.Contain("Bind relic"));
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.AcquiredRelic, Is.SameAs(item));
+            Assert.That(run.Relics.Contains(item), Is.True);
+            Assert.That(run.Relics.Acquire(item), Is.False);
+            Assert.That(run.Equipment.GetSlot(1), Is.Null);
+            Assert.That(run.State.RelicClaimed, Is.True);
+
+            motor.ResetAt(run.View.PickupPosition);
+            Assert.That(run.Interact(), Is.True);
+            Assert.That(run.Equipment.Switch(1), Is.True);
+            Assert.That(run.Relics.Contains(item), Is.True);
+            yield return Move(junction);
+            yield return Move(vault);
+            Assert.That(run.State.AvailableRelic, Is.Null);
+            Assert.That(run.Relics.Contains(item), Is.True);
+
+            var iron = run.relicCatalog.entries.Single(relic => relic.id == "iron-soul");
+            if (!run.Relics.Contains(iron)) Assert.That(run.Relics.Acquire(iron), Is.True);
+            Assert.That(run.player.maximum, Is.EqualTo(6));
+            yield return Move(junction);
+            Assert.That(run.player.maximum, Is.EqualTo(6));
+            var fight = run.Graph.Rooms.First(room => room.Kind == RoomKind.Combat && !run.StateFor(room).Cleared);
+            yield return WalkTo(fight, clearDestination: false);
+            var guard = run.View.GuardRoot.GetComponentInChildren<CombatHealth>();
+            Assert.That(run.player.Receive(new Strike(guard, 25, Vector2.zero)), Is.True);
+            Assert.That(run.Relics.Items, Is.Empty);
+            Assert.That(run.ReturnToHall(), Is.True);
+            yield return Until(() => (hall = Object.FindAnyObjectByType<SanctuaryHall>()) != null && hall.Ready && hall.Motor.enabled);
+            Assert.That(hall.player.maximum, Is.EqualTo(5));
+            yield return Enter();
+            Assert.That(run.Relics.Items, Is.Empty);
+            Assert.That(run.player.maximum, Is.EqualTo(5));
         }
 
         [UnityTest]
@@ -274,10 +338,22 @@ namespace Ashbound.Tests
                     }
                     Assert.That(guard.Alive, Is.False, $"{style} did not defeat a guard in {run.Current.Template.title}.");
                 }
+                if (run.Current.Kind == RoomKind.Combat)
+                {
+                    TakeChest();
+                    if (run.State.AvailableRelic != null)
+                    {
+                        motor.ResetAt(run.View.RelicPosition);
+                        Assert.That(run.Interact(), Is.True);
+                    }
+                }
             }
+            Assert.That(run.Relics.Items, Is.Not.Empty);
+            TestContext.Progress.WriteLine($"{style} on seed {layout.Seed}, relics {run.Relics.Items.Count}, encounters {run.EncountersCleared}.");
             motor.ResetAt(run.Current.Template.reward);
             Assert.That(run.Interact(), Is.True);
             Assert.That(run.Completed, Is.True);
+            Assert.That(run.Relics.Items, Is.Empty);
             Assert.That(run.EncountersCleared, Is.GreaterThanOrEqualTo(4));
         }
 

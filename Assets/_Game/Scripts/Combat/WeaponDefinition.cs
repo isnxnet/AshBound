@@ -54,6 +54,10 @@ namespace Ashbound.Combat
         [Min(0.01f)] public float inputBuffer = 0.25f;
         [Min(0.01f)] public float comboWindow = 0.40f;
 
+        [Header("Critical Hits")]
+        [Range(0f, 1f)] public float criticalChance = 0.10f;
+        [Min(1f)] public float criticalMultiplier = 1.5f;
+
         [Header("Hitbox Geometry")]
         [Min(0.1f)] public float reach = 2.05f;
         [Min(0.1f)] public float width = 1.15f;

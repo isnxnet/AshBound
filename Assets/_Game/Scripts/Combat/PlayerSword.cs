@@ -29,6 +29,7 @@ namespace Ashbound.Combat
         private bool recoilApplied;
         private bool hitStopTriggeredThisSwing;
         private bool comboEligible;
+        private AttackToken attack;
 
         public Vector2 Aim { get; private set; }
         public bool Finisher => finisher;
@@ -199,7 +200,7 @@ namespace Ashbound.Combat
 
             float knockbackForce = ResolveKnockback(Aim);
             var hitResult = hitbox.SampleHits(weapon.damage, knockbackForce, Aim == Vector2.down && weapon.allowPogo,
-                weapon.style == WeaponStyle.HeavyMelee, weapon);
+                weapon.style == WeaponStyle.HeavyMelee, weapon, attack);
             if (hitResult.HitCount > 0)
             {
                 ApplyPlayerImpactReaction();
@@ -214,6 +215,7 @@ namespace Ashbound.Combat
             Aim = queuedAim > 0 && weapon.allowUp ? Vector2.up
                 : (queuedAim < 0 && weapon.allowDown && !motor.IsGrounded ? Vector2.down : Vector2.right * motor.Facing);
 
+            attack = new AttackToken();
             started = now;
             nextSwing = now + weapon.Cycle;
             swinging = true;
@@ -243,7 +245,7 @@ namespace Ashbound.Combat
             effects.Play(weapon.attackSound);
             effects.WeaponEffect(weapon.impactSprite, hitbox.Origin, Aim, 0.12f, 0.44f);
             var projectile = Instantiate(weapon.projectile, hitbox.Origin, Quaternion.identity, effects.TransientRoot);
-            projectile.Launch(health, effects, weapon, Aim);
+            projectile.Launch(health, effects, weapon, Aim, attack);
             ProjectileSpawned?.Invoke(projectile);
         }
 

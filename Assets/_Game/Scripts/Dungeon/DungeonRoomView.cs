@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ashbound.Combat;
 using Ashbound.Player;
+using Ashbound.Relics;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -27,7 +28,9 @@ namespace Ashbound.Dungeon
         public Material material;
         public PhysicsMaterial2D stonePhysics;
         public WeaponPickup pickupPrefab;
+        public RelicPickup relicPrefab;
         public Vector2 PickupPosition => Node.Template.reward + Vector2.right * 1.75f;
+        public Vector2 RelicPosition => Node.Template.reward + Vector2.left * 1.75f;
         public DungeonNode Node { get; private set; }
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
@@ -38,6 +41,7 @@ namespace Ashbound.Dungeon
         private Vector3 rewardRestingPlace;
         private float openedAt = -10f;
         private WeaponPickup pickup;
+        private RelicPickup relicPickup;
         private int terrainLayer;
 
         public void Build(DungeonNode node, CourseCamera camera)
@@ -121,6 +125,19 @@ namespace Ashbound.Dungeon
                     pickup = Instantiate(pickupPrefab, PickupPosition, Quaternion.identity, transform);
                 pickup.Show(state.DroppedWeapon);
             }
+            ShowRelic(state.AvailableRelic);
+        }
+
+        private void ShowRelic(RelicDefinition item)
+        {
+            if (item == null)
+            {
+                if (relicPickup != null) relicPickup.gameObject.SetActive(false);
+                return;
+            }
+            if (relicPickup == null)
+                relicPickup = Instantiate(relicPrefab, RelicPosition, Quaternion.identity, transform);
+            relicPickup.Show(item);
         }
 
         public void AnimateChest() => openedAt = Time.time;

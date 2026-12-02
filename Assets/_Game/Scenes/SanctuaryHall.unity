@@ -1245,10 +1245,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
+    x: 0.3685446
     y: 0
-    width: 0.99947834
-    height: 1
+    width: 1.0975484
+    height: 1.0981212
   near clip plane: 0.1
   far clip plane: 50
   field of view: 60
@@ -2001,6 +2001,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1810967857}
+    - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1810967859}
+    - targetCorrespondingSourceObject: {fileID: 8137668395120198660, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1810967858}
   m_SourcePrefab: {fileID: 100100000, guid: a3b6ec92cb1062d4681f5b5497dc516c, type: 3}
 --- !u!114 &1810967850 stripped
 MonoBehaviour:
@@ -2102,6 +2108,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 493afc3e9680ff848adbcaa29950d1d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Combat.PlayerEquipment
+--- !u!114 &1810967858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810967852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a76ca74bb5e2754083d1abb60b27239, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Relics.RelicDebug
+  catalog: {fileID: 11400000, guid: 99a3d7bc6aa8b154b84bd576f2568cbf, type: 2}
+  inventory: {fileID: 1810967859}
+  hall: {fileID: 1550072550}
+--- !u!114 &1810967859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810967852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e7821821fc4c964b8b0538870490997, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Relics.RelicInventory
 --- !u!1 &2038420260
 GameObject:
   m_ObjectHideFlags: 0

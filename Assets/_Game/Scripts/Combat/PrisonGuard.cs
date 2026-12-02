@@ -99,6 +99,8 @@ namespace Ashbound.Combat
         private Rigidbody2D body;
         private Collider2D bodyCollider;
         private CombatHealth health;
+        internal Ashbound.Relics.EnemyStatus Status { get; set; }
+        public float MovementScale => Status != null ? Status.MovementScale : 1f;
         private MeleeHitbox hitbox;
         private MaterialPropertyBlock propertyBlock;
         private int terrainMask;
@@ -186,7 +188,7 @@ namespace Ashbound.Combat
 
         private void Hurt(Strike strike)
         {
-            if (!isActiveAndEnabled || !health.Alive)
+            if (!isActiveAndEnabled || !health.Alive || strike.IsRelicDamage)
                 return;
 
             hitbox.End(true);
@@ -516,6 +518,7 @@ namespace Ashbound.Combat
 
         private void MoveAlongGround(int moveDir, float moveSpeed, bool allowLedgeDrop)
         {
+            moveSpeed *= MovementScale;
             bool wall = HasWallAhead(moveDir);
             if (wall)
             {

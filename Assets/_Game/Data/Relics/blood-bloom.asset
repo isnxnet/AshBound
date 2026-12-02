@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb61fc0e938685349a0801486b6da143, type: 3}
+  m_Name: blood-bloom
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Relics.RelicDefinition
+  id: blood-bloom
+  title: Blood Bloom
+  shortDescription: Guard kills have a chance to restore 1 health.
+  category: Survival
+  description: Player-owned guard kills have a 20% chance to restore 1 health while injured.
+  flavor: It grows between stones where nothing should grow.
+  icon: {fileID: 21300000, guid: c06eb1f9807d65b4fa961499df5ea244, type: 3}
+  pickupSprite: {fileID: 21300000, guid: c06eb1f9807d65b4fa961499df5ea244, type: 3}
+  effectSprite: {fileID: 21300000, guid: 8f269e56658bec44b90e5fbd73dad3f5, type: 3}
+  rarity: 1
+  lootWeight: 22
+  meleeStarterWeight: 1
+  activation: {fileID: 8300000, guid: e0c756ac34541cc458963d1014ab4717, type: 3}
+  effect:
+    rid: 8764639344207069288
+  references:
+    version: 2
+    RefIds:
+    - rid: 8764639344207069288
+      type: {class: BloodBloomEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        chance: 0.2
+        healing: 1

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Ashbound.Combat;
+using Ashbound.Relics;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -75,6 +76,9 @@ namespace Ashbound.Dungeon
         public bool RewardCollected { get; internal set; }
         public ChestReward Bonus { get; internal set; }
         public WeaponDefinition DroppedWeapon { get; internal set; }
+        public RelicDefinition GeneratedRelic { get; internal set; }
+        public bool RelicClaimed { get; internal set; }
+        public RelicDefinition AvailableRelic => RewardCollected && !RelicClaimed ? GeneratedRelic : null;
         public bool Locked => EncounterStarted && EnemiesRemaining > 0;
         public bool Cleared => EncounterStarted && EnemiesRemaining == 0;
     }

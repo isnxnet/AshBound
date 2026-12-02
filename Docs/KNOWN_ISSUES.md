@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## Relics and synergies
+
+- Scripted runs verified the effect chains and ordinary chest acquisition. Hands-on runs still need to assess how often combinations feel rewarding, the readability of dense fights, and the mix of overlapping cues.
+- Relic effects last for the current run. Permanent discovery history, unlocks, and mid-run saving remain outside the current milestone.
+
 ## Gameplay refinement
 
 - The three full-floor checks use scripted positioning and damage immunity. Hands-on runs are still needed to assess pressure, pacing, the audio mix, and whether each weapon offers a fair route across difficult seeds.
@@ -8,7 +13,7 @@
 ## Weapons, equipment, and loot
 
 - Scripted combat cleared the same seeded floor with each weapon. Hands-on runs across several seeds are still needed to compare weapon difficulty, audio mix, and controller feel.
-- Weapon rarity affects loot weighting and display. Weapons have fixed stats for this milestone. Relics and item synergies remain on the roadmap.
+- Weapon rarity affects loot weighting and display. Weapons have fixed stats, with run passives supplying the additional build behavior.
 
 ## Sanctuary Hall
 
@@ -23,7 +28,7 @@
 
 ## Dungeon prototype
 
-- The Lower Seal is the temporary floor objective. The Warden, additional enemy types, relics, and permanent progression are scheduled for later milestones.
+- The Lower Seal is the temporary floor objective. The Warden, additional enemy types, and permanent progression are scheduled for later milestones.
 - Room and reward state lasts for the current run. Seed replay reconstructs the layout and starts with a fresh player and encounters. Mid-run save and resume are pending.
 - The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it. The art uses provisional dungeon props and the existing prison backdrop.
 - Scripted traversal exercises gates, stairs, encounters, and end states. Run duration, route balance, audio, and physical controller input still need hands-on playtesting across several floors.
@@ -33,8 +38,8 @@
 | Acceptance area | Remaining |
 | --- | --- |
 | Launch and menus | Build and verify the Version 0.1 release executable, main menu, and entry into a new run. |
-| Movement and combat | Playtest and tune all three weapons across complete runs. Add the eight relics in the scheduled milestone. |
-| Dungeon and rewards | Tune Forgotten Prison layouts and chest rewards through complete playtests. Add relic drops in the scheduled milestone. |
+| Movement and combat | Playtest and tune all three weapons and relic combinations across complete runs. |
+| Dungeon and rewards | Tune Forgotten Prison layouts, relic frequency, and chest rewards through complete playtests. |
 | Enemies and end states | Add the Bone Archer, Hollow Bat, and Warden, then validate full-run victory, defeat, summaries, and replay. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
 | Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |

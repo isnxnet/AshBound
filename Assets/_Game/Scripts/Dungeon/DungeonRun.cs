@@ -1,6 +1,7 @@
 using System.Collections;
 using Ashbound.Combat;
 using Ashbound.Player;
+using Ashbound.Relics;
 using Ashbound.Sanctuary;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,6 +16,7 @@ namespace Ashbound.Dungeon
         public PrisonGuard guardPrefab;
         public AudioClip doorClose, doorOpen, cacheOpen;
         public CombatHealth player;
+        public RelicCatalog relicCatalog;
         public CombatFeedback effects;
         public CourseCamera cameraRig;
         [Min(0)] public float fadeSeconds = 0.12f;
@@ -45,8 +47,13 @@ namespace Ashbound.Dungeon
         public string Notice { get; private set; }
         public WeaponDefinition EquippedWeapon => sword.weapon;
         public PlayerEquipment Equipment { get; private set; }
+        public RelicInventory Relics { get; private set; }
+        public RelicDefinition AcquiredRelic { get; private set; }
+        public float AcquiredRelicUntil { get; private set; }
         public WeaponDefinition NearbyWeapon => view != null && !Transitioning && !Ended &&
             Vector2.Distance(motor.Position, view.PickupPosition) <= interactRadius ? State.DroppedWeapon : null;
+        public RelicDefinition NearbyRelic => view != null && !Transitioning && !Ended &&
+            Vector2.Distance(motor.Position, view.RelicPosition) <= interactRadius ? State.AvailableRelic : null;
         public bool Ended => Completed || !player.Alive;
         public RoomRuntimeState StateFor(DungeonNode node) => states[node.Id];
 
@@ -64,6 +71,7 @@ namespace Ashbound.Dungeon
             controls = player.GetComponent<PlayerControls>();
             body = player.GetComponent<Rigidbody2D>();
             Equipment = player.GetComponent<PlayerEquipment>();
+            Relics = player.GetComponent<RelicInventory>();
             var loadout = StartingLoadout.Selected;
             if (loadout.Valid) loadout.Apply(player);
             else Equipment.Initialize(sword.weapon);
@@ -74,20 +82,8 @@ namespace Ashbound.Dungeon
             launched = true;
             Graph = DungeonGenerator.Generate(seed, templates);
             DungeonValidation.Validate(Graph);
-            states = new RoomRuntimeState[Graph.Rooms.Count];
-            WeaponDefinition previousDrop = null;
-            foreach (var room in Graph.Rooms)
-            {
-                var table = room.Template.bonusLoot;
-                var bonus = table != null ? table.Roll(seed, room.Id, Equipment.Current) : default;
-                if (bonus.Weapon != null && bonus.Weapon == previousDrop)
-                {
-                    var alternative = table.RollAlternativeWeapon(seed, room.Id, Equipment.Current, previousDrop);
-                    if (alternative.Weapon != null) bonus = alternative;
-                }
-                if (bonus.Weapon != null) previousDrop = bonus.Weapon;
-                states[room.Id] = new RoomRuntimeState { Bonus = bonus };
-            }
+            states = RunRewards.Prepare(Graph, Equipment.Current, relicCatalog);
+            Relics.BeginRun(seed);
             Load(Graph.Start, null);
             if (StartingLoadout.ConsumeDungeonEntry())
                 StartCoroutine(RevealEntry());
@@ -132,6 +128,8 @@ namespace Ashbound.Dungeon
             if (Transitioning || Ended || view == null) return null;
             if (RewardInReach())
                 return Current.Kind == RoomKind.Final ? "E  ·  Open the descent" : "E  ·  Open supplies";
+            if (NearbyRelic != null)
+                return Relics.Contains(NearbyRelic) ? "Already bound" : "E  ·  Bind relic";
             var item = NearbyWeapon;
             if (item != null)
                 return Equipment.Carries(item) ? $"Already carrying {item.DisplayName}" :
@@ -155,6 +153,7 @@ namespace Ashbound.Dungeon
                 if (Current.Kind == RoomKind.Final)
                 {
                     Completed = true;
+                    Relics.EndRun();
                     FreezePlayer();
                 }
                 else
@@ -169,16 +168,34 @@ namespace Ashbound.Dungeon
                     view.ApplyState(State);
                     view.AnimateChest();
                     int healed = player.Current - previous;
-                    Color rewardColor = State.DroppedWeapon != null ? new Color(0.53f, 0.9f, 1f) :
+                    var relic = State.AvailableRelic;
+                    Color rewardColor = relic != null ? relic.Accent :
+                        State.DroppedWeapon != null ? new Color(0.53f, 0.9f, 1f) :
                         healed > 0 ? new Color(0.5f, 0.91f, 0.7f) : new Color(1f, 0.76f, 0.43f);
                     effects.RewardBurst(Current.Template.reward + Vector2.up * 0.85f, rewardColor);
                     string marks = markUnits > 0 ? $"+{markUnits} prison marks" : "";
                     string healing = healed > 0 ? $"+{healed} health" : "Health full";
-                    Announce(State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
+                    Announce(relic != null ? $"Relic discovered   ·   {relic.title}" :
+                        State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
                         marks.Length > 0 && healed > 0 ? $"{marks}   ·   {healing}" :
                         marks.Length > 0 ? marks : healed > 0 ? healing : "Supplies opened   ·   Health full");
                     effects.Play(cacheOpen, 1f, 0.56f);
                 }
+                return true;
+            }
+
+            var nearbyRelic = NearbyRelic;
+            if (nearbyRelic != null)
+            {
+                if (!Relics.Acquire(nearbyRelic)) return false;
+                State.RelicClaimed = true;
+                view.ApplyState(State);
+                Notice = null;
+                AcquiredRelic = nearbyRelic;
+                AcquiredRelicUntil = Time.unscaledTime + 2.7f;
+                effects.RewardBurst(view.RelicPosition + Vector2.up * 0.8f, nearbyRelic.Accent);
+                bool rare = nearbyRelic.rarity >= WeaponRarity.Rare;
+                effects.Play(rare ? relicCatalog.acquireRare : relicCatalog.acquire, 1f, 0.72f);
                 return true;
             }
 
@@ -270,6 +287,7 @@ namespace Ashbound.Dungeon
         {
             controls.enabled = false;
             sword.CancelForRoomTransition();
+            Relics.LeaveRoom();
             effects.ClearRoomEffects();
             sword.enabled = motor.enabled = false;
             body.simulated = false;
@@ -314,6 +332,7 @@ namespace Ashbound.Dungeon
         {
             if (reloading || Transitioning) return;
             reloading = true;
+            Relics.EndRun();
             nextSeed = seed;
             SceneManager.LoadSceneAsync(gameObject.scene.name);
         }

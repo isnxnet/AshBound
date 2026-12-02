@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Ashbound.Combat;
 using Ashbound.Player;
+using Ashbound.Relics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -169,6 +170,7 @@ namespace Ashbound.Sanctuary
             Loadout = loadout;
             loadout.Select();
             loadout.Apply(player);
+            if (player.TryGetComponent<RelicInventory>(out var relics)) player.ChangeMaxHealth(relics.MaxHealthBonus);
         }
 
         private void SuspendPlayer()

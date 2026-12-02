@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb61fc0e938685349a0801486b6da143, type: 3}
+  m_Name: thunderstep
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Relics.RelicDefinition
+  id: thunderstep
+  title: Thunderstep
+  shortDescription: Dashing releases a damaging lightning burst.
+  category: Mobility
+  description: Each accepted dash strikes nearby enemies once at the start of the dash.
+  flavor: The sound arrives after the jailer falls.
+  icon: {fileID: 21300000, guid: b0e43e9db11b6e744b8805153e073ada, type: 3}
+  pickupSprite: {fileID: 21300000, guid: b0e43e9db11b6e744b8805153e073ada, type: 3}
+  effectSprite: {fileID: 21300000, guid: a3ae31be344aa5642a3fff0169c51974, type: 3}
+  rarity: 1
+  lootWeight: 22
+  meleeStarterWeight: 1
+  activation: {fileID: 8300000, guid: a3261a92e7333cc4b98fefce2742d55b, type: 3}
+  effect:
+    rid: 8764639344207069286
+  references:
+    version: 2
+    RefIds:
+    - rid: 8764639344207069286
+      type: {class: ThunderstepEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        damage: 1
+        size: {x: 3, y: 1.6}

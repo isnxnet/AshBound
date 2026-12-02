@@ -57,3 +57,4 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
   stonePhysics: {fileID: 6200000, guid: 64ffea8a41428e542a8311453f27d9b1, type: 2}
   pickupPrefab: {fileID: 290865952948399952, guid: 2cccc988539500a4d86e9c7d219b4507, type: 3}
+  relicPrefab: {fileID: 3166454975491119066, guid: fc3ab48289c7fd9478fcd5277957ac1c, type: 3}

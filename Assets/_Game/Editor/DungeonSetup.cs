@@ -70,6 +70,7 @@ namespace Ashbound.Editor
             run.doorOpen = effects.pogo;
             RefinementSetup.ConfigureFeedback(effects);
             RefinementSetup.ConfigureRun(run);
+            RelicSetup.ConfigureRun(run);
             var ui = effects.gameObject.AddComponent<DungeonHud>();
             ui.run = run;
 
