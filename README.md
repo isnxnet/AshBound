@@ -4,7 +4,7 @@ Ashbound is an offline 2D action roguelite for Windows. The player descends thro
 
 ## Sanctuary Hall
 
-Launch `Builds/Sanctuary/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/SanctuaryHall.unity` in Unity 6000.6.11f1. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
+Launch `Builds/Sanctuary/Ashbound.exe` with its companion files, or choose **Ashbound → Open Sanctuary Hall** in Unity 6000.6.11f1 and press Play. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
 
 Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try them on the practice target. Press **E** at the gate to enter the Forgotten Prison. In a run, press **E** to open a chest and again near a weapon to collect it. **Q** switches between the two carried weapons. Choose **Return to Hall** after death or completion. [Weapons and loot guide](Docs/WEAPONS_AND_LOOT.md)
 

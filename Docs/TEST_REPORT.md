@@ -1,5 +1,13 @@
 # Test report
 
+## Sanctuary startup fix
+
+Unity 6000.6.11f1 compiled with zero script errors and warnings. All 10 Edit Mode tests and all four targeted Sanctuary Hall Play Mode tests passed, including starting loadout transfer and return to the Hall after death and completion.
+
+In the live Editor, a reload from the unmodified sample scene opened Sanctuary Hall. Regenerating the enemy assets returned to the Hall. Pressing Play opened the original Hall with its three weapon choices and training dummy. Selecting the Magic Staff and using the gate entered the dungeon with eight relic definitions and all 16 formations. Opening Enemy Lab explicitly allowed all six enemies to be tested there. The Unity console reported no new runtime errors.
+
+The rebuilt Windows executable packaged the Hall as scene 0 and the dungeon as scene 1. The process initialized graphics and input and remained responsive through the seven-second startup check.
+
 ## Milestone 6 enemy roster and encounters
 
 ### Unity tests
@@ -14,7 +22,7 @@ The unchanged Prison Guard baseline passed all 16 Combat Arena tests. Unity 6000
 | Ash Bomber | Observed upward projectile travel, a warning-only fuse window, one initial hit, a lingering field, and cleanup. |
 | Hollow Bat | Moved the player after the dive committed, watched the bat recover, then hit it with an upward sword slash and observed stagger. |
 | Cursed Acolyte | Observed an arcane projectile and a fixed-position rune. Left the warning circle before activation and verified no damage. |
-| Room integration | Entered all 15 selected formations in generated rooms, verified the expected roster and locked gates, dealt scripted lethal damage, and opened the resulting chests. |
+| Room integration | Entered all 16 authored formations in generated rooms, verified the expected roster and locked gates, dealt scripted lethal damage, and opened the resulting chests. |
 | Weapon and run regression | Confirmed hits for all 18 starting-weapon and enemy combinations. Three scripted floor clears used real weapon attacks, acquired normal chest rewards, and reached the Lower Seal. Scripts controlled positioning and damage immunity. |
 
 ### Live Game View inspection

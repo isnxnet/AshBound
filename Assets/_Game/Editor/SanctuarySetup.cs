@@ -10,6 +10,7 @@ using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 namespace Ashbound.Editor
 {
@@ -18,6 +19,30 @@ namespace Ashbound.Editor
         public const string ScenePath = "Assets/_Game/Scenes/SanctuaryHall.unity";
         private const string Art = "Assets/_Game/Art/Sanctuary/";
         private const string Data = "Assets/_Game/Data/";
+
+        [InitializeOnLoadMethod]
+        private static void RestoreDefaultEditorScene()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode ||
+                    EditorSceneManager.playModeStartScene != null || SceneManager.sceneCount != 1)
+                    return;
+
+                var scene = SceneManager.GetActiveScene();
+                if (!scene.isDirty && scene.path == "Assets/Scenes/SampleScene.unity" &&
+                    AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
+                    EditorSceneManager.OpenScene(ScenePath);
+            };
+        }
+
+        [MenuItem("Ashbound/Open Sanctuary Hall")]
+        private static void OpenHall()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode &&
+                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(ScenePath);
+        }
 
         [MenuItem("Ashbound/Build Windows Sanctuary Prototype")]
         public static void BuildWindows() =>

@@ -121,7 +121,18 @@ namespace Ashbound.Editor
                 Perch(archer, 5f, 2.405f), Air(bat, 7.8f, 2.74f), Floor(guard, 8f));
             Encounter("07 Gallery", "Gallery Rune Keeper", 3, Perch(acolyte, 9.35f, 4.055f), Floor(guard, 8f));
 
-            MakeLab(new[] { guard, archer, sentinel, bomber, bat, acolyte });
+            var openScenes = EditorSceneManager.GetSceneManagerSetup();
+            try
+            {
+                MakeLab(new[] { guard, archer, sentinel, bomber, bat, acolyte });
+            }
+            finally
+            {
+                if (openScenes.Length > 0 && openScenes.All(scene => !string.IsNullOrEmpty(scene.path)))
+                    EditorSceneManager.RestoreSceneManagerSetup(openScenes);
+                else
+                    EditorSceneManager.OpenScene(SanctuarySetup.ScenePath);
+            }
             AssetDatabase.SaveAssets();
             DungeonSetup.ValidateTemplates();
 

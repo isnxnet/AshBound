@@ -54,6 +54,10 @@ All 56 Unity tests passed, and the Windows x64 standalone passed startup. The lo
 
 ## Milestone 6 enemy roster and encounters
 
-The Forgotten Prison now supports six enemy roles and 15 room-specific formations. The existing Guard is joined by bow, hammer, flask, dive, and arcane attacks. Area warnings and commitment timing give players space to dodge. A separate seeded encounter roll uses spawn compatibility and route depth, including the entry point of optional combat branches. Enemy projectiles and fields use the same health and transient cleanup systems as the rest of combat. [Enemy tuning and authoring](ENEMIES.md)
+The Forgotten Prison now supports six enemy roles and 16 room-specific formations. The existing Guard is joined by bow, hammer, flask, dive, and arcane attacks. Area warnings and commitment timing give players space to dodge. A separate seeded encounter roll uses spawn compatibility and route depth, including the entry point of optional combat branches. Enemy projectiles and fields use the same health and transient cleanup systems as the rest of combat. [Enemy tuning and authoring](ENEMIES.md)
 
 All 65 Unity tests passed. The Windows x64 build passed startup. See the [test report](TEST_REPORT.md) for the formation matrix, weapon checks, and live inspection.
+
+## Sanctuary startup fix
+
+Unity now opens Sanctuary Hall when initialization finds the project's untouched sample scene. The enemy setup restores the working scene after generating the test arena. The Ashbound menu can open the Hall directly.

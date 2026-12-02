@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restored Sanctuary Hall as the Editor's default gameplay entry and kept the working scene open when regenerating Enemy Lab.
+
 - Added the Bone Archer, Iron Sentinel, Ash Bomber, Hollow Bat, and Cursed Acolyte alongside the Prison Guard.
 - Added seeded room-specific enemy formations, pressure limits for major attacks, hostile projectiles, and telegraphed damage fields.
 - Added an Editor enemy testing arena with roster, weapon, and relic controls.
