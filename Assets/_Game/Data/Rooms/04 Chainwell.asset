@@ -37,15 +37,18 @@ MonoBehaviour:
   upperRoute:
   - center: {x: -5.85, y: 1.3859375}
     size: {x: 2.9000006, y: 0.328125}
-  - center: {x: -10.15, y: 3.1559375}
+  - center: {x: -10.15, y: 3.1559374}
     size: {x: 3.0999994, y: 0.328125}
-  - center: {x: -5.85, y: 4.9959375}
+  - center: {x: -5.85, y: 4.9959373}
     size: {x: 2.9000006, y: 0.328125}
   - center: {x: -10.15, y: 6.8359375}
     size: {x: 3.0999994, y: 0.328125}
   guards:
   - {x: 0.65, y: 0.055}
   - {x: 6.35, y: 3.505}
+  encounters:
+  - {fileID: 11400000, guid: 5803ad77574efa349892953e63b57e28, type: 2}
+  - {fileID: 11400000, guid: f4d2d63ccf2c1e84abbdddfbdaa47e06, type: 2}
   reward: {x: 1.75, y: 0.055}
   lanterns:
   - {x: 9.25, y: 1.19}

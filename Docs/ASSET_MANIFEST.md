@@ -1,5 +1,9 @@
 # Asset manifest
 
+## Forgotten Prison enemy roster
+
+`Tools/generate_enemy_art.py` creates the original 32-PPU body poses, hostile projectile silhouettes, warning shapes, and impact sprites in `Assets/_Game/Art/Enemies`. It synthesizes the warning, release, impact, and fall cues in `Assets/_Game/Audio/Enemies`. Existing Prison Guard visuals and sounds use their earlier project assets. The new art and cues use local Python and Pillow.
+
 ## Relics
 
 `Tools/generate_relic_art.py` generates eight original 32 × 32 icons reused as pickups, seven effect sprites, a pickup halo, and nine original mono cues in the Relics art and audio folders. The sprites use 32 PPU and point filtering. No third-party source or paid generation was used.

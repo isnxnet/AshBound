@@ -137,7 +137,7 @@ namespace Ashbound.Dungeon
             var door = NearbyDoor();
             if (door == null) return null;
             if (door.Locked && Notice == EncounterNotice) return null;
-            if (door.Locked) return "Gate barred while guards remain";
+            if (door.Locked) return "Gate barred while enemies remain";
             string destination = StateFor(door.Destination).Visited
                 ? door.Destination.Template.title
                 : door.Destination.Kind is RoomKind.Treasure or RoomKind.Rest or RoomKind.Final
@@ -320,7 +320,7 @@ namespace Ashbound.Dungeon
             view.ApplyState(State);
         }
 
-        private const string EncounterNotice = "Gates barred   ·   Defeat the guards";
+        private const string EncounterNotice = "Gates barred   ·   Defeat the enemies";
 
         private void Announce(string message)
         {

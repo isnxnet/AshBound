@@ -4,6 +4,8 @@ The floor generates a route from Intake Chamber to The Lower Seal. Branches lead
 
 The first fight favors compatible single- and two-guard templates. The refuge branches from the available chamber nearest the middle of the route. Seed replay reproduces the layout under the current generator.
 
+Later combat rooms can select room-specific formations with floor, perch, and air markers. See [Forgotten Prison enemies](ENEMIES.md) for composition and clearance rules.
+
 ## Template catalog
 
 | Template | Layout and encounter |

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359edb18521bc4b41954400f8bed89c8, type: 3}
+  m_Name: CursedRune
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyAttack
+  kind: 6
+  damage: 1
+  knockback: 4.5
+  minRange: 1.1
+  range: 7
+  anticipation: 0.44
+  active: 0.19
+  recovery: 0.5
+  cooldown: 1.08
+  armoredWindup: 0
+  speed: 12
+  radius: 0.12
+  lifetime: 1.1
+  gravity: 0
+  warning: 0.78
+  linger: 0
+  tick: 0.7
+  area: {x: 2.75, y: 2.75}
+  accent: {r: 0.93, g: 0.43, b: 0.74, a: 1}
+  projectileSprite: {fileID: 0}
+  warningSprite: {fileID: 21300000, guid: 851099c49c1c7064e8a3eaf81926fdce, type: 3}
+  impactSprite: {fileID: 21300000, guid: 4e3e1a86bdfd571448db52350712d6ee, type: 3}
+  lingerSprite: {fileID: 0}
+  preparationPose: {fileID: 21300000, guid: 7bc6bb161af798d4c910c75794319c75, type: 3}
+  executionPose: {fileID: 21300000, guid: 599aae46552a780459bc0755d4b4b329, type: 3}
+  projectile: {fileID: 1833635334835902590, guid: 8407894eac482b046969de87cf8b3ff2, type: 3}
+  hazard: {fileID: 3270464590786084879, guid: 60133d5d862b9cc43a31391de9f6f521, type: 3}
+  prepareCue: {fileID: 8300000, guid: bd72a134f53287140b7f746177fd8c33, type: 3}
+  releaseCue: {fileID: 8300000, guid: 9ff16be6eb1318e4da4df8a75cdcb6ca, type: 3}
+  impactCue: {fileID: 8300000, guid: 376a4c6f46d51424bbef69f582fed1ce, type: 3}

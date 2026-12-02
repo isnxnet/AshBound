@@ -92,7 +92,7 @@ namespace Ashbound.Editor
             ConfigurePlayer(hall.player, AssetDatabase.LoadAssetAtPath<RelicCatalog>(CatalogPath), hall);
         }
 
-        private static void ConfigurePlayer(CombatHealth player, RelicCatalog catalog, SanctuaryHall hall)
+        internal static void ConfigurePlayer(CombatHealth player, RelicCatalog catalog, SanctuaryHall hall)
         {
             if (!player.TryGetComponent<RelicInventory>(out var inventory))
                 inventory = player.gameObject.AddComponent<RelicInventory>();

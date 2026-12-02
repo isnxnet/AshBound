@@ -49,7 +49,7 @@ namespace Ashbound.Dungeon
             GUI.Label(new Rect(36, 56, 208, 24), $"Health  {run.player.Current} / {run.player.maximum}     Marks  {run.Marks}", text);
             for (int i = 0; i < run.player.maximum; i++)
                 Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
-            string status = run.State.Locked ? $"Guards  {run.State.EnemiesRemaining}" :
+            string status = run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
                 run.Current.Kind == RoomKind.Start ? "Find the lower seal" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
             for (int slot = 0; slot < 2; slot++)

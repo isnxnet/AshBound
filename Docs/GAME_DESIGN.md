@@ -593,7 +593,7 @@ Enemies should not all behave as walking damage sponges.
 
 ### Initial Enemy Types
 
-Implement three normal enemy archetypes for Version 0.1.
+Implement six normal enemy archetypes for Version 0.1.
 
 **Prison Guard**
 
@@ -615,6 +615,14 @@ Implement three normal enemy archetypes for Version 0.1.
 - Approaches using aerial movement.
 - Uses a telegraphed dive or charge.
 - Encourages upward attacks and aerial combat.
+
+**Iron Sentinel** uses a deliberate warhammer sweep and a ground slam, with longer recovery and resistance to light interruption.
+
+**Ash Bomber** lobs alchemical flasks that warn before exploding and briefly deny space.
+
+**Cursed Acolyte** alternates a slow magical shard with a fixed warning rune.
+
+See [Forgotten Prison enemies](ENEMIES.md) for authored tactics and balance.
 
 Each enemy should have:
 

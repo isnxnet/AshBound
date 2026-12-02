@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed80c445d7ce1840bde55579cc973eb, type: 3}
+  m_Name: CourtGroundControl
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.EncounterDefinition
+  title: Court Ground Control
+  firstFight: 4
+  spawns:
+  - enemy: {fileID: 11400000, guid: 6ee792f1483ed6748b48d7523df2eeee, type: 2}
+    position: {x: 2.55, y: 0.055}
+    role: 0
+  - enemy: {fileID: 11400000, guid: d33307931ea32474bb3d624ff0639a3c, type: 2}
+    position: {x: 7.75, y: 0.055}
+    role: 0

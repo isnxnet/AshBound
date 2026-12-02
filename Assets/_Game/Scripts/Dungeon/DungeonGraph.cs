@@ -34,6 +34,7 @@ namespace Ashbound.Dungeon
     public sealed class DungeonNode
     {
         public int Id { get; }
+        public int EncounterDepth { get; internal set; }
         public Vector2Int Cell { get; }
         public RoomKind Kind { get; }
         public RoomTemplate Template { get; internal set; }
@@ -43,6 +44,7 @@ namespace Ashbound.Dungeon
         internal DungeonNode(int id, Vector2Int cell, RoomKind kind)
         {
             Id = id;
+            EncounterDepth = id;
             Cell = cell;
             Kind = kind;
         }
@@ -72,6 +74,7 @@ namespace Ashbound.Dungeon
     {
         public bool Visited { get; internal set; }
         public bool EncounterStarted { get; internal set; }
+        public EncounterDefinition Encounter { get; internal set; }
         public int EnemiesRemaining { get; internal set; }
         public bool RewardCollected { get; internal set; }
         public ChestReward Bonus { get; internal set; }

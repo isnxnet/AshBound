@@ -79,7 +79,9 @@ namespace Ashbound.Dungeon
                     candidates.RemoveAll(option => Mathf.Abs(option.host.Id - halfway) > closest);
                 }
                 var (from, destination) = candidates[random.Next(candidates.Count)];
-                from.Connect(Add(destination, kind));
+                var branch = Add(destination, kind);
+                branch.EncounterDepth = from.EncounterDepth + 1;
+                from.Connect(branch);
             }
         }
 

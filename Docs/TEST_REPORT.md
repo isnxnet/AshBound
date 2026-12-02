@@ -1,5 +1,35 @@
 # Test report
 
+## Milestone 6 enemy roster and encounters
+
+### Unity tests
+
+The unchanged Prison Guard baseline passed all 16 Combat Arena tests. Unity 6000.6.11f1 compiled the final project with zero script warnings or errors. The full suite passed **10/10 Edit Mode and 55/55 Play Mode tests**.
+
+| Check | Executed coverage |
+| --- | --- |
+| Seeded formations | Validated all ten room templates and generated 1,000 floors. Encounter selection reproduced on replay, selected every authored formation, and fit its route-depth budget. |
+| Bone Archer | Captured its committed target, blocked the live arrow with terrain, and verified one point of damage on an unobstructed shot. With all relics equipped, an enemy arrow produced no player fragments or status procs. |
+| Iron Sentinel | Confirmed the warned sweep dealt two damage. Verified two ground waves could pass below an airborne player without damage. |
+| Ash Bomber | Observed upward projectile travel, a warning-only fuse window, one initial hit, a lingering field, and cleanup. |
+| Hollow Bat | Moved the player after the dive committed, watched the bat recover, then hit it with an upward sword slash and observed stagger. |
+| Cursed Acolyte | Observed an arcane projectile and a fixed-position rune. Left the warning circle before activation and verified no damage. |
+| Room integration | Entered all 15 selected formations in generated rooms, verified the expected roster and locked gates, dealt scripted lethal damage, and opened the resulting chests. |
+| Weapon and run regression | Confirmed hits for all 18 starting-weapon and enemy combinations. Three scripted floor clears used real weapon attacks, acquired normal chest rewards, and reached the Lower Seal. Scripts controlled positioning and damage immunity. |
+
+### Live Game View inspection
+
+Inspected 1280 × 720 captures of the six enemies in the Editor arena, a dashed bomb fuse, a fixed diamond rune, and the Sentinel–Bomber formation in Jailers’ Court on seed 12. The screenshot route pre-cleared earlier rooms with scripted damage. The final inspection reported zero new runtime errors.
+
+### Encounter profile
+
+The CPU frame-time median was **4.17 ms** and the 95th percentile was **5.61 ms** in the Editor's six-enemy arena with all eight relics equipped. None of the 179 analyzed frames exceeded 16.67 ms. This is a short encounter sample. Sustained standalone performance, perceived difficulty, and the mix of overlapping cues still need hands-on evaluation.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 with 142,546,111 bytes of reported output. The executable initialized Direct3D 12 and input and stayed responsive through the seven-second startup check. The build included the Sanctuary and dungeon scenes. The existing AI Inference shader variant warnings remained in the build log. Gameplay tests used the Editor.
+
+
 ## Milestone 5 relics and synergies
 
 ### Unity tests

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3907b16f31e01a6478842d83209119f4, type: 3}
+  m_Name: IronSentinel
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyDefinition
+  kind: 2
+  title: Iron Sentinel
+  weapon: Warhammer
+  prefab: {fileID: 4335116354503637835, guid: e67ed8afb3f0a6842a524163c33e40e8, type: 3}
+  health: 12
+  difficulty: 4
+  speed: 1.95
+  acceleration: 12
+  sight: 11.5
+  preferredDistance: 2.08
+  knockbackResistance: 2
+  stagger: 0.2
+  slowResistance: 0.26
+  bodySize: {x: 1.16, y: 2.07}
+  attacks:
+  - {fileID: 11400000, guid: 75ef053761e6a4a43a379f8dbb09f6fd, type: 2}
+  - {fileID: 11400000, guid: e050e642ea3a0254aaf15c009d178e51, type: 2}
+  idle: {fileID: 21300000, guid: d0902061dd078ab4bb559acf4b467ba2, type: 3}
+  stride: {fileID: 21300000, guid: 9fd50cc3f6136104ea06b5e687af97af, type: 3}
+  prepare: {fileID: 21300000, guid: 3b7ad61cd0386894a8f65f0bd13f135e, type: 3}
+  strike: {fileID: 21300000, guid: 93f123c8540e5004daf8de82b3aea38b, type: 3}
+  defend: {fileID: 21300000, guid: efd81339d826de84d9569c8f473b2e40, type: 3}
+  hurt: {fileID: 21300000, guid: 7abe53556ad62834ea2adfa5cb2ba291, type: 3}
+  death: {fileID: 21300000, guid: 6225b6e75aaca2842845b97a68d3ca45, type: 3}
+  deathCue: {fileID: 8300000, guid: 46818b105a98b84428bbdea1656071b9, type: 3}

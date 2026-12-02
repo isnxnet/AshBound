@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the Bone Archer, Iron Sentinel, Ash Bomber, Hollow Bat, and Cursed Acolyte alongside the Prison Guard.
+- Added seeded room-specific enemy formations, pressure limits for major attacks, hostile projectiles, and telegraphed damage fields.
+- Added an Editor enemy testing arena with roster, weapon, and relic controls.
+
 - Added eight passive relics, seeded chest drops, a guaranteed Vault relic, a compact relic HUD, and inventory inspection.
 - Added damage ownership and explicit effect permissions for burns, split projectiles, spectral strikes, dash lightning, shockwaves, critical frost, and guard-kill healing.
 - Added a developer relic panel for the Sanctuary and dungeon with individual grants, deterministic procs, and presets.

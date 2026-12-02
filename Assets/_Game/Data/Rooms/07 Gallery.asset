@@ -44,6 +44,9 @@ MonoBehaviour:
   guards:
   - {x: 5, y: 2.405}
   - {x: 8, y: 0.055}
+  encounters:
+  - {fileID: 11400000, guid: 771c58b6949d61f45a7ed1aab61eac73, type: 2}
+  - {fileID: 11400000, guid: 5149405caf878c74f859b1d889e5c6fb, type: 2}
   reward: {x: 1.8, y: 0.055}
   lanterns:
   - {x: 10.25, y: 1.19}

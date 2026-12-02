@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3907b16f31e01a6478842d83209119f4, type: 3}
+  m_Name: BoneArcher
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyDefinition
+  kind: 1
+  title: Bone Archer
+  weapon: Bow
+  prefab: {fileID: 6604580452555490061, guid: 5f920803fe227584f9b58e3ca8bf538f, type: 3}
+  health: 4
+  difficulty: 2
+  speed: 2.55
+  acceleration: 12
+  sight: 11.5
+  preferredDistance: 5.4
+  knockbackResistance: 0.84
+  stagger: 0.2
+  slowResistance: 0
+  bodySize: {x: 0.79, y: 1.7}
+  attacks:
+  - {fileID: 11400000, guid: c972ef277184f814fa5bae1319e1be11, type: 2}
+  idle: {fileID: 21300000, guid: d89fe99f9075faa45b9ef50049209f41, type: 3}
+  stride: {fileID: 21300000, guid: 4f29ca3b45ef2484db2ea0248433e483, type: 3}
+  prepare: {fileID: 21300000, guid: 95dcd0a155a31264585229fff66a4c4d, type: 3}
+  strike: {fileID: 21300000, guid: 765efc007664fb54c98fad51f9eee264, type: 3}
+  defend: {fileID: 21300000, guid: 792a8b457a8af73409ff230c6553e8b0, type: 3}
+  hurt: {fileID: 21300000, guid: 9327f685a97c1344b87d97d3f09934ee, type: 3}
+  death: {fileID: 21300000, guid: 67fae76ba04a2ed46b77725f6e1c3bc4, type: 3}
+  deathCue: {fileID: 8300000, guid: 46818b105a98b84428bbdea1656071b9, type: 3}

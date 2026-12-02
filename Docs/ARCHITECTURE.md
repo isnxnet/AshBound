@@ -56,6 +56,10 @@ Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView
 
 `CombatHealth` publishes a damage receipt to the owner after resolving each accepted strike. `RelicInventory` subscribes to these receipts and accepted dashes. Per-attack tokens limit effects to one activation, while the damage kind defines allowed chains. `EnemyStatus` owns a single burn and frost clock per target. `RunRewards` reserves unique relics by seed and keeps pending loot in room state. See [relics and synergies](RELICS.md).
 
+### Mixed enemies
+
+`RoomEncounter` selects compatible encounter assets, registers both controllers, and counts deaths from the existing health component. New enemy actors use distinct attack assets with shared swept projectile collision and warning/active/hazard phases. Short pressure reservations prevent simultaneous major fields. See [enemy architecture and encounter authoring](ENEMIES.md).
+
 - Represent future weapons and relics with definitions and keep mutable run effects in runtime state. Apply secondary effect tags and bounded chains so extra projectiles or hits cannot recurse indefinitely.
 - Separate permanent progression and options from run health, inventory, currency, and dungeon state. Version local saves, validate inputs, and preserve recoverable data if a read or write fails.
 - Give UI and audio system events to observe. Gameplay state remains authoritative. Profile before adding pooling or more complicated loading strategies.

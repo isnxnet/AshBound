@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3907b16f31e01a6478842d83209119f4, type: 3}
+  m_Name: AshBomber
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyDefinition
+  kind: 3
+  title: Ash Bomber
+  weapon: Alchemical flask
+  prefab: {fileID: 8643341215599358734, guid: f39e25c15ac71d04481d7b850a501e53, type: 3}
+  health: 5
+  difficulty: 3
+  speed: 2.53
+  acceleration: 12
+  sight: 11.5
+  preferredDistance: 4.2
+  knockbackResistance: 0.94
+  stagger: 0.2
+  slowResistance: 0
+  bodySize: {x: 0.83, y: 1.71}
+  attacks:
+  - {fileID: 11400000, guid: 88d717589fd7f6242802c541c4f220a1, type: 2}
+  idle: {fileID: 21300000, guid: 97fd50fdba789a04290196968d3560a8, type: 3}
+  stride: {fileID: 21300000, guid: 44ef52177887d724a969e17a457b0376, type: 3}
+  prepare: {fileID: 21300000, guid: 2aa65423d1d00ec478e70ee1c9d40626, type: 3}
+  strike: {fileID: 21300000, guid: f6721ebaaeb036a4aaa2ee8c17c94da0, type: 3}
+  defend: {fileID: 21300000, guid: 71f50907b7fb5eb41bb5a5e22e8ce795, type: 3}
+  hurt: {fileID: 21300000, guid: b189b7934233bb745b16f19cfad1131c, type: 3}
+  death: {fileID: 21300000, guid: d446dd4d7eafa7448a8fa71d945a24c9, type: 3}
+  deathCue: {fileID: 8300000, guid: 46818b105a98b84428bbdea1656071b9, type: 3}

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359edb18521bc4b41954400f8bed89c8, type: 3}
+  m_Name: BoneArrow
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyAttack
+  kind: 0
+  damage: 1
+  knockback: 4.5
+  minRange: 1.2
+  range: 8.5
+  anticipation: 0.42
+  active: 0.15
+  recovery: 0.42
+  cooldown: 0.72
+  armoredWindup: 0
+  speed: 15.5
+  radius: 0.11
+  lifetime: 0.82
+  gravity: 0
+  warning: 0
+  linger: 0
+  tick: 0.7
+  area: {x: 2, y: 1.3}
+  accent: {r: 1, g: 0.55, b: 0.35, a: 1}
+  projectileSprite: {fileID: 21300000, guid: 163adb8f9f4b90e44a5a43ccdd9fd654, type: 3}
+  warningSprite: {fileID: 21300000, guid: d53878aefd34ed84db59a33c2aaed16a, type: 3}
+  impactSprite: {fileID: 21300000, guid: ee930dead2431de43984bf1d9be0b7b3, type: 3}
+  projectile: {fileID: 1833635334835902590, guid: 8407894eac482b046969de87cf8b3ff2, type: 3}
+  hazard: {fileID: 3270464590786084879, guid: 60133d5d862b9cc43a31391de9f6f521, type: 3}
+  prepareCue: {fileID: 8300000, guid: 52e58fd7135da2341a82350f6e6f44f0, type: 3}
+  releaseCue: {fileID: 8300000, guid: 9945dbce0c441c045aff615df4e28316, type: 3}
+  impactCue: {fileID: 8300000, guid: 55516d31fb77bb34bacd0c196e705a4d, type: 3}

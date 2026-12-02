@@ -43,6 +43,12 @@ MonoBehaviour:
   - {x: 0.1, y: 0.055}
   - {x: 6, y: 0.055}
   - {x: 10.65, y: 2.355}
+  encounters:
+  - {fileID: 11400000, guid: f85657c68356cc84dbaaa5daa0066005, type: 2}
+  - {fileID: 11400000, guid: f86653ce261035d4496be0891b6202f6, type: 2}
+  - {fileID: 11400000, guid: e6601d94acdc23144894cab99298e8c8, type: 2}
+  - {fileID: 11400000, guid: 133509a4605bb464585c07982cd9a2e7, type: 2}
+  - {fileID: 11400000, guid: 557a6655cadc25c418e6f1dd464007ac, type: 2}
   reward: {x: 1.85, y: 0.055}
   lanterns:
   - {x: 12.75, y: 1.19}

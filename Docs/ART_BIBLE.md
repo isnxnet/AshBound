@@ -46,3 +46,7 @@ Record every imported asset in the [asset manifest](ASSET_MANIFEST.md). Confirm 
 ## Guard gallery
 
 An enclosed iron hood, brass-edged shield, and hanging keys distinguish the jailer from the player's red cloak. Both actors use 32 pixels per unit. The guard raises its blade and turns amber during anticipation. The slash uses an ivory leading edge, dash echoes use teal, and damage briefly tints the body red. The combat pass animates the weapon independently of body movement.
+
+## Enemy weapon silhouettes
+
+Read the weapon and pose first. The Bone Archer draws a curved bow, the Sentinel lifts a broad hammer, and the Bomber raises a flask. The Bat folds its wings into a dive, and the Acolyte extends a crystal staff. Distinguish hostile bow shafts, flasks, ground-wave spikes, and rune diamonds from the cyan player bolt and circular relic effects.

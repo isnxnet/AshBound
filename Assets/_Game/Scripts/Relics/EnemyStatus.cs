@@ -1,4 +1,5 @@
 using Ashbound.Combat;
+using Ashbound.Enemies;
 using UnityEngine;
 
 namespace Ashbound.Relics
@@ -19,6 +20,7 @@ namespace Ashbound.Relics
             if (target.TryGetComponent<EnemyStatus>(out var status)) return status;
             status = target.gameObject.AddComponent<EnemyStatus>();
             if (target.TryGetComponent<PrisonGuard>(out var guard)) guard.Status = status;
+            if (target.TryGetComponent<EnemyActor>(out var actor)) actor.Status = status;
             return status;
         }
 
@@ -67,7 +69,8 @@ namespace Ashbound.Relics
             {
                 var indicator = new GameObject("Status indicator");
                 indicator.transform.SetParent(transform, false);
-                indicator.transform.localPosition = new Vector3(offset, 1.86f);
+                float top = target.GetComponent<Collider2D>().bounds.max.y - transform.position.y;
+                indicator.transform.localPosition = new Vector3(offset, top + 0.12f);
                 indicator.transform.localScale = Vector3.one * 0.45f;
                 renderer = indicator.AddComponent<SpriteRenderer>();
                 renderer.sortingOrder = 12;

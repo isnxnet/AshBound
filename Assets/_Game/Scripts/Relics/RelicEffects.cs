@@ -1,5 +1,6 @@
 using System;
 using Ashbound.Combat;
+using Ashbound.Enemies;
 using UnityEngine;
 
 namespace Ashbound.Relics
@@ -86,7 +87,7 @@ namespace Ashbound.Relics
         internal override void Hit(RelicInventory inventory, RelicSlot slot, DamageReceipt receipt)
         {
             var owner = inventory.Owner;
-            if (!inventory.ActiveRun || !receipt.Killed || !receipt.Target.TryGetComponent<PrisonGuard>(out _) ||
+            if (!inventory.ActiveRun || !receipt.Killed || !EnemyIdentity.IsEnemy(receipt.Target) ||
                 (!receipt.Strike.Primary && !receipt.Strike.IsRelicDamage) ||
                 !owner.Alive || owner.Current == owner.maximum || !inventory.Roll(chance)) return;
             owner.Heal(healing);

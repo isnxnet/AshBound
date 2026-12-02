@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359edb18521bc4b41954400f8bed89c8, type: 3}
+  m_Name: AshFlask
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyAttack
+  kind: 3
+  damage: 1
+  knockback: 4.5
+  minRange: 1.5
+  range: 7.8
+  anticipation: 0.49
+  active: 0.18
+  recovery: 0.48
+  cooldown: 1.48
+  armoredWindup: 0
+  speed: 8.1
+  radius: 0.17
+  lifetime: 1.25
+  gravity: 15.5
+  warning: 0.74
+  linger: 1.53
+  tick: 0.65
+  area: {x: 3.05, y: 3.05}
+  accent: {r: 1, g: 0.55, b: 0.35, a: 1}
+  projectileSprite: {fileID: 21300000, guid: 0712dbf4464074d459b13bea12f47c05, type: 3}
+  warningSprite: {fileID: 21300000, guid: b75ac69dd85763848874dc2fade39d72, type: 3}
+  impactSprite: {fileID: 21300000, guid: 8025307c4b3ac4d42a9243e5daddc78d, type: 3}
+  lingerSprite: {fileID: 21300000, guid: e6d3d116efe186247b7aefe60b389204, type: 3}
+  preparationPose: {fileID: 0}
+  executionPose: {fileID: 0}
+  projectile: {fileID: 1833635334835902590, guid: 8407894eac482b046969de87cf8b3ff2, type: 3}
+  hazard: {fileID: 3270464590786084879, guid: 60133d5d862b9cc43a31391de9f6f521, type: 3}
+  prepareCue: {fileID: 8300000, guid: 50e0d1e569a1474409d3816aebe72a1a, type: 3}
+  releaseCue: {fileID: 8300000, guid: 1086cb3db4d61d44481b4811b2a2619c, type: 3}
+  impactCue: {fileID: 8300000, guid: dc468b79373c66f48be9d18d6f6535be, type: 3}

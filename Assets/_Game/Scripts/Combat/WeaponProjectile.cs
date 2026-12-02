@@ -64,28 +64,8 @@ namespace Ashbound.Combat
             float dt = Mathf.Min(Time.fixedDeltaTime, remainingTime);
             float distance = Mathf.Min(remainingDistance, dt * weapon.projectileSpeed);
             Vector2 origin = transform.position;
-            var filter = new ContactFilter2D { useTriggers = true };
-            Physics2D.CircleCast(origin, radius, direction, filter, contacts, distance);
-
-            RaycastHit2D closest = default;
-            CombatHealth target = null;
-            foreach (var contact in contacts)
-            {
-                bool isTerrain = contact.collider.gameObject.layer == terrainLayer;
-                CombatHealth candidate = null;
-                if (!isTerrain)
-                {
-                    if (!contact.collider.TryGetComponent<Hurtbox>(out var hurtbox)) continue;
-                    candidate = hurtbox.Health;
-                    if (candidate == null || candidate == excludedTarget || !candidate.Alive ||
-                        candidate.faction == owner.faction) continue;
-                }
-
-                if (closest.collider != null && (contact.distance > closest.distance ||
-                    (contact.distance == closest.distance && !isTerrain))) continue;
-                closest = contact;
-                target = candidate;
-            }
+            var closest = CombatSweep.FirstHit(origin, radius, direction, distance, terrainLayer, owner,
+                excludedTarget, contacts, out var target);
 
             if (closest.collider != null)
             {

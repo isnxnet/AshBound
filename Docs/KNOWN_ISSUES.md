@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## Enemy roster and encounters
+
+- Formation tests verify spawn safety, gates, and rewards. Scripted floor clears verify weapon reach and completion. Difficulty, target priority, and audio readability still need hands-on runs across several mixed floors.
+- New grounded actors use local floor, wall, and ledge checks. Authored stairs and perches keep them reachable for the player, and the existing Guard supplies longer platform pursuit.
+
 ## Relics and synergies
 
 - Scripted runs verified the effect chains and ordinary chest acquisition. Hands-on runs still need to assess how often combinations feel rewarding, the readability of dense fights, and the mix of overlapping cues.
@@ -40,7 +45,7 @@
 | Launch and menus | Build and verify the Version 0.1 release executable, main menu, and entry into a new run. |
 | Movement and combat | Playtest and tune all three weapons and relic combinations across complete runs. |
 | Dungeon and rewards | Tune Forgotten Prison layouts, relic frequency, and chest rewards through complete playtests. |
-| Enemies and end states | Add the Bone Archer, Hollow Bat, and Warden, then validate full-run victory, defeat, summaries, and replay. |
+| Enemies and end states | Playtest mixed encounters and add the Warden. Validate full-run victory, defeat, summaries, and replay. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
 | Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |
 | Validation and records | Test the full release and maintain the documentation and asset records as features and assets are added. |

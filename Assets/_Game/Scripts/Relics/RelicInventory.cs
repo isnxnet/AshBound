@@ -64,6 +64,8 @@ namespace Ashbound.Relics
             random = new System.Random(unchecked(seed * 12289 + 7561));
         }
 
+        internal void ActivateLab() => ActiveRun = Debug.isDebugBuild;
+
         public void EndRun()
         {
             ActiveRun = false;

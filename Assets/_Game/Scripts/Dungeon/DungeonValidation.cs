@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Ashbound.Enemies;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -81,6 +82,35 @@ namespace Ashbound.Dungeon
             }
             foreach (var guard in template.guards)
                 Check(Standing(guard, 1.8f), "Guard spawn needs floor and headroom.");
+            foreach (var encounter in template.encounters)
+            {
+                Check(template.kind == RoomKind.Combat && encounter != null && encounter.spawns.Length > 0 &&
+                    encounter.Cost <= 8, "Encounter must fit the room budget.");
+                for (int i = 0; i < encounter.spawns.Length; i++)
+                {
+                    var slot = encounter.spawns[i];
+                    Check(slot.enemy != null && slot.enemy.prefab != null, "Encounter has an incomplete enemy reference.");
+                    var size = slot.enemy.bodySize;
+                    var marker = slot.position;
+                    var bounds = new Rect(marker + new Vector2(-size.x * 0.5f, 0.012f), size);
+                    string label = $"{encounter.title} / {slot.enemy.title}";
+                    Check(interior.Contains(bounds.min) && interior.Contains(bounds.max) &&
+                        !terrain.Any(rect => rect.Overlaps(bounds)), $"{label} intersects terrain.");
+                    Check(slot.enemy.Flying == (slot.role == SpawnRole.Air), $"{label} has an incompatible movement marker.");
+                    if (!slot.enemy.Flying)
+                        Check(Standing(marker, size.y), $"{label} needs a supported position and headroom.");
+                    if (slot.enemy.Heavy)
+                        Check(slot.role == SpawnRole.Floor && marker.y < 0.14f, $"{label} needs a floor marker.");
+                    if (slot.role == SpawnRole.Perch)
+                        Check(marker.y >= 0.14f, $"{label} needs an elevated firing position.");
+                    if (slot.enemy.Flying)
+                        Check(marker.y <= 4.65f, $"{label} must stay within an ordinary jump route.");
+                    foreach (var socket in template.sockets)
+                        Check(Vector2.Distance(socket.arrival, marker) >= 3.5f, $"{label} is too close to a doorway.");
+                    for (int j = 0; j < i; j++)
+                        Check(Vector2.Distance(encounter.spawns[j].position, marker) >= 1.05f, $"{label} overlaps a spawn.");
+                }
+            }
             Check(Standing(template.reward, 1.5f), "Reward or finish point needs floor and headroom.");
             if (template.kind == RoomKind.Start)
                 Check(Standing(template.startingPosition, 1.5f), "Starting point needs floor and headroom.");

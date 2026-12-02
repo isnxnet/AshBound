@@ -31,6 +31,7 @@ namespace Ashbound.Dungeon
         public Platform[] platforms;
         public Platform[] upperRoute;
         public Vector2[] guards;
+        public EncounterDefinition[] encounters = Array.Empty<EncounterDefinition>();
         public Vector2 reward;
         public Vector2[] lanterns;
         [Min(0)] public int healing;

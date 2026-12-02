@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Ashbound.Combat;
 using Ashbound.Dungeon;
+using Ashbound.Enemies;
 using Ashbound.Player;
 using Ashbound.Sanctuary;
 using NUnit.Framework;
@@ -289,6 +290,43 @@ namespace Ashbound.Tests
             yield return Enter();
             Assert.That(run.Relics.Items, Is.Empty);
             Assert.That(run.player.maximum, Is.EqualTo(5));
+        }
+
+        [UnityTest]
+        public IEnumerator EveryAuthoredFormationSpawnsClearsAndLeavesAChest()
+        {
+            yield return OpenHall();
+            yield return Enter();
+            var formations = run.templates.SelectMany(room => room.encounters).Distinct().ToArray();
+            var cases = new Dictionary<EncounterDefinition, (int seed, int id)>();
+            for (int seed = 0; seed < 1200 && cases.Count < formations.Length; seed++)
+                foreach (var room in DungeonGenerator.Generate(seed, run.templates).Rooms)
+                {
+                    var choice = RoomEncounter.Select(room, seed);
+                    if (choice != null) cases.TryAdd(choice, (seed, room.Id));
+                }
+            Assert.That(cases.Count, Is.EqualTo(formations.Length));
+
+            foreach (var formation in formations)
+            {
+                var previous = run;
+                var (seed, id) = cases[formation];
+                run.Restart(seed);
+                yield return Until(() => previous == null);
+                yield return BindRun(seed);
+                run.player.Protect(15f);
+                yield return WalkTo(run.Graph.Rooms[id], clearDestination: false);
+                Assert.That(run.State.Encounter, Is.SameAs(formation));
+                Assert.That(run.State.Locked, Is.True);
+                var actual = run.View.GuardRoot.GetComponentsInChildren<CombatHealth>()
+                    .Select(entity => entity.TryGetComponent<EnemyActor>(out var actor) ? actor.definition.kind : EnemyKind.Guard);
+                Assert.That(actual, Is.EquivalentTo(formation.spawns.Select(spawn => spawn.enemy.kind)));
+                Assert.That(run.State.EnemiesRemaining, Is.EqualTo(formation.spawns.Length));
+                ClearEncounter();
+                Assert.That(run.State.Cleared, Is.True);
+                TakeChest();
+                Assert.That(run.State.RewardCollected, Is.True);
+            }
         }
 
         [UnityTest]

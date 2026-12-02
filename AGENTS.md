@@ -20,6 +20,7 @@ The user is the creative director. Own implementation, editor setup, asset prepa
 | [Sanctuary Hall](Docs/SANCTUARY_HALL.md) | Hub stations, starting loadouts, and scene transitions |
 | [Weapons and loot](Docs/WEAPONS_AND_LOOT.md) | Weapon, projectile, equipment, and chest authoring |
 | [Relics](Docs/RELICS.md) | Passive effect authoring, loot, and synergy permissions |
+| [Enemies](Docs/ENEMIES.md) | Enemy combat, encounter authoring, and the test arena |
 | [Progress](Docs/PROGRESS.md) | Verified work and handoff |
 | [Asset manifest](Docs/ASSET_MANIFEST.md) | Origin, permitted use, and attribution |
 | [Test report](Docs/TEST_REPORT.md) | Coverage and evidence |

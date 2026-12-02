@@ -51,3 +51,9 @@ The original Straight Sword timings, movement data, weapon identities, and ten r
 Eight passive relics now bind from dungeon chests, with a guaranteed relic alongside the Vault weapon. The run keeps relic inventory, health modifiers, and room reservation state. Damage receipts retain ownership and explicit permissions for burn, fragments, phantoms, lightning, shockwaves, frost, and kill-based healing. The Sanctuary and dungeon expose a developer test panel, and the normal run has a compact relic strip and inspection interface. See [relic tuning and compatibility](RELICS.md).
 
 All 56 Unity tests passed, and the Windows x64 standalone passed startup. The loot simulation and scripted full runs are recorded in the [test report](TEST_REPORT.md).
+
+## Milestone 6 enemy roster and encounters
+
+The Forgotten Prison now supports six enemy roles and 15 room-specific formations. The existing Guard is joined by bow, hammer, flask, dive, and arcane attacks. Area warnings and commitment timing give players space to dodge. A separate seeded encounter roll uses spawn compatibility and route depth, including the entry point of optional combat branches. Enemy projectiles and fields use the same health and transient cleanup systems as the rest of combat. [Enemy tuning and authoring](ENEMIES.md)
+
+All 65 Unity tests passed. The Windows x64 build passed startup. See the [test report](TEST_REPORT.md) for the formation matrix, weapon checks, and live inspection.

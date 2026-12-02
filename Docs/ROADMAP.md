@@ -1,6 +1,6 @@
 # Development roadmap
 
-Version 0.1 targets one playable character, the Forgotten Prison, approximately ten room templates, three weapons, eight relics, three regular enemies, the Warden, and 5–15-minute runs on Windows. Include a simple merchant if playtesting and stability allow.
+Version 0.1 targets one playable character, the Forgotten Prison, approximately ten room templates, three weapons, eight relics, six regular enemies, the Warden, and 5–15-minute runs on Windows. Include a simple merchant if playtesting and stability allow.
 
 | Milestone | Deliverable |
 | --- | --- |
@@ -12,7 +12,8 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 | 4. Weapons, equipment, and loot | Select and practice with three weapons, equip two per run, and find or replace weapons in seeded chest drops. |
 | 4.5. Gameplay refinement | Improve input, guard reactions, room pacing, loot feedback, camera, atmosphere, and interface readability across the existing build. |
 | 5. Relics and synergies | Add eight run passives, seeded relic drops, a relic HUD, and bounded combat effects. |
-| Enemies and boss | Add Bone Archer, Hollow Bat, and the Warden. Verify readable attack patterns and recovery windows. |
+| 6. Enemies and encounters | Integrate the six enemy types, readable attack patterns, and seeded mixed encounters. |
+| The Warden | Build the Forgotten Prison boss and validate the full floor end state. |
 | Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
 | Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
