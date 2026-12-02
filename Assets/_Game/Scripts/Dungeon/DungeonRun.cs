@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Linq;
+using Ashbound.Enemies;
 using Ashbound.Combat;
 using Ashbound.Player;
 using Ashbound.Relics;
@@ -24,7 +26,7 @@ namespace Ashbound.Dungeon
 
         private static int? nextSeed;
         private static int? lastSeed;
-        private static bool launched;
+        private static bool launched, seenWarden;
         private PlayerMotor motor;
         private PlayerSword sword;
         private PlayerControls controls;
@@ -40,6 +42,8 @@ namespace Ashbound.Dungeon
         public RoomRuntimeState State => StateFor(Current);
         public bool Transitioning { get; private set; }
         public bool Completed { get; private set; }
+        public WardenBoss Warden { get; private set; }
+        public int RelicsAtVictory { get; private set; }
         public int Marks { get; private set; }
         public int EncountersCleared { get; private set; }
         public float Fade { get; private set; }
@@ -61,7 +65,7 @@ namespace Ashbound.Dungeon
         private static void ResetLaunchState()
         {
             nextSeed = lastSeed = null;
-            launched = false;
+            launched = seenWarden = false;
         }
 
         private void Start()
@@ -108,6 +112,12 @@ namespace Ashbound.Dungeon
         private void Update()
         {
             if (!Ended && !Transitioning) Elapsed += Time.deltaTime;
+            if (!Ended && Warden != null && Warden.RewardReady && !State.BossRewardReady)
+            {
+                State.BossRewardReady = true;
+                view.ApplyState(State);
+                Announce("The Warden has fallen   ·   Claim the cache");
+            }
             if (Notice != null && Time.unscaledTime >= noticeUntil) Notice = null;
             if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.selectButton.wasPressedThisFrame == true)
                 Restart();
@@ -126,8 +136,8 @@ namespace Ashbound.Dungeon
         public string InteractionPrompt()
         {
             if (Transitioning || Ended || view == null) return null;
-            if (RewardInReach())
-                return Current.Kind == RoomKind.Final ? "E  ·  Open the descent" : "E  ·  Open supplies";
+            if (SealInReach()) return "E  ·  Open the descent";
+            if (RewardInReach()) return Warden != null ? "E  ·  Open the Warden’s cache" : "E  ·  Open supplies";
             if (NearbyRelic != null)
                 return Relics.Contains(NearbyRelic) ? "Already bound" : "E  ·  Bind relic";
             var item = NearbyWeapon;
@@ -136,51 +146,31 @@ namespace Ashbound.Dungeon
                     Equipment.Full ? $"E  ·  Replace {Equipment.Current.DisplayName}" : "E  ·  Take weapon";
             var door = NearbyDoor();
             if (door == null) return null;
+            if (door.Locked && Warden != null) return "The chamber gate is barred";
             if (door.Locked && Notice == EncounterNotice) return null;
             if (door.Locked) return "Gate barred while enemies remain";
             string destination = StateFor(door.Destination).Visited
                 ? door.Destination.Template.title
                 : door.Destination.Kind is RoomKind.Treasure or RoomKind.Rest or RoomKind.Final
                     ? door.Destination.Template.title : "Undiscovered chamber";
-            return $"E  ·  {door.Socket.side} to {destination}";
+            return door.Destination.Template.warden != null ? "E  ·  Enter the Warden’s Chamber" :
+                $"E  ·  {door.Socket.side} to {destination}";
         }
 
         public bool Interact()
         {
             if (Ended || Transitioning || view == null || reloading || Time.timeScale <= 0f) return false;
+            if (SealInReach())
+            {
+                Completed = true;
+                RelicsAtVictory = Relics.Items.Count;
+                Relics.EndRun();
+                FreezePlayer();
+                return true;
+            }
             if (RewardInReach())
             {
-                if (Current.Kind == RoomKind.Final)
-                {
-                    Completed = true;
-                    Relics.EndRun();
-                    FreezePlayer();
-                }
-                else
-                {
-                    State.RewardCollected = true;
-                    int previous = player.Current;
-                    int healingUnits = Current.Template.healing + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
-                    int markUnits = Current.Template.marks + (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
-                    player.Heal(healingUnits);
-                    Marks += markUnits;
-                    if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;
-                    view.ApplyState(State);
-                    view.AnimateChest();
-                    int healed = player.Current - previous;
-                    var relic = State.AvailableRelic;
-                    Color rewardColor = relic != null ? relic.Accent :
-                        State.DroppedWeapon != null ? new Color(0.53f, 0.9f, 1f) :
-                        healed > 0 ? new Color(0.5f, 0.91f, 0.7f) : new Color(1f, 0.76f, 0.43f);
-                    effects.RewardBurst(Current.Template.reward + Vector2.up * 0.85f, rewardColor);
-                    string marks = markUnits > 0 ? $"+{markUnits} prison marks" : "";
-                    string healing = healed > 0 ? $"+{healed} health" : "Health full";
-                    Announce(relic != null ? $"Relic discovered   ·   {relic.title}" :
-                        State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
-                        marks.Length > 0 && healed > 0 ? $"{marks}   ·   {healing}" :
-                        marks.Length > 0 ? marks : healed > 0 ? healing : "Supplies opened   ·   Health full");
-                    effects.Play(cacheOpen, 1f, 0.56f);
-                }
+                OpenSupplies();
                 return true;
             }
 
@@ -218,12 +208,41 @@ namespace Ashbound.Dungeon
             return true;
         }
 
+        private void OpenSupplies()
+        {
+            State.RewardCollected = true;
+            int previous = player.Current;
+            int healingUnits = Current.Template.healing + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
+            int markUnits = Current.Template.marks + (Warden != null && State.GeneratedRelic == null ? 4 : 0) + (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
+            player.Heal(healingUnits);
+            Marks += markUnits;
+            if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;
+            view.ApplyState(State);
+            view.AnimateChest();
+            int healed = player.Current - previous;
+            var relic = State.AvailableRelic;
+            Color rewardColor = relic != null ? relic.Accent :
+                State.DroppedWeapon != null ? new Color(0.53f, 0.9f, 1f) :
+                healed > 0 ? new Color(0.5f, 0.91f, 0.7f) : new Color(1f, 0.76f, 0.43f);
+            effects.RewardBurst(Current.Template.reward + Vector2.up * 0.85f, rewardColor);
+            string marks = markUnits > 0 ? $"+{markUnits} prison marks" : "";
+            string healing = healed > 0 ? $"+{healed} health" : "Health full";
+            Announce(relic != null ? $"Relic discovered   ·   {relic.title}" :
+                State.DroppedWeapon != null ? $"Found {State.DroppedWeapon.DisplayName}" :
+                marks.Length > 0 && healed > 0 ? $"{marks}   ·   {healing}" :
+                marks.Length > 0 ? marks : healed > 0 ? healing : "Supplies opened   ·   Health full");
+            effects.Play(cacheOpen, 1f, 0.56f);
+        }
+
+        private bool SealInReach() => Warden != null && State.BossRewardReady && State.RewardCollected && State.AvailableRelic == null &&
+            Vector2.Distance(motor.Position, Current.Template.completionSeal) <= interactRadius;
+
         private bool RewardInReach()
         {
             var template = Current.Template;
-            bool ready = Current.Kind == RoomKind.Final || (template.HasChest &&
-                !State.RewardCollected && (Current.Kind != RoomKind.Combat || State.Cleared));
-            return ready && Vector2.Distance(motor.Position, template.reward) <= interactRadius;
+            bool ready = Warden != null ? State.BossRewardReady :
+                template.HasChest && (Current.Kind != RoomKind.Combat || State.Cleared);
+            return ready && !State.RewardCollected && Vector2.Distance(motor.Position, template.reward) <= interactRadius;
         }
 
         private DungeonRoomView.Door NearbyDoor()
@@ -251,10 +270,25 @@ namespace Ashbound.Dungeon
             view.gameObject.SetActive(false);
             Destroy(view.gameObject);
             Load(destination, arrival);
+            if (Warden != null)
+            {
+                cameraRig.Focus = Warden.transform.position;
+                cameraRig.Snap();
+            }
             yield return Curtain(0f);
+            if (Warden != null)
+            {
+                Warden.Introduce();
+                float intro = seenWarden ? Warden.definition.repeatIntro : Warden.definition.intro;
+                seenWarden = true;
+                yield return new WaitForSecondsRealtime(intro);
+                cameraRig.Focus = null;
+                cameraRig.Snap();
+            }
             RestorePlayer();
             view.GuardRoot.gameObject.SetActive(true);
             Transitioning = false;
+            if (Warden != null) Warden.StartFight();
         }
 
         private IEnumerator RevealEntry()
@@ -317,7 +351,24 @@ namespace Ashbound.Dungeon
                 effects.Play(doorClose, 0.82f, 0.65f);
                 Announce(EncounterNotice);
             }
+            if (node.Template.warden != null)
+            {
+                State.EncounterStarted = true;
+                State.EnemiesRemaining = 1;
+                Warden = WardenBoss.Spawn(node.Template.warden, player, effects, node.Template.size.x, Graph.Seed, view.transform);
+                Warden.Defeated += OnWardenDefeated;
+                effects.Play(doorClose, 0.66f, 0.75f);
+            }
             view.ApplyState(State);
+        }
+
+        private void OnWardenDefeated()
+        {
+            if (!player.Alive || State.Cleared) return;
+            State.EnemiesRemaining = 0;
+            EncountersCleared++;
+            var owned = Relics.Items.Select(slot => slot.Definition.id).ToHashSet(System.StringComparer.Ordinal);
+            State.GeneratedRelic = relicCatalog.Choose(new System.Random(unchecked(Graph.Seed ^ 0x51C35)), EquippedWeapon, owned);
         }
 
         private const string EncounterNotice = "Gates barred   ·   Defeat the enemies";

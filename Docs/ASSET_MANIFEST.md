@@ -1,5 +1,9 @@
 # Asset manifest
 
+## The Warden
+
+`Tools/generate_warden_assets.py` creates the original Warden poses, attack shapes, falling stones, gate, chamber backdrop, and cache in `Assets/_Game/Art/Warden`. It synthesizes the battle loop and combat cues in `Assets/_Game/Audio/Warden` using Python and Pillow. The artwork uses original Ashbound designs and 32-PPU point filtering. The floor, vault, lanterns, and completion seal reuse existing first-party project art. No third-party source or attribution is required.
+
 ## Forgotten Prison enemy roster
 
 `Tools/generate_enemy_art.py` creates the original 32-PPU body poses, hostile projectile silhouettes, warning shapes, and impact sprites in `Assets/_Game/Art/Enemies`. It synthesizes the warning, release, impact, and fall cues in `Assets/_Game/Audio/Enemies`. Existing Prison Guard visuals and sounds use their earlier project assets. The new art and cues use local Python and Pillow.

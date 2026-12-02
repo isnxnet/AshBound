@@ -1,6 +1,6 @@
 # Forgotten Prison room authoring
 
-The floor generates a route from Intake Chamber to The Lower Seal. Branches lead to a supply vault, a refuge, and sometimes another fight. A subset of seeds creates a shortcut among combat chambers. Each chamber has its own terrain. An upward gate sits at the top of a short staircase, even though its neighboring chamber's corresponding downward gate sits at floor level.
+The floor generates a route from Intake Chamber to the Warden’s Chamber. Branches lead to a supply vault, a refuge, and sometimes another fight. A subset of seeds creates a shortcut among combat chambers. An upward gate in ordinary rooms sits at the top of a staircase. The final chamber puts every arrival at floor level to keep the boss arena open.
 
 The first fight favors compatible single- and two-guard templates. The refuge branches from the available chamber nearest the middle of the route. Seed replay reproduces the layout under the current generator.
 
@@ -19,7 +19,7 @@ Later combat rooms can select room-specific formations with floor, perch, and ai
 | Split Gallery | Multiple approaches to an elevated guard and a floor patrol |
 | Lockbox Vault | Optional dead end with healing and three prison marks |
 | Lantern Refuge | Optional safe room with a one-time heal |
-| The Lower Seal | A safe descent interaction that completes the floor |
+| The Warden’s Chamber | A terminal boss encounter with locked entry, a victory cache, and a separate descent seal |
 
 ## Add or tune a template
 

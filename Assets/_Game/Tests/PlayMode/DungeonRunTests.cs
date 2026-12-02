@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Ashbound.Combat;
 using Ashbound.Dungeon;
+using Ashbound.Enemies;
+using Ashbound.Sanctuary;
 using Ashbound.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -189,7 +191,7 @@ namespace Ashbound.Tests
         }
 
         [UnityTest]
-        public IEnumerator OptionalTreasureAndFinalSealThenReplayAndNewRun()
+        public IEnumerator OptionalTreasureAndWardenCacheThenReplayAndNewRun()
         {
             var graph = run.Graph;
             int seed = graph.Seed;
@@ -200,8 +202,7 @@ namespace Ashbound.Tests
             Assert.That(run.Marks, Is.EqualTo(3));
             Assert.That(run.Interact(), Is.False);
             yield return Follow(PathTo(graph.Rooms.Single(room => room.Kind == RoomKind.Final)));
-            PositionAt(run.Current.Template.reward);
-            Assert.That(run.Interact(), Is.True);
+            yield return WardenRunFlow.ClaimVictory(run);
             Assert.That(run.Completed, Is.True);
             Assert.That(motor.enabled, Is.False);
             Assert.That(run.EncountersCleared, Is.GreaterThanOrEqualTo(3));
@@ -214,6 +215,7 @@ namespace Ashbound.Tests
             Assert.That(run.Graph.Rooms.Select(room => (room.Cell, room.Template)),
                 Is.EqualTo(graph.Rooms.Select(room => (room.Cell, room.Template))));
             Assert.That(run.Marks, Is.Zero);
+            Assert.That(run.Warden, Is.Null);
             Assert.That(run.Graph.Rooms.Count(run.Discovered), Is.EqualTo(2));
 
             run.Restart();
@@ -241,6 +243,21 @@ namespace Ashbound.Tests
             Assert.That(run.Graph.Seed, Is.Not.EqualTo(previous));
             Assert.That(run.player.Alive && motor.enabled, Is.True);
             Assert.That(run.Current.Kind, Is.EqualTo(RoomKind.Start));
+        }
+
+        [UnityTest]
+        public IEnumerator DeathInWardenChamberCannotAwardVictoryAndReturnsToHall()
+        {
+            yield return Follow(PathTo(run.Graph.Rooms.Single(room => room.Kind == RoomKind.Final)));
+            var boss = run.Warden;
+            Assert.That(boss.ForceMove(WardenMove.Collapse), Is.True);
+            Assert.That(run.player.Receive(new Strike(boss.Health, 100, Vector2.zero)), Is.True);
+            Assert.That(run.Ended && !run.Completed && !run.State.BossRewardReady, Is.True);
+            Assert.That(boss.State, Is.EqualTo(WardenState.Stopped));
+            Assert.That(boss.HostileEffects.GetComponentsInChildren<EnemyHazard>(), Is.Empty);
+            Assert.That(run.Marks, Is.Zero);
+            Assert.That(run.ReturnToHall(), Is.True);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<SanctuaryHall>() != null);
         }
 
         private IEnumerator Follow(IEnumerable<DungeonNode> path)

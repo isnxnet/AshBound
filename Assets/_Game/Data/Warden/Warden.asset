@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f664523bba3e5694bb76ec08967e2dc5, type: 3}
+  m_Name: Warden
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.WardenDefinition
+  title: The Warden, Guardian of the Forgotten Prison
+  prefab: {fileID: 482353169038203979, guid: 9806a01e473c4b34989a6ebed393f54d, type: 3}
+  attacks:
+  - move: 0
+    title: Hammer Sweep
+    field: {fileID: 11400000, guid: 749a1cdcd52fbed459d7080c8d09e775, type: 2}
+    phase: 1
+    weight: 2.2
+    minDistance: 0
+    maxDistance: 4.65
+    maxHeight: 2
+    travel: 0
+    arcHeight: 0
+  - move: 1
+    title: Ground Rupture
+    field: {fileID: 11400000, guid: 9229bb4e7d349a44ea2c8a8b8b6a2d58, type: 2}
+    phase: 1
+    weight: 1.15
+    minDistance: 0
+    maxDistance: 12
+    maxHeight: 5.6
+    travel: 0
+    arcHeight: 0
+  - move: 2
+    title: "Executioner\u2019s Charge"
+    field: {fileID: 11400000, guid: 02b33f0ccf072cd4690782867c4ca308, type: 2}
+    phase: 1
+    weight: 1.15
+    minDistance: 4.8
+    maxDistance: 17
+    maxHeight: 3.1
+    travel: 0.8
+    arcHeight: 0
+  - move: 3
+    title: Leaping Execution
+    field: {fileID: 11400000, guid: bff0bde8dc4460d41b2ca12679cd9f2b, type: 2}
+    phase: 2
+    weight: 1.2
+    minDistance: 0
+    maxDistance: 17
+    maxHeight: 9
+    travel: 0.68
+    arcHeight: 4.35
+  - move: 4
+    title: Chain Lash
+    field: {fileID: 11400000, guid: c042493edb981e6419551bf0d9ff8390, type: 2}
+    phase: 2
+    weight: 1.25
+    minDistance: 2.2
+    maxDistance: 7.1
+    maxHeight: 2.6
+    travel: 0
+    arcHeight: 0
+  - move: 5
+    title: Prison Collapse
+    field: {fileID: 11400000, guid: c7ee6519a29ac7946bb702edf8940794, type: 2}
+    phase: 3
+    weight: 1.6
+    minDistance: 0
+    maxDistance: 40
+    maxHeight: 12
+    travel: 0
+    arcHeight: 0
+  spawn: {x: 0, y: 0.055}
+  chamber: {fileID: 21300000, guid: 6232688d21c5e614eb817d69f64f7b97, type: 3}
+  gate: {fileID: 21300000, guid: 7b543b878883b67458f392af6fc1fbb9, type: 3}
+  cache: {fileID: 21300000, guid: 201e9118e3314b54e9d275a9a7ff3369, type: 3}
+  openCache: {fileID: 21300000, guid: 6ff67bf32481ff14cbe81ab2cd64c575, type: 3}
+  idle: {fileID: 21300000, guid: 3d9aaf5159b8b364e9d63d43e1cc0b5b, type: 3}
+  stride: {fileID: 21300000, guid: 42690d5d75556a94f889466194e4bcc9, type: 3}
+  brace: {fileID: 21300000, guid: c8b915d02ebede14c84303e74491c2a4, type: 3}
+  awaken: {fileID: 21300000, guid: a67e58a319cfb6a4cb5b9135c6626b1c, type: 3}
+  landing: {fileID: 21300000, guid: 4e0ad338a244efd45b542ac375c36286, type: 3}
+  defeated: {fileID: 21300000, guid: 312d6ed757ba698498a715cfbc6db0b0, type: 3}
+  arrival: {fileID: 8300000, guid: 8316b00cdcef66f408d6f3ccd9a41b10, type: 3}
+  phaseCue: {fileID: 8300000, guid: 93834296fc1140047804b9bbaa5b6d2a, type: 3}
+  defeatCue: {fileID: 8300000, guid: 9f43298111089344a8607932ca0cd349, type: 3}
+  music: {fileID: 8300000, guid: f366efd20000ea34ca5005dbb2ef6d7b, type: 3}
+  secondPhase: 0.65
+  thirdPhase: 0.3
+  intro: 2.65
+  repeatIntro: 0.9
+  phasePause: 0.85
+  defeatPause: 1.2
+  minPositioning: 0.24
+  speed: 3.55
+  edgeMargin: 1.6
+  frostResistance: 0.55

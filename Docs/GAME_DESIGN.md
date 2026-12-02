@@ -674,15 +674,9 @@ Visual identity:
 - Intimidating silhouette.
 - Original dark fantasy design.
 
-Potential attack patterns:
+The Warden opens with Hammer Sweep, Ground Rupture, and Executioner’s Charge. Broken Shackles begins at 65% health and adds Leaping Execution and Chain Lash. The Last Execution begins at 30% and adds Prison Collapse. Movement and recovery change across phases while the warning windows remain consistent.
 
-1. Horizontal charging attack.
-2. Heavy downward weapon slam.
-3. Ground shockwave.
-4. Sweeping melee attack.
-5. Jumping or repositioning attack if appropriate.
-
-At lower health, the Warden may enter a more aggressive phase with altered attack timing or combinations.
+Every Forgotten Prison route leads to the Warden’s Chamber. After defeating the Warden, claim the cache and interact with the descent seal to complete the run. See [the Warden guide](WARDEN.md) for the current attack timings, counterplay, and rewards.
 
 The boss must remain fair and learnable.
 

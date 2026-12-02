@@ -13,20 +13,26 @@ namespace Ashbound.Enemies
         private Vector2 area, motion;
         private float activates, activeUntil, expires, nextDamage;
         private int terrain;
-        private bool circle, struck, began, lingeringArt;
+        private bool circle, struck, began, lingeringArt, followOwner;
+        private Vector2 ownerOffset;
+        private SpriteRenderer fallingDebris;
+        private float fallDuration;
+        public Vector2 Area => area;
+        public bool DebugBounds { get; set; }
         public bool Warning => !began;
         public EnemyAttack Attack => attack;
 
         public static EnemyHazard Place(EnemyAttack attack, CombatHealth source, CombatHealth target,
-            CombatFeedback feedback, Vector2 center, Vector2 motion, bool circle)
+            CombatFeedback feedback, Vector2 center, Vector2 motion, bool circle, Transform parent = null,
+            float? warning = null, bool follow = false, Sprite debris = null)
         {
-            var field = Instantiate(attack.hazard, center, Quaternion.identity, feedback.TransientRoot);
-            field.Configure(attack, source, target, feedback, motion, circle);
+            var field = Instantiate(attack.hazard, center, Quaternion.identity, parent != null ? parent : feedback.TransientRoot);
+            field.Configure(attack, source, target, feedback, motion, circle, warning, follow, debris);
             return field;
         }
 
         private void Configure(EnemyAttack data, CombatHealth owner, CombatHealth victim,
-            CombatFeedback effects, Vector2 velocity, bool circular)
+            CombatFeedback effects, Vector2 velocity, bool circular, float? warning, bool follow, Sprite debris)
         {
             source = owner;
             target = victim;
@@ -36,13 +42,24 @@ namespace Ashbound.Enemies
             motion = velocity;
             art.flipX = motion.x < 0f;
             circle = circular;
+            followOwner = follow;
+            ownerOffset = (Vector2)(transform.position - source.transform.position);
             area = data.area;
             terrain = LayerMask.GetMask("AshboundTerrain");
-            activates = Time.time + data.warning;
+            activates = Time.time + (warning ?? data.warning);
             activeUntil = activates + data.active;
             expires = activeUntil + data.linger;
             nextDamage = activates;
             Paint(data.warningSprite, 0.67f);
+            if (debris == null) return;
+            var fragment = new GameObject("Falling masonry");
+            fragment.transform.SetParent(transform, false);
+            fallingDebris = fragment.AddComponent<SpriteRenderer>();
+            fallingDebris.sharedMaterial = art.sharedMaterial;
+            fallingDebris.sortingOrder = art.sortingOrder + 1;
+            fallingDebris.sprite = debris;
+            fallingDebris.enabled = false;
+            fallDuration = Mathf.Min(0.43f, warning ?? data.warning);
         }
 
         private void Paint(Sprite sprite, float alpha)
@@ -68,12 +85,20 @@ namespace Ashbound.Enemies
                 Color tint = art.color;
                 tint.a = 0.63f + Mathf.Sin(Time.time * 12f) * 0.18f;
                 art.color = tint;
+                if (fallingDebris != null && Time.time >= activates - fallDuration)
+                {
+                    fallingDebris.enabled = true;
+                    float remaining = (activates - Time.time) / fallDuration;
+                    fallingDebris.transform.localPosition = Vector3.up * (remaining * (7f + 3f * remaining));
+                }
                 return;
             }
 
+            if (followOwner) transform.position = (Vector2)source.transform.position + ownerOffset;
             if (!began)
             {
                 began = true;
+                if (fallingDebris != null) fallingDebris.enabled = false;
                 Paint(attack.impactSprite, 0.84f);
                 feedback.Play(attack.impactCue, 1f, 0.62f);
             }
@@ -112,6 +137,14 @@ namespace Ashbound.Enemies
             }
             transform.position = next;
             return true;
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (!DebugBounds) return;
+            Gizmos.color = Warning ? Color.yellow : Color.red;
+            if (circle) Gizmos.DrawWireSphere(transform.position, area.x * 0.5f);
+            else Gizmos.DrawWireCube(transform.position, area);
         }
 
         private bool OverlapsTarget()

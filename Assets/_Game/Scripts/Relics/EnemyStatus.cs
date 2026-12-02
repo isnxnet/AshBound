@@ -21,6 +21,7 @@ namespace Ashbound.Relics
             status = target.gameObject.AddComponent<EnemyStatus>();
             if (target.TryGetComponent<PrisonGuard>(out var guard)) guard.Status = status;
             if (target.TryGetComponent<EnemyActor>(out var actor)) actor.Status = status;
+            if (target.TryGetComponent<WardenBoss>(out var warden)) warden.Status = status;
             return status;
         }
 

@@ -27,6 +27,7 @@ namespace Ashbound.Enemies
     public static class EnemyIdentity
     {
         public static bool IsEnemy(CombatHealth health) => health != null &&
-            (health.TryGetComponent<EnemyActor>(out _) || health.TryGetComponent<PrisonGuard>(out _));
+            (health.TryGetComponent<EnemyActor>(out _) || health.TryGetComponent<PrisonGuard>(out _) ||
+             health.TryGetComponent<WardenBoss>(out _));
     }
 }

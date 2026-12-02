@@ -13,34 +13,34 @@ MonoBehaviour:
   m_Name: 10 Seal
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
   kind: 4
-  title: The Lower Seal
-  size: {x: 27, y: 13}
-  startingPosition: {x: 0, y: 0.06}
+  title: "The Warden\u2019s Chamber"
+  size: {x: 38, y: 13}
+  startingPosition: {x: -7.5, y: 0.055}
   sockets:
   - side: 0
-    position: {x: -12.15, y: 0.055}
-    arrival: {x: -11.5, y: 0.055}
+    position: {x: -17.4, y: 0.055}
+    arrival: {x: -15.8, y: 0.055}
   - side: 1
-    position: {x: 12.15, y: 0.055}
-    arrival: {x: 11.5, y: 0.055}
+    position: {x: 17.4, y: 0.055}
+    arrival: {x: 15.8, y: 0.055}
   - side: 2
-    position: {x: -10.1, y: 3.305}
-    arrival: {x: -10.1, y: 3.305}
+    position: {x: -12.8, y: 0.055}
+    arrival: {x: -11.7, y: 0.055}
   - side: 3
-    position: {x: -2.9499998, y: 0.055}
-    arrival: {x: -2.9499998, y: 0.055}
-  platforms:
-  - center: {x: 7.6000004, y: 2.3359375}
-    size: {x: 3.0000005, y: 0.328125}
-  upperRoute:
-  - center: {x: -5.85, y: 1.4359375}
-    size: {x: 2.9000006, y: 0.328125}
-  - center: {x: -10.15, y: 3.0859375}
-    size: {x: 3.0999994, y: 0.328125}
+    position: {x: 12.8, y: 0.055}
+    arrival: {x: 11.7, y: 0.055}
+  platforms: []
+  upperRoute: []
   guards: []
-  reward: {x: 3, y: 0.055}
+  encounters: []
+  reward: {x: 1.5, y: 0.055}
   lanterns:
-  - {x: 0.8, y: 1.19}
-  - {x: 5.2, y: 1.19}
+  - {x: -14.6, y: 2.8}
+  - {x: -7.4, y: 3.4}
+  - {x: 7.4, y: 3.4}
+  - {x: 14.6, y: 2.8}
   healing: 0
-  marks: 0
+  marks: 6
+  bonusLoot: {fileID: 0}
+  warden: {fileID: 11400000, guid: 4500d55a85330c3438c1fda87835333b, type: 2}
+  completionSeal: {x: 10, y: 0.055}

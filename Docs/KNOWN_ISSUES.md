@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## The Warden
+
+- Scripted tests use assisted positioning and, for the full-health clears, player damage immunity. Hands-on keyboard and controller runs still need to judge difficulty, weapon balance, fight length, telegraph readability, and the sound mix.
+- The Warden has a single armored hurtbox and authored poses. Further animation polish and accessibility tuning are part of the presentation pass.
+
 ## Enemy roster and encounters
 
 - Formation tests verify spawn safety, gates, and rewards. Scripted floor clears verify weapon reach and completion. Difficulty, target priority, and audio readability still need hands-on runs across several mixed floors.
@@ -33,7 +38,6 @@
 
 ## Dungeon prototype
 
-- The Lower Seal is the temporary floor objective. The Warden, additional enemy types, and permanent progression are scheduled for later milestones.
 - Room and reward state lasts for the current run. Seed replay reconstructs the layout and starts with a fresh player and encounters. Mid-run save and resume are pending.
 - The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it. The art uses provisional dungeon props and the existing prison backdrop.
 - Scripted traversal exercises gates, stairs, encounters, and end states. Run duration, route balance, audio, and physical controller input still need hands-on playtesting across several floors.
@@ -45,7 +49,7 @@
 | Launch and menus | Build and verify the Version 0.1 release executable, main menu, and entry into a new run. |
 | Movement and combat | Playtest and tune all three weapons and relic combinations across complete runs. |
 | Dungeon and rewards | Tune Forgotten Prison layouts, relic frequency, and chest rewards through complete playtests. |
-| Enemies and end states | Playtest mixed encounters and add the Warden. Validate full-run victory, defeat, summaries, and replay. |
+| Enemies and end states | Assess mixed encounters and the Warden in unassisted runs, including the victory and defeat screens. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
 | Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |
 | Validation and records | Test the full release and maintain the documentation and asset records as features and assets are added. |

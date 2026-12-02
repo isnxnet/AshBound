@@ -56,6 +56,12 @@ Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView
 
 `CombatHealth` publishes a damage receipt to the owner after resolving each accepted strike. `RelicInventory` subscribes to these receipts and accepted dashes. Per-attack tokens limit effects to one activation, while the damage kind defines allowed chains. `EnemyStatus` owns a single burn and frost clock per target. `RunRewards` reserves unique relics by seed and keeps pending loot in room state. See [relics and synergies](RELICS.md).
 
+### Warden encounter
+
+The terminal room references a `WardenDefinition` with its kinematic boss prefab and six attack assets. `WardenBoss` accepts the normal health and relic receipts, chooses moves by range and cooldown, and owns phase transitions. `WardenMoves` locks the geometry at telegraph time and spawns shared `EnemyHazard` fields beneath a boss-owned effects root. The scripted charge and leap run in fixed time. Phase transitions and death clear hostile fields immediately.
+
+`DungeonRun` keeps the terminal room locked, temporarily focuses the camera for the introduction, then restores player control before starting combat. The room state gates the cache and a separate completion seal. `WardenHud` is visual only. The developer scene uses the same room and encounter assets. See [the Warden guide](WARDEN.md).
+
 ### Mixed enemies
 
 `RoomEncounter` selects compatible encounter assets, registers both controllers, and counts deaths from the existing health component. New enemy actors use distinct attack assets with shared swept projectile collision and warning/active/hazard phases. Short pressure reservations prevent simultaneous major fields. See [enemy architecture and encounter authoring](ENEMIES.md).

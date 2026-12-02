@@ -190,8 +190,8 @@ namespace Ashbound.Tests
                 yield return Advance();
                 ClearEncounter();
             }
-            run.player.GetComponent<PlayerMotor>().ResetAt(run.Current.Template.reward);
-            Assert.That(run.Interact(), Is.True);
+            foreach (var relic in run.relicCatalog.entries) Assert.That(run.Relics.Acquire(relic), Is.True);
+            yield return WardenRunFlow.ClaimVictory(run);
             Assert.That(run.Completed, Is.True);
             Assert.That(run.ReturnToHall(), Is.True);
             yield return BindHall();

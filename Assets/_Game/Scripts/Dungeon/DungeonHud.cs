@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Ashbound.Relics;
+using Ashbound.Enemies;
 using Ashbound.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,7 @@ namespace Ashbound.Dungeon
     {
         public DungeonRun run;
         private GUIStyle title, text, muted, glyph, center, button, input, pickupDescription;
+        private readonly WardenHud wardenHud = new();
         private bool expanded;
         private bool debug;
         private bool inspectRelics;
@@ -49,13 +51,14 @@ namespace Ashbound.Dungeon
             GUI.Label(new Rect(36, 56, 208, 24), $"Health  {run.player.Current} / {run.player.maximum}     Marks  {run.Marks}", text);
             for (int i = 0; i < run.player.maximum; i++)
                 Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
-            string status = run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
-                run.Current.Kind == RoomKind.Start ? "Find the lower seal" : "";
+            string status = run.Warden != null ? "" : run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
+                run.Current.Kind == RoomKind.Start ? "Find the Warden" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
             for (int slot = 0; slot < 2; slot++)
                 DrawWeaponSlot(new Rect(22 + slot * 180, 122, 175, 37), slot);
 
             DrawMap(new Rect(width - (expanded ? 385 : 249), 20, expanded ? 363 : 227, expanded ? 302 : 181));
+            if (!run.Ended) wardenHud.Draw(run.Warden, width, height);
 
             if (!run.Ended) DrawRelicStrip();
             Fill(new Rect(22, height - 56, 838, 36), Panel);
@@ -108,11 +111,13 @@ namespace Ashbound.Dungeon
                 Fill(box, Panel);
                 Fill(new Rect(box.x, box.y, box.width, 2), Brass);
                 GUI.Label(new Rect(box.x + 28, box.y + 24, 410, 44),
-                    run.Completed ? "Dungeon completed" : "You died", title);
+                    run.Completed ? "Victory  ·  The Warden defeated" : "You died", title);
                 string duration = TimeSpan.FromSeconds(run.Elapsed).ToString(@"mm\:ss");
                 GUI.Label(new Rect(box.x + 28, box.y + 77, 410, 28),
                     $"{run.EncountersCleared} encounters   ·   {run.Marks} marks   ·   {duration}", text);
-                GUI.Label(new Rect(box.x + 28, box.y + 109, 410, 24), $"Seed {run.Graph.Seed}", muted);
+                string details = run.Completed ? $"Warden {TimeSpan.FromSeconds(run.Warden.FightDuration):mm\\:ss}   ·   Relics {run.RelicsAtVictory}   ·   Seed {run.Graph.Seed}" :
+                    $"Seed {run.Graph.Seed}";
+                GUI.Label(new Rect(box.x + 28, box.y + 109, 410, 24), details, muted);
                 if (GUI.Button(new Rect(box.x + 28, box.y + 149, 147, 37), "Return to Hall", button)) run.ReturnToHall();
                 if (GUI.Button(new Rect(box.x + 184, box.y + 149, 121, 37), "Quick restart", button)) run.Restart();
                 if (GUI.Button(new Rect(box.x + 313, box.y + 149, 117, 37), "Replay seed", button)) run.Restart(run.Graph.Seed);
@@ -246,7 +251,7 @@ namespace Ashbound.Dungeon
                 string mark = known ? room.Kind switch
                 {
                     RoomKind.Start => "S", RoomKind.Treasure => "◆", RoomKind.Rest => "+",
-                    RoomKind.Final => "F", _ => state.Cleared ? "·" : "!"
+                    RoomKind.Final => state.Cleared ? "✓" : "W", _ => state.Cleared ? "·" : "!"
                 } : "?";
                 GUI.Label(bounds, mark, glyph);
             }

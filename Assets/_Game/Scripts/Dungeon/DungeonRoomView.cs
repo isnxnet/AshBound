@@ -35,7 +35,7 @@ namespace Ashbound.Dungeon
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
         private readonly List<Door> doors = new();
-        private SpriteRenderer rewardArt, background;
+        private SpriteRenderer rewardArt, finalSeal, background;
         private readonly List<SpriteRenderer> torchGlows = new();
         private CourseCamera cameraRig;
         private Vector3 rewardRestingPlace;
@@ -51,7 +51,7 @@ namespace Ashbound.Dungeon
             terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
             var template = node.Template;
             float edge = template.size.x * 0.5f;
-            background = Paint("Prison bays", backdrop, new Vector2(0, 5.5f), -25);
+            background = Paint("Prison bays", template.warden != null ? template.warden.chamber : backdrop, new Vector2(0, 5.5f), -25);
             background.color = node.Kind switch
             {
                 RoomKind.Treasure => new Color(1f, 0.87f, 0.75f),
@@ -83,16 +83,21 @@ namespace Ashbound.Dungeon
                 var door = new Door(socket, destination);
                 bool vertical = socket.side is DoorSide.Up or DoorSide.Down;
                 if (destination != null || socket.side is DoorSide.Left or DoorSide.Right)
-                    door.Art = Paint($"{socket.side} gate", vertical ? hatch : gate, socket.position + Vector2.up * 1.22f, 1);
+                    door.Art = Paint($"{socket.side} gate", destination?.Template.warden != null ? destination.Template.warden.gate :
+                        vertical ? hatch : gate, socket.position + Vector2.up * 1.22f, 1);
                 doors.Add(door);
             }
 
-            bool final = node.Kind == RoomKind.Final;
-            if (final || template.HasChest)
+            if (template.HasChest || template.warden != null)
             {
-                rewardArt = Paint(final ? "Floor seal" : "Supply chest", final ? seal : chest,
-                    template.reward + Vector2.up * (final ? 1.48f : 0.51f), 2);
+                rewardArt = Paint(template.warden != null ? "Warden cache" : "Supply chest", template.warden != null ? template.warden.cache : chest,
+                    template.reward + Vector2.up * 0.51f, 2);
                 rewardRestingPlace = rewardArt.transform.localPosition;
+            }
+            if (template.warden != null)
+            {
+                finalSeal = Paint("Descent seal", seal, template.completionSeal + Vector2.up * 1.48f, 2);
+                finalSeal.enabled = false;
             }
             GuardRoot = new GameObject("Encounter guards").transform;
             GuardRoot.SetParent(transform, false);
@@ -103,7 +108,7 @@ namespace Ashbound.Dungeon
         {
             foreach (var door in doors)
             {
-                door.Locked = state.Locked && door.Destination != null;
+                door.Locked = (state.Locked || Node.Template.warden != null) && door.Destination != null;
                 door.Discovered = state.Visited && door.Destination != null;
                 if (door.Art == null) continue;
                 door.Art.color = door.Destination == null ? new Color(0.27f, 0.26f, 0.33f) :
@@ -111,9 +116,9 @@ namespace Ashbound.Dungeon
             }
             if (rewardArt != null)
             {
-                rewardArt.enabled = Node.Kind != RoomKind.Combat || state.Cleared;
-                if (Node.Kind != RoomKind.Final && state.RewardCollected && openChest != null)
-                    rewardArt.sprite = openChest;
+                rewardArt.enabled = Node.Template.warden != null ? state.BossRewardReady : Node.Kind != RoomKind.Combat || state.Cleared;
+                if (state.RewardCollected)
+                    rewardArt.sprite = Node.Template.warden != null ? Node.Template.warden.openCache : openChest != null ? openChest : chest;
             }
             if (state.DroppedWeapon == null)
             {
@@ -125,6 +130,7 @@ namespace Ashbound.Dungeon
                     pickup = Instantiate(pickupPrefab, PickupPosition, Quaternion.identity, transform);
                 pickup.Show(state.DroppedWeapon);
             }
+            if (finalSeal != null) finalSeal.enabled = state.RewardCollected && state.AvailableRelic == null;
             ShowRelic(state.AvailableRelic);
         }
 

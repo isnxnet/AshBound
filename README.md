@@ -14,7 +14,7 @@ Watch for weapon poses and warning shapes in mixed encounters. Jump over the Sen
 
 Bind discovered relics with **E**. Press **I** to inspect your bound relics. The optional Vault contains a relic and a weapon. [Relic guide](Docs/RELICS.md)
 
-Launch `Builds/Dungeon/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/DungeonRun.unity` in Unity 6000.6.11f1. Explore the Forgotten Prison and open the Lower Seal to finish. Press **E** by a gate, supply chest, or seal. Defeat the guards to unlock a combat room, then collect its cache. Press **Tab** to expand the minimap or **R** to start a fresh run.
+Follow the minimap’s **W** to the Warden’s Chamber. Defeat the Warden, open the cache, bind its relic if one drops, and use **E** at the descent seal to finish the run. Press **Tab** to expand the minimap or **R** to restart. In Unity, **Ashbound → Open Warden Lab** opens the dedicated test scene. [Warden guide](Docs/WARDEN.md)
 
 Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit.
 

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359edb18521bc4b41954400f8bed89c8, type: 3}
+  m_Name: Rupture
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyAttack
+  kind: 2
+  damage: 1
+  knockback: 5.5
+  minRange: 0
+  range: 12
+  anticipation: 0.7
+  active: 0.92
+  recovery: 0.75
+  cooldown: 2.2
+  armoredWindup: 0
+  speed: 10
+  radius: 0.12
+  lifetime: 1.1
+  gravity: 0
+  warning: 0
+  linger: 0
+  tick: 0.7
+  area: {x: 1.55, y: 0.83}
+  accent: {r: 1, g: 0.52, b: 0.28, a: 1}
+  projectileSprite: {fileID: 0}
+  warningSprite: {fileID: 21300000, guid: 0fcc5753dce1d4645a838dd56f4165ec, type: 3}
+  impactSprite: {fileID: 21300000, guid: 68589099447681c469c34add43581650, type: 3}
+  lingerSprite: {fileID: 0}
+  preparationPose: {fileID: 21300000, guid: b1a9a62a147929346b724dc734fac315, type: 3}
+  executionPose: {fileID: 21300000, guid: 7f627b585ff8e264b81a42859e6fbf59, type: 3}
+  projectile: {fileID: 0}
+  hazard: {fileID: 3270464590786084879, guid: 60133d5d862b9cc43a31391de9f6f521, type: 3}
+  prepareCue: {fileID: 8300000, guid: 30bb6e662bf7de64ab771b611d08fe02, type: 3}
+  releaseCue: {fileID: 8300000, guid: 30bb6e662bf7de64ab771b611d08fe02, type: 3}
+  impactCue: {fileID: 8300000, guid: 30bb6e662bf7de64ab771b611d08fe02, type: 3}

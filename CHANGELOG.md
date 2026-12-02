@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the Warden’s three-phase fight, six attacks, dedicated chamber, original art and audio, and a standalone developer arena.
+- Added the Warden cache and descent seal, a boss health bar, and fight statistics on the victory screen.
+
 - Restored Sanctuary Hall as the Editor's default gameplay entry and kept the working scene open when regenerating Enemy Lab.
 
 - Added the Bone Archer, Iron Sentinel, Ash Bomber, Hollow Bat, and Cursed Acolyte alongside the Prison Guard.

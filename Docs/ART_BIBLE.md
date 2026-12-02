@@ -1,5 +1,9 @@
 # Art bible
 
+## The Warden
+
+The Warden is an iron-armored jailer with a barred ember visor, brass rivets, torn cloth, and a prison hammer. A consistent foot pivot keeps its original 32-PPU poses grounded; aim and silhouette change before each committed attack. Red charge lanes, violet landing marks, and amber chain reach follow the authored damage footprints. The chamber’s muted Gothic bays, candlelight, and hanging chains keep the warning shapes readable against the floor.
+
 ## Sanctuary Hall
 
 Warm torch pools, tall stone arches, and brass fixtures distinguish the safe hub from the cooler prison. The character pedestal, timber weapon rack, and broad brass-marked gate remain distinct at gameplay zoom. These props use the existing 32-pixel density.

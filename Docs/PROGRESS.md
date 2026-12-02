@@ -24,7 +24,7 @@ See the [test report](TEST_REPORT.md) for verification and [known issues](KNOWN_
 
 ## Procedural dungeon
 
-`DungeonRun` draws on ten Forgotten Prison room templates to generate floors of eight to eleven rooms. Horizontal gates and upper and lower hatches lead to authored arrivals. Guards lock rooms until defeated. Backtracking preserves health, marks, cleared encounters, and collected supplies. The minimap reveals the current room and its neighbors as the player explores. The Lower Seal ends a run. Completion and death offer new runs, seed replay, and specific seed entry.
+`DungeonRun` draws on ten Forgotten Prison room templates to generate floors of eight to eleven rooms. Horizontal gates and upper and lower hatches lead to authored arrivals. Guards lock rooms until defeated. Backtracking preserves health, marks, cleared encounters, and collected supplies. The minimap reveals the current room and its neighbors as the player explores. The Warden’s Chamber ends the floor. Completion and death offer new runs, seed replay, and specific seed entry.
 
 The dungeon scene and guard prefab use the current arena's player, camera, enemy animations, and feedback. The original movement and combat development scenes remain available. See [room authoring](DUNGEON_ROOMS.md) and the [test report](TEST_REPORT.md).
 
@@ -61,3 +61,7 @@ All 65 Unity tests passed. The Windows x64 build passed startup. See the [test r
 ## Sanctuary startup fix
 
 Unity now opens Sanctuary Hall when initialization finds the project's untouched sample scene. The enemy setup restores the working scene after generating the test arena. The Ashbound menu can open the Hall directly.
+
+## Milestone 7 Warden encounter
+
+The terminal chamber retains its template identity and now contains a three-phase Warden, six original attacks, a boss health bar, original art and audio, and a reward cache. The descent seal ends the run after the reward is claimed. The developer lab loads the production assets with weapon, relic, phase, and attack controls. The standalone build continues to open in Sanctuary Hall. See [the Warden guide](WARDEN.md) and [the test report](TEST_REPORT.md).

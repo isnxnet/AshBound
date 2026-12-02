@@ -357,6 +357,7 @@ namespace Ashbound.Tests
             while (run.Current.Kind != RoomKind.Final)
             {
                 yield return Move(run.Current.Neighbors.Values.Single(node => node.Id == run.Current.Id + 1));
+                if (run.Current.Kind == RoomKind.Final) break;
                 run.player.GetComponent<PlayerControls>().enabled = false;
                 foreach (var guard in run.View.GuardRoot.GetComponentsInChildren<CombatHealth>())
                 {
@@ -388,8 +389,7 @@ namespace Ashbound.Tests
             }
             Assert.That(run.Relics.Items, Is.Not.Empty);
             TestContext.Progress.WriteLine($"{style} on seed {layout.Seed}, relics {run.Relics.Items.Count}, encounters {run.EncountersCleared}.");
-            motor.ResetAt(run.Current.Template.reward);
-            Assert.That(run.Interact(), Is.True);
+            yield return WardenRunFlow.ClaimVictory(run);
             Assert.That(run.Completed, Is.True);
             Assert.That(run.Relics.Items, Is.Empty);
             Assert.That(run.EncountersCleared, Is.GreaterThanOrEqualTo(4));

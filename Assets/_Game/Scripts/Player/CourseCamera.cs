@@ -17,6 +17,7 @@ namespace Ashbound.Player
 
         [SerializeField, Range(0f, 1f)] private float shakeIntensity = 1f;
         public Vector2 Center => center;
+        public Vector2? Focus { get; set; }
 
         private Vector2 center;
         private float velocityX;
@@ -54,7 +55,7 @@ namespace Ashbound.Player
             float targetLookAhead = player.MoveInput * lookAheadDistance;
             lookAheadX = Mathf.SmoothDamp(lookAheadX, targetLookAhead, ref lookAheadVelocity, lookAheadSmoothTime, Mathf.Infinity, dt);
 
-            Vector2 target = TargetCenter((Vector2)player.transform.position + new Vector2(lookAheadX, 0f));
+            Vector2 target = TargetCenter(Focus ?? ((Vector2)player.transform.position + new Vector2(lookAheadX, 0f)));
             center.x = Mathf.SmoothDamp(center.x, target.x, ref velocityX, followTime, Mathf.Infinity, dt);
             center.y = Mathf.SmoothDamp(center.y, target.y, ref velocityY, verticalFollowTime, Mathf.Infinity, dt);
             ApplyCenter(dt);
@@ -64,7 +65,7 @@ namespace Ashbound.Player
         {
             lookAheadX = 0f;
             lookAheadVelocity = 0f;
-            center = TargetCenter(player.Position);
+            center = TargetCenter(Focus ?? player.Position);
             velocityX = 0f;
             velocityY = 0f;
             impulseOffset = Vector2.zero;

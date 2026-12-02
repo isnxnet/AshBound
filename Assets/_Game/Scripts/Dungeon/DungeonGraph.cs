@@ -77,6 +77,7 @@ namespace Ashbound.Dungeon
         public EncounterDefinition Encounter { get; internal set; }
         public int EnemiesRemaining { get; internal set; }
         public bool RewardCollected { get; internal set; }
+        public bool BossRewardReady { get; internal set; }
         public ChestReward Bonus { get; internal set; }
         public WeaponDefinition DroppedWeapon { get; internal set; }
         public RelicDefinition GeneratedRelic { get; internal set; }

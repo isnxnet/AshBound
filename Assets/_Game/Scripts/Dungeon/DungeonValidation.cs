@@ -112,6 +112,15 @@ namespace Ashbound.Dungeon
                 }
             }
             Check(Standing(template.reward, 1.5f), "Reward or finish point needs floor and headroom.");
+            if (template.kind == RoomKind.Final)
+            {
+                Check(template.warden != null && template.warden.prefab != null, "Final room needs the Warden prefab.");
+                Check(Standing(template.warden.spawn, 4f) && Standing(template.completionSeal, 2f), "Warden and seal need clear floor.");
+                Check(Mathf.Abs(template.completionSeal.x - template.reward.x) >= 4f, "Separate the reward and exit.");
+                Check(template.size.x >= 35f && terrain.Length == 0, "The Warden needs a wide, uninterrupted arena.");
+                foreach (var socket in template.sockets)
+                    Check(Mathf.Abs(socket.arrival.x - template.warden.spawn.x) >= 7f, "Warden spawn is too close to an arrival.");
+            }
             if (template.kind == RoomKind.Start)
                 Check(Standing(template.startingPosition, 1.5f), "Starting point needs floor and headroom.");
 

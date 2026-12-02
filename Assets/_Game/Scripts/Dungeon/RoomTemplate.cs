@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Ashbound.Enemies;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -37,6 +38,8 @@ namespace Ashbound.Dungeon
         [Min(0)] public int healing;
         [Min(0)] public int marks;
         public LootTable bonusLoot;
+        public WardenDefinition warden;
+        public Vector2 completionSeal;
 
         public bool HasChest => healing > 0 || marks > 0 || bonusLoot != null;
         public bool Supports(DoorSide side) => Array.Exists(sockets, socket => socket.side == side);

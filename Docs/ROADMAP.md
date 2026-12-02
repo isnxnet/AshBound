@@ -13,7 +13,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 | 4.5. Gameplay refinement | Improve input, guard reactions, room pacing, loot feedback, camera, atmosphere, and interface readability across the existing build. |
 | 5. Relics and synergies | Add eight run passives, seeded relic drops, a relic HUD, and bounded combat effects. |
 | 6. Enemies and encounters | Integrate the six enemy types, readable attack patterns, and seeded mixed encounters. |
-| The Warden | Build the Forgotten Prison boss and validate the full floor end state. |
+| 7. The Warden | Fight a three-phase Warden in the terminal chamber, claim its cache, and complete the floor through the descent seal. |
 | Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
 | Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
@@ -21,7 +21,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 
 ## Next playtest
 
-Play complete floors and record how route choice, elevated fights, and healing affect the run. The guard gallery remains available for isolated combat tuning.
+Play complete floors and record how route choice, elevated fights, healing, and early equipment affect the Warden fight. The Enemy Lab and Warden Lab support isolated combat tuning.
 
 ## After Version 0.1
 

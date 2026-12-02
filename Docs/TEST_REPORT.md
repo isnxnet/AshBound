@@ -1,5 +1,35 @@
 # Test report
 
+## Milestone 7 Warden encounter
+
+### Unity tests
+
+Unity 6000.6.11f1 compiled the Warden integration with zero script warnings or errors. All **11 Edit Mode and 63 Play Mode tests passed**.
+
+| Check | Executed coverage |
+| --- | --- |
+| Assets and routing | Validated serialized attacks, the Hall-first build, Warden Lab exclusion, and 1,000 seeded floors. |
+| Attacks and counterplay | Timed all six telegraphs and their matching single hits. Verified a committed charge stops at the wall, both shockwaves travel outward, leap and debris warnings stay fixed, a grounded player can reach a safe collapse gap, and jumping clears the chain. |
+| Phases and damage | Tested both thresholds, a direct skip to Phase III, hit immunity, and immediate cleanup of pending damage on phase change or death. |
+| Relics and weapon builds | Used all three weapons against the full-health boss. Verified burn, Frozen Clock, Iron Soul, Mirror fragment exclusion, and one legitimate Blood Bloom reward. |
+| Dungeon lifecycle | Verified the entrance lock, one-time cache, guaranteed unowned relic, depleted-pool mark fallback, separate descent seal, Hall return on victory or death, and reset on a new run. |
+
+### Live Game View
+
+Entered from Sanctuary Hall on seed `-357305615` and followed the ordinary room gates to the boss. A script pre-cleared the ordinary encounters, captured the introduction and Prison Collapse, then resolved boss defeat and used the regular cache, relic, descent, and return interactions. The first capture showed the introduction banner against the silhouette. The revised version places the title above it. Screenshots are available locally as `Logs/Ashbound-Warden-Intro.png`, `Logs/Ashbound-Warden-Collapse.png`, and `Logs/Ashbound-Warden-Victory.png`.
+
+### Scripted build checks
+
+All three weapons defeated the full-health Warden without relics in the Play Mode suite. The aim and attacks used the normal combat pipeline. Scripts assisted movement positioning and protected the player from damage. A separate live Lab check started at 30 boss health and cleared the final phase with three-relic builds for Straight Sword, Greatsword, and Magic Staff. An eight-relic Magic Staff build cleared the same check. These runs verified normal melee and projectile damage, secondary burn, and Phantom Blade procs. They leave hands-on assessment of difficulty, audio, timing, and the 2–4 minute fight target open.
+
+### Editor performance
+
+A 600-frame Editor recording covered Prison Collapse with an eight-relic development build. Over 599 analyzed frames, the median CPU frame time was 3.09 ms, the 95th percentile was 3.54 ms, and the maximum was 6.61 ms. No analyzed frame exceeded the 16.67 ms target. This was a short Editor sample of one attack.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 with 147,960,175 reported output bytes. The seven-second native smoke test initialized Direct3D 12 and the Input System and stayed running. The build uses Sanctuary Hall and the dungeon, with Warden Lab available in the Editor.
+
 ## Sanctuary startup fix
 
 Unity 6000.6.11f1 compiled with zero script errors and warnings. All 10 Edit Mode tests and all four targeted Sanctuary Hall Play Mode tests passed, including starting loadout transfer and return to the Hall after death and completion.

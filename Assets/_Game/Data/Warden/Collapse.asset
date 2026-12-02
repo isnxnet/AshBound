@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359edb18521bc4b41954400f8bed89c8, type: 3}
+  m_Name: Collapse
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyAttack
+  kind: 6
+  damage: 2
+  knockback: 7.75
+  minRange: 0
+  range: 40
+  anticipation: 1.04
+  active: 0.22
+  recovery: 0.9
+  cooldown: 4.6
+  armoredWindup: 0
+  speed: 7
+  radius: 0.12
+  lifetime: 1.1
+  gravity: 0
+  warning: 0
+  linger: 0
+  tick: 0.7
+  area: {x: 3.1, y: 4.15}
+  accent: {r: 1, g: 0.43, b: 0.34, a: 1}
+  projectileSprite: {fileID: 21300000, guid: 75a4363ff790aa2439e2b77124eb5cbc, type: 3}
+  warningSprite: {fileID: 21300000, guid: 0fcc5753dce1d4645a838dd56f4165ec, type: 3}
+  impactSprite: {fileID: 21300000, guid: 5eb19eaa82df7fb4d9f781de621cb63a, type: 3}
+  lingerSprite: {fileID: 0}
+  preparationPose: {fileID: 21300000, guid: 9c5557ba7715ee64fb952deeb0af933e, type: 3}
+  executionPose: {fileID: 21300000, guid: 0c44b99aa7cc399478b153f07a94c3d0, type: 3}
+  projectile: {fileID: 0}
+  hazard: {fileID: 3270464590786084879, guid: 60133d5d862b9cc43a31391de9f6f521, type: 3}
+  prepareCue: {fileID: 8300000, guid: 2aa3a74178991f149b68a87205323e4a, type: 3}
+  releaseCue: {fileID: 8300000, guid: 30bb6e662bf7de64ab771b611d08fe02, type: 3}
+  impactCue: {fileID: 8300000, guid: 2aa3a74178991f149b68a87205323e4a, type: 3}
