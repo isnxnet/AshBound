@@ -22,6 +22,7 @@ The user is the creative director. Own implementation, editor setup, asset prepa
 | [Relics](Docs/RELICS.md) | Passive effect authoring, loot, and synergy permissions |
 | [Enemies](Docs/ENEMIES.md) | Enemy combat, encounter authoring, and the test arena |
 | [The Warden](Docs/WARDEN.md) | Boss attacks, phase tuning, rewards, and developer arena |
+| [World progression](Docs/WORLD_PROGRESSION.md) | Level profiles, special rooms, currency, upgrades, and testing |
 | [Progress](Docs/PROGRESS.md) | Verified work and handoff |
 | [Asset manifest](Docs/ASSET_MANIFEST.md) | Origin, permitted use, and attribution |
 | [Test report](Docs/TEST_REPORT.md) | Coverage and evidence |

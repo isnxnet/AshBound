@@ -177,7 +177,7 @@ The intended gameplay loop is:
 
 The eventual full game should have approximately 25–45-minute runs.
 
-Version 0.1 should have complete runs lasting approximately 5–15 minutes.
+Version 0.1 targets approximately 25–45 minutes for a complete five-level run.
 
 The player must be able to experience a complete beginning, middle, and ending even in the first playable version.
 
@@ -676,7 +676,9 @@ Visual identity:
 
 The Warden opens with Hammer Sweep, Ground Rupture, and Executioner’s Charge. Broken Shackles begins at 65% health and adds Leaping Execution and Chain Lash. The Last Execution begins at 30% and adds Prison Collapse. Movement and recovery change across phases while the warning windows remain consistent.
 
-Every Forgotten Prison route leads to the Warden’s Chamber. After defeating the Warden, claim the cache and interact with the descent seal to complete the run. See [the Warden guide](WARDEN.md) for the current attack timings, counterplay, and rewards.
+The Forgotten Prison contains levels 1-1 through 1-5. The first four finish at an Iron Descent. The final route leads to the Warden’s Chamber. After defeating the Warden, claim the cache and interact with the descent seal to complete the run. See [the Warden guide](WARDEN.md) for the current attack timings, counterplay, and rewards.
+
+Each level has a weighted set of optional merchant, treasure, forge, or rest rooms. Prison marks buy stock and relic upgrades. Health, equipment, relics, upgrades, and marks carry forward when descending. See [world progression](WORLD_PROGRESSION.md).
 
 The boss must remain fair and learnable.
 
@@ -1590,7 +1592,7 @@ A vertical slice should demonstrate the final intended experience at a smaller s
 | Normal enemy types | 3 |
 | Bosses | 1: The Warden |
 | Merchants | 1 simple merchant if feasible |
-| Run duration | Approximately 5–15 minutes |
+| Run duration | Approximately 25–45 minutes across five levels |
 | Dungeon generation | Procedurally connected rooms |
 | Movement | Responsive platformer movement |
 | Combat | Polished directional melee and ranged combat |

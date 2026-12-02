@@ -52,6 +52,12 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView`. The run remains authoritative for the reward and opened state. `PlayerEquipment` buffers slot selection until the active attack ends, and `PrisonGuard` follows its last-known position briefly when sight breaks.
 
+### World and level progression
+
+`WorldDefinition` derives level seeds, allocates special rooms and references the active room, enemy, and reward catalogs. `LevelDefinition` sets the intended route and encounter budget. `EncounterPlanner` adapts authored formations with spawn markers filtered for terrain, entry spacing, and enemy movement. `DungeonLevelState` owns room visits, rewards, planned spawns, and special-room usage. `DungeonRun` keeps the same player, camera, feedback, and inventory while replacing the room and level state. See [world progression](WORLD_PROGRESSION.md).
+
+The run authors stock at floor generation. The station interface delegates transactions to the run, which validates ownership, currency, and availability before applying a reward. Paid uncollected weapons live in the room’s existing pickup state. A `RelicSlot` switches to the configured improved effect while preserving identity and proc timers. Iron Soul explicitly applies the health difference on upgrade.
+
 ### Run relics
 
 `CombatHealth` publishes a damage receipt to the owner after resolving each accepted strike. `RelicInventory` subscribes to these receipts and accepted dashes. Per-attack tokens limit effects to one activation, while the damage kind defines allowed chains. `EnemyStatus` owns a single burn and frost clock per target. `RunRewards` reserves unique relics by seed and keeps pending loot in room state. See [relics and synergies](RELICS.md).

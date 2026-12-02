@@ -192,10 +192,10 @@ namespace Ashbound.Tests
             yield return Until(() => (run = Object.FindAnyObjectByType<DungeonRun>()) != null && run.View != null && !run.Transitioning);
             Assert.That(run.Relics.Items, Is.Empty);
             Assert.That(run.player.maximum, Is.EqualTo(5));
-            int seed = Enumerable.Range(0, 300).First(candidate => DungeonGenerator.Generate(candidate, run.templates).Rooms[1].Template.guards.Length >= 2);
+            int seed = Enumerable.Range(0, 300).First(candidate => run.Preview(candidate).Rooms[1].Template.guards.Length >= 2);
             run.Restart(seed);
             yield return Until(() => (run = Object.FindAnyObjectByType<DungeonRun>()) != null && run.View != null &&
-                run.Graph.Seed == seed && !run.Transitioning);
+                run.RunSeed == seed && !run.Transitioning);
             var entrance = run.View.Doors.First(door => door.Available);
             run.player.GetComponent<PlayerMotor>().ResetAt(entrance.Socket.position);
             Assert.That(run.Interact(), Is.True);
@@ -222,6 +222,40 @@ namespace Ashbound.Tests
             Assert.That(guards[1].Receive(Hit(staff, DamageKind.Projectile)), Is.False);
             Assert.That(inventory.Owner.Current, Is.EqualTo(5));
             Object.Destroy(staff);
+        }
+
+        [UnityTest]
+        public IEnumerator UpgradedStaffRelicsSplitOnceAndImproveBurnAndFrost()
+        {
+            yield return OpenHall();
+            string[] ids = { "ember-heart", "fractured-mirror", "frozen-clock" };
+            foreach (var id in ids)
+            {
+                Grant(id);
+                var item = catalog.entries.Single(relic => relic.id == id);
+                Assert.That(inventory.TryUpgrade(item), Is.True);
+                Assert.That(inventory.TryUpgrade(item), Is.False);
+            }
+            inventory.ForceProcs = true;
+            var target = hall.dummy.GetComponent<CombatHealth>();
+            hall.dummy.enabled = false;
+            target.InitializeStartingHealth(30);
+            var staff = hall.weapons.Single(weapon => weapon.style == WeaponStyle.Projectile);
+            var hits = new List<DamageReceipt>();
+            inventory.Owner.DamageDealt += hits.Add;
+            var impact = target.GetComponent<Collider2D>().bounds.center;
+            var strike = new Strike(inventory.Owner, staff.damage, Vector2.zero, Vector2.right, 0f, impact,
+                weapon: staff, kind: DamageKind.Projectile, attack: new AttackToken());
+            Assert.That(target.Receive(strike), Is.True);
+            Assert.That(Object.FindObjectsByType<WeaponProjectile>().Count(bolt => bolt.Kind == DamageKind.Split), Is.EqualTo(3));
+            var status = target.GetComponent<EnemyStatus>();
+            Assert.That(status.Burning && status.MovementScale < 1f, Is.True);
+            yield return new WaitForSeconds(1.9f);
+            Assert.That(status.MovementScale, Is.LessThan(1f));
+            yield return Until(() => !status.Burning);
+            Assert.That(hits.Where(hit => hit.Strike.Kind == DamageKind.Burn).Sum(hit => hit.Strike.Damage), Is.EqualTo(2));
+            Assert.That(hits.Any(hit => hit.Strike.Kind == DamageKind.Split && hit.Target == target), Is.False);
+            Assert.That(inventory.Items.Count, Is.EqualTo(3));
         }
 
         private void Grant(string id) => Assert.That(inventory.Acquire(catalog.entries.Single(item => item.id == id)), Is.True);

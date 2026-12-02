@@ -158,7 +158,7 @@ namespace Ashbound.Tests
         {
             var selection = hall.Loadout;
             yield return EnterDungeon();
-            int firstSeed = run.Graph.Seed;
+            int firstSeed = run.RunSeed;
             Assert.That(run.EquippedWeapon, Is.SameAs(selection.Weapon));
             Assert.That(run.ReturnToHall(), Is.False);
             yield return Advance();
@@ -181,14 +181,18 @@ namespace Ashbound.Tests
             Assert.That(hall.Loadout.Weapon, Is.SameAs(selection.Weapon));
 
             yield return EnterDungeon();
-            Assert.That(run.Graph.Seed, Is.Not.EqualTo(firstSeed));
+            Assert.That(run.RunSeed, Is.Not.EqualTo(firstSeed));
             Assert.That(run.Marks, Is.Zero);
             Assert.That(run.EncountersCleared, Is.Zero);
             Assert.That(run.player.Current, Is.EqualTo(selection.Character.startingHealth));
             while (run.Current.Kind != RoomKind.Final)
             {
-                yield return Advance();
-                ClearEncounter();
+                if (run.Current.Kind == RoomKind.Exit) yield return LevelRunFlow.Descend(run);
+                else
+                {
+                    yield return Advance();
+                    ClearEncounter();
+                }
             }
             foreach (var relic in run.relicCatalog.entries) Assert.That(run.Relics.Acquire(relic), Is.True);
             yield return WardenRunFlow.ClaimVictory(run);

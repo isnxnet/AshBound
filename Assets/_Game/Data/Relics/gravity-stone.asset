@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: 1cec84fe0c450f4458655a6d831c6e55, type: 3}
   effect:
     rid: 8764639344207069289
+  upgradedEffect:
+    rid: 8764639356211691838
+  upgradeDescription: A downward hit sends a shockwave 35% wider. It hits nearby enemies and preserves normal pogo behavior.
+  upgradePrice: 37
   references:
     version: 2
     RefIds:
@@ -35,3 +39,8 @@ MonoBehaviour:
       data:
         damageFraction: 0.65
         size: {x: 4, y: 1.25}
+    - rid: 8764639356211691838
+      type: {class: GravityStoneEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        damageFraction: 0.65
+        size: {x: 5.4, y: 1.25}

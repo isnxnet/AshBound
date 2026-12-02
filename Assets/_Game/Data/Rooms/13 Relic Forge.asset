@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 13 Relic Forge
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 7
+  title: The Relic Forge
+  size: {x: 25, y: 13}
+  startingPosition: {x: -4, y: 0.055}
+  sockets:
+  - side: 0
+    position: {x: -11.25, y: 0.055}
+    arrival: {x: -10.5, y: 0.055}
+  - side: 1
+    position: {x: 11.25, y: 0.055}
+    arrival: {x: 10.5, y: 0.055}
+  - side: 2
+    position: {x: -8.4, y: 0.055}
+    arrival: {x: -8.6, y: 0.055}
+  - side: 3
+    position: {x: 8.4, y: 0.055}
+    arrival: {x: 8.6, y: 0.055}
+  platforms:
+  - center: {x: -7.45, y: 1.935}
+    size: {x: 2.8999996, y: 0.33}
+  - center: {x: 7.6499996, y: 1.885}
+    size: {x: 3.4999995, y: 0.33}
+  upperRoute: []
+  guards: []
+  encounters: []
+  reward: {x: 0.8, y: 0.055}
+  lanterns:
+  - {x: -6, y: 1.35}
+  - {x: 5, y: 2.72}
+  healing: 0
+  marks: 0
+  bonusLoot: {fileID: 0}
+  station: {fileID: 21300000, guid: 005f42a9892b2744d9f9d580080c4ca7, type: 3}
+  exhaustedStation: {fileID: 21300000, guid: 3467f804e545c6142b506b01d36f7387, type: 3}
+  entranceIcon: {fileID: 21300000, guid: d85c3de8bdf53c441be0528fff98909c, type: 3}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers: []
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

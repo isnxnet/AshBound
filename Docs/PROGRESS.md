@@ -64,4 +64,8 @@ Unity now opens Sanctuary Hall when initialization finds the project's untouched
 
 ## Milestone 7 Warden encounter
 
-The terminal chamber retains its template identity and now contains a three-phase Warden, six original attacks, a boss health bar, original art and audio, and a reward cache. The descent seal ends the run after the reward is claimed. The developer lab loads the production assets with weapon, relic, phase, and attack controls. The standalone build continues to open in Sanctuary Hall. See [the Warden guide](WARDEN.md) and [the test report](TEST_REPORT.md).
+The terminal chamber retains its template identity and contains a three-phase Warden, six original attacks, a boss health bar, original art and audio, and a reward cache. The descent seal ends the run after the reward is claimed. The developer lab loads the production assets with weapon, relic, phase, and attack controls. See [the Warden guide](WARDEN.md) and [the test report](TEST_REPORT.md).
+
+## Milestone 8 · Forgotten Prison progression
+
+The game now uses the existing Sanctuary entry for a five-level run. Each generated level has a fresh minimap, a larger combat budget, and two or three optional special rooms as configured. The player keeps health, both weapons, relics, upgrades, and currency across descents. The Warden only appears on 1-5. The optional stations add persistent merchant stock, a premium vault, one relic upgrade per forge, and one healing use per shrine. See [world progression](WORLD_PROGRESSION.md) and [test evidence](TEST_REPORT.md).

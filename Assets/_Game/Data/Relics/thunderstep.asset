@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: a3261a92e7333cc4b98fefce2742d55b, type: 3}
   effect:
     rid: 8764639344207069286
+  upgradedEffect:
+    rid: 8764639356211691843
+  upgradeDescription: Dash lightning deals 2 damage and still triggers once per dash.
+  upgradePrice: 31
   references:
     version: 2
     RefIds:
@@ -34,4 +38,9 @@ MonoBehaviour:
       type: {class: ThunderstepEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
       data:
         damage: 1
+        size: {x: 3, y: 1.6}
+    - rid: 8764639356211691843
+      type: {class: ThunderstepEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        damage: 2
         size: {x: 3, y: 1.6}

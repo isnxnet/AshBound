@@ -1,6 +1,6 @@
 # Development roadmap
 
-Version 0.1 targets one playable character, the Forgotten Prison, approximately ten room templates, three weapons, eight relics, six regular enemies, the Warden, and 5–15-minute runs on Windows. Include a simple merchant if playtesting and stability allow.
+Version 0.1 targets one playable character, the Forgotten Prison, thirteen room templates, three weapons, eight relics, six regular enemies, the Warden, and a 25–45-minute playtest target on Windows.
 
 | Milestone | Deliverable |
 | --- | --- |
@@ -14,6 +14,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 | 5. Relics and synergies | Add eight run passives, seeded relic drops, a relic HUD, and bounded combat effects. |
 | 6. Enemies and encounters | Integrate the six enemy types, readable attack patterns, and seeded mixed encounters. |
 | 7. The Warden | Fight a three-phase Warden in the terminal chamber, claim its cache, and complete the floor through the descent seal. |
+| 8. World progression | Descend through five Forgotten Prison levels, trade for supplies, upgrade relics, and face the Warden at the end. |
 | Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
 | Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
@@ -21,7 +22,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, approximately 
 
 ## Next playtest
 
-Play complete floors and record how route choice, elevated fights, healing, and early equipment affect the Warden fight. The Enemy Lab and Warden Lab support isolated combat tuning.
+Play complete five-level runs and record how route choice, shop spending, healing, and early equipment affect the Warden fight. The Enemy Lab and Warden Lab support isolated combat tuning.
 
 ## After Version 0.1
 

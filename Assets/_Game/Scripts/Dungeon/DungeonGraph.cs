@@ -6,7 +6,12 @@ using UnityEngine;
 
 namespace Ashbound.Dungeon
 {
-    public enum RoomKind { Start, Combat, Treasure, Rest, Final }
+    public enum RoomKind { Start, Combat, Treasure, Rest, Final, Exit, Merchant, Forge }
+
+    public static class RoomKinds
+    {
+        public static bool Special(this RoomKind kind) => kind is RoomKind.Merchant or RoomKind.Treasure or RoomKind.Forge or RoomKind.Rest;
+    }
     public enum DoorSide { Left, Right, Up, Down }
 
     public static class DoorSides
@@ -38,6 +43,8 @@ namespace Ashbound.Dungeon
         public Vector2Int Cell { get; }
         public RoomKind Kind { get; }
         public RoomTemplate Template { get; internal set; }
+        public bool OnMainRoute { get; internal set; }
+        public LevelDefinition Level { get; internal set; }
         public IReadOnlyDictionary<DoorSide, DungeonNode> Neighbors => neighbors;
         private readonly Dictionary<DoorSide, DungeonNode> neighbors = new();
 
@@ -62,11 +69,14 @@ namespace Ashbound.Dungeon
         public int Seed { get; }
         public IReadOnlyList<DungeonNode> Rooms { get; }
         public DungeonNode Start => Rooms[0];
+        public DungeonNode Destination { get; }
+        public LevelDefinition Level => Start.Level;
 
         internal DungeonGraph(int seed, List<DungeonNode> rooms)
         {
             Seed = seed;
             Rooms = rooms.AsReadOnly();
+            Destination = rooms.Find(room => room.Kind is RoomKind.Final or RoomKind.Exit);
         }
     }
 
@@ -75,8 +85,11 @@ namespace Ashbound.Dungeon
         public bool Visited { get; internal set; }
         public bool EncounterStarted { get; internal set; }
         public EncounterDefinition Encounter { get; internal set; }
+        public EnemySpawn[] PlannedSpawns { get; internal set; }
         public int EnemiesRemaining { get; internal set; }
         public bool RewardCollected { get; internal set; }
+        public bool StationUsed { get; internal set; }
+        public MerchantOffer[] Stock { get; internal set; } = Array.Empty<MerchantOffer>();
         public bool BossRewardReady { get; internal set; }
         public ChestReward Bonus { get; internal set; }
         public WeaponDefinition DroppedWeapon { get; internal set; }

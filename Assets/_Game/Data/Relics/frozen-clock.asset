@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: 3b1d1049e383f8f429ab92cd316d817c, type: 3}
   effect:
     rid: 8764639344207069290
+  upgradedEffect:
+    rid: 8764639356211691842
+  upgradeDescription: Critical hits slow movement for 40% longer. The Warden still resists the slow.
+  upgradePrice: 31
   references:
     version: 2
     RefIds:
@@ -34,4 +38,9 @@ MonoBehaviour:
       type: {class: FrozenClockEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
       data:
         duration: 1.7
+        movementScale: 0.64
+    - rid: 8764639356211691842
+      type: {class: FrozenClockEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        duration: 2.38
         movementScale: 0.64

@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## Five-level progression
+
+- Test runs use scripted positioning and may protect the player or clear intermediate encounters directly. Unassisted playtests still need to measure the 25–45-minute run target, late-floor pressure, store pricing, drop frequency, controller usability, and the audio mix.
+- The economy simulation assumes a player visits every combat room and special room. Actual income and purchasing vary with route choice, health, and equipment.
+
 ## The Warden
 
 - Scripted tests use assisted positioning and, for the full-health clears, player damage immunity. Hands-on keyboard and controller runs still need to judge difficulty, weapon balance, fight length, telegraph readability, and the sound mix.

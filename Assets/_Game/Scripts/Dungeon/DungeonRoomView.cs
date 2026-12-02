@@ -35,7 +35,7 @@ namespace Ashbound.Dungeon
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
         private readonly List<Door> doors = new();
-        private SpriteRenderer rewardArt, finalSeal, background;
+        private SpriteRenderer rewardArt, finalSeal, background, stationArt;
         private readonly List<SpriteRenderer> torchGlows = new();
         private CourseCamera cameraRig;
         private Vector3 rewardRestingPlace;
@@ -56,9 +56,14 @@ namespace Ashbound.Dungeon
             {
                 RoomKind.Treasure => new Color(1f, 0.87f, 0.75f),
                 RoomKind.Rest => new Color(0.83f, 0.99f, 0.94f),
+                RoomKind.Merchant => new Color(1f, 0.83f, 0.68f),
+                RoomKind.Forge => new Color(0.81f, 0.78f, 1f),
+                RoomKind.Exit => new Color(0.76f, 0.85f, 0.97f),
                 RoomKind.Final => new Color(0.79f, 0.72f, 0.85f),
                 _ => Color.white
             };
+
+            if (template.warden == null && node.Level != null) background.color *= node.Level.atmosphere;
 
             Terrain("Floor", new Vector2(0, -1), new Vector2(template.size.x, 2), true);
             Terrain("Left wall", new Vector2(-edge - 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
@@ -85,13 +90,23 @@ namespace Ashbound.Dungeon
                 if (destination != null || socket.side is DoorSide.Left or DoorSide.Right)
                     door.Art = Paint($"{socket.side} gate", destination?.Template.warden != null ? destination.Template.warden.gate :
                         vertical ? hatch : gate, socket.position + Vector2.up * 1.22f, 1);
+                if (destination?.Template.entranceIcon != null)
+                    Paint("Destination emblem", destination.Template.entranceIcon, socket.position + Vector2.up * 2.72f, 3);
                 doors.Add(door);
             }
 
-            if (template.HasChest || template.warden != null)
+            if (node.Kind is RoomKind.Merchant or RoomKind.Forge or RoomKind.Exit || (node.Kind == RoomKind.Rest && node.Level != null))
             {
-                rewardArt = Paint(template.warden != null ? "Warden cache" : "Supply chest", template.warden != null ? template.warden.cache : chest,
-                    template.reward + Vector2.up * 0.51f, 2);
+                if (template.station != null)
+                    stationArt = Paint(template.title, template.station,
+                        template.reward + Vector2.up * (template.station.bounds.extents.y - 0.02f), -1);
+            }
+            else if (template.HasChest || template.warden != null)
+            {
+                Sprite appearance = template.warden != null ? template.warden.cache :
+                    node.Kind == RoomKind.Treasure && template.station != null ? template.station : chest;
+                rewardArt = Paint(template.warden != null ? "Warden cache" : "Supply chest", appearance,
+                    template.reward + Vector2.up * (appearance.bounds.extents.y - 0.02f), 2);
                 rewardRestingPlace = rewardArt.transform.localPosition;
             }
             if (template.warden != null)
@@ -114,11 +129,14 @@ namespace Ashbound.Dungeon
                 door.Art.color = door.Destination == null ? new Color(0.27f, 0.26f, 0.33f) :
                     door.Locked ? new Color(1f, 0.47f, 0.46f) : Color.white;
             }
+            if (stationArt != null && Node.Template.exhaustedStation != null)
+                stationArt.sprite = state.StationUsed ? Node.Template.exhaustedStation : Node.Template.station;
             if (rewardArt != null)
             {
                 rewardArt.enabled = Node.Template.warden != null ? state.BossRewardReady : Node.Kind != RoomKind.Combat || state.Cleared;
                 if (state.RewardCollected)
-                    rewardArt.sprite = Node.Template.warden != null ? Node.Template.warden.openCache : openChest != null ? openChest : chest;
+                    rewardArt.sprite = Node.Template.warden != null ? Node.Template.warden.openCache : Node.Template.premiumOpen != null ?
+                        Node.Template.premiumOpen : openChest != null ? openChest : chest;
             }
             if (state.DroppedWeapon == null)
             {

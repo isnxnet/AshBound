@@ -1,6 +1,6 @@
 # The Warden of the Forgotten Prison
 
-The Forgotten Prison always ends in the Warden’s Chamber. Enter through the marked gate, survive three phases, claim the Warden’s cache, and open the descent seal. The gate behind the player stays barred until the run ends. The optional Lantern Refuge and Lockbox Vault remain available before entry.
+Level 1-5 of the Forgotten Prison always ends in the Warden’s Chamber. Enter through the marked gate, survive three phases, claim the Warden’s cache, and open the descent seal. The gate behind the player stays barred until the run ends. The level’s selected special rooms remain available before entry.
 
 ## Arena and phases
 

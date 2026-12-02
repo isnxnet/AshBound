@@ -11,19 +11,34 @@ namespace Ashbound.Dungeon
         public static void Validate(DungeonGraph graph)
         {
             var rooms = graph.Rooms;
-            Require(rooms.Count is >= 7 and <= 12, "Room count is outside the floor budget.");
+            if (graph.Level == null) Require(rooms.Count is >= 7 and <= 12, "Room count is outside the floor budget.");
             Require(graph.Start.Kind == RoomKind.Start && rooms.Count(room => room.Kind == RoomKind.Start) == 1,
                 "The floor needs one entrance.");
-            Require(rooms.Count(room => room.Kind == RoomKind.Final) == 1 &&
-                rooms.Single(room => room.Kind == RoomKind.Final).Neighbors.Count == 1, "Expected one terminal destination.");
-            Require(rooms.Count(room => room.Kind == RoomKind.Combat) is >= 4 and <= 7, "Unexpected combat room count.");
-            Require(rooms.Count(room => room.Kind == RoomKind.Treasure && room.Neighbors.Count == 1) == 1,
-                "Treasure must be reachable through an optional dead end.");
+            Require(rooms.Count(room => room.Kind is RoomKind.Exit or RoomKind.Final) == 1 &&
+                graph.Destination.Neighbors.Count == 1, "Expected one terminal destination.");
+            int combat = rooms.Count(room => room.Kind == RoomKind.Combat);
+            if (graph.Level is { } level)
+            {
+                var specials = rooms.Where(room => room.Kind.Special()).ToArray();
+                Require(graph.Destination.Kind == level.Destination, "Wrong terminal room for this level.");
+                Require(combat == level.combatCount, "Unexpected combat room count.");
+                Require(specials.Length >= level.specialCount && specials.Length <= level.specialCount + (level.extraSpecialChance > 0 ? 1 : 0),
+                    "Unexpected special-room count.");
+                Require(specials.All(room => room.Neighbors.Count == 1) && specials.Select(room => room.Kind).Distinct().Count() == specials.Length,
+                    "Special rooms must be distinct optional branches.");
+                Require(rooms.Count == combat + specials.Length + 2, "Unexpected floor size.");
+            }
+            else
+            {
+                Require(combat is >= 4 and <= 7, "Unexpected combat room count.");
+                Require(rooms.Count(room => room.Kind == RoomKind.Treasure && room.Neighbors.Count == 1) == 1,
+                    "Treasure must be reachable through an optional dead end.");
+            }
             Require(rooms.Any(room => room.Neighbors.Count >= 3), "Expected a branching route.");
             Require(rooms.Select(room => room.Id).Distinct().Count() == rooms.Count, "Duplicate room ID.");
             Require(rooms.Select(room => room.Cell).Distinct().Count() == rooms.Count, "Overlapping room cells.");
 
-            var visited = new HashSet<DungeonNode> { graph.Start };
+            var distance = new Dictionary<DungeonNode, int> { [graph.Start] = 0 };
             var frontier = new Queue<DungeonNode>();
             frontier.Enqueue(graph.Start);
             while (frontier.Count > 0)
@@ -38,10 +53,13 @@ namespace Ashbound.Dungeon
                     Require(room.Cell + DoorSides.Offset(side) == other.Cell && rooms.Contains(other), "Invalid room cell.");
                     Require(other.Neighbors.TryGetValue(opposite, out var back) && back == room, "One-sided connection.");
                     Require(room.Template.Supports(side) && other.Template.Supports(opposite), "Incompatible doors.");
-                    if (visited.Add(other)) frontier.Enqueue(other);
+                    if (distance.TryAdd(other, distance[room] + 1)) frontier.Enqueue(other);
                 }
             }
-            Require(visited.Count == rooms.Count, "The floor contains unreachable rooms.");
+            Require(distance.Count == rooms.Count, "The floor contains unreachable rooms.");
+            if (graph.Level != null)
+                Require(distance[graph.Destination] >= Mathf.Max(4, graph.Level.combatCount - graph.Level.optionalFights),
+                    "A shortcut bypasses too many encounters.");
         }
 
         public static void ValidateTemplate(RoomTemplate template)

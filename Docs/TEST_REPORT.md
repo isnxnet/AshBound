@@ -1,5 +1,38 @@
 # Test report
 
+## Milestone 8 · Five-level Forgotten Prison
+
+### Unity verification
+
+Unity 6000.6.11f1 compiled the milestone with zero script warnings or errors. All **15 Edit Mode and 68 Play Mode tests passed**. The final suite covers the four sequential descents, held and active weapon persistence, wounds and maximum health, owned and upgraded relics, accumulated marks and counters, stale-room and duplicate-transition rejection, merchant funds and sold stock, shrine and forge exhaustion, vault persistence, the Warden result, and death on every level. The upgraded staff test verified three non-recursive fragments, the extra burn damage, and extended critical frost.
+
+### Generation and balance
+
+Generated 1,000 complete runs and replayed all 5,000 levels with matching graphs and templates. The third special-room roll occurred on 51.4% of 1-4 floors and 47.1% of 1-5 floors. The validation covered reachability, reciprocal doors, ordinary exits on 1-1 through 1-4, the single Warden chamber on 1-5, seed extremes, and guaranteed early treasure and merchant opportunities.
+
+| Measure | 1-1 | 1-2 | 1-3 | 1-4 | 1-5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mean enemies per combat room | 2.16 | 3.19 | 3.72 | 4.66 | 5.46 |
+| Mean spent encounter budget | 4.31 | 6.75 | 8.37 | 11.22 | 13.00 |
+| Mean marks earned | 16.99 | 25.64 | 35.34 | 50.11 | 65.89 |
+| Mean relics held | 1.26 | 2.86 | 4.32 | 6.17 | 7.46 |
+
+The 140-run economy simulation assumed complete exploration, claimed free relics, and prioritized purchase of affordable relics. Players earned a mean of 193.97 marks per run before the Warden. Across 569 shops the mean price was 23.5 marks. Every early shop had an affordable offer under this route assumption, and no early shop was fully affordable. The simulation found 24 vaults whose exhausted pool used the marks fallback. Lowering the ordinary relic weight from 19 to 10 and raising the base shop relic price from 23 to 27 reduced average owned relics on 1-4 from 7.10 to 6.17.
+
+### Live gameplay and frame timing
+
+A scripted Unity Editor run began in Sanctuary Hall on seed 52, opened a vault, bound its relic, bought a Field Tonic, used a healing shrine, upgraded Iron Soul, completed all four descents, and defeated the Warden with the Straight Sword. The victory summary showed five levels and 27 encounters completed, 109 enemies defeated, 169 marks earned, and 34 spent. The Warden fight took 26.6 simulated seconds with assisted positioning and damage protection. Early rooms used normal weapon attacks where possible and remaining ordinary enemies were cleared with direct scripted hits. The run returned to Sanctuary Hall. The three starting weapons each clear the first floor in the regression suite and the full-health Warden in Warden Lab.
+
+An additional assisted run selected the Magic Staff at the Hall and started on 1-5 through the developer controls. All eight upgrades were equipped and proc rolls were forced. The build cleared all seven enemies in Jailers’ Court entirely through attacks, including 8 fragment hits, then defeated the Warden in 16.0 simulated seconds with projectile, phantom, and burn damage.
+
+A 600-frame Editor capture in 1-5 Jailers’ Court used seven active enemies, an encounter budget of 17, and all eight upgraded relics. Over 599 analyzed frames, median CPU time was 3.23 ms, the 95th percentile was 3.86 ms, and the maximum was 10.64 ms. No analyzed frame exceeded 16.67 ms. In the five-level run, Editor-reported allocated memory immediately after each descent ranged from 1,979 to 1,980 MiB, with one active room, one player and camera. These are short Editor observations. Unassisted run length, sustained standalone performance, and subjective balance remain open.
+
+Screenshots are available locally as `Logs/Ashbound-Trader.png`, `Logs/Ashbound-Relic-Forge.png`, `Logs/Ashbound-Healing-Shrine.png`, `Logs/Ashbound-Late-Combat.png`, and `Logs/Ashbound-Five-Level-Victory.png`.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 with 148,552,735 reported output bytes. The executable initialized Direct3D 12 and the Input System and stayed active through a seven-second native startup check. Sanctuary Hall remains the release entry scene.
+
 ## Milestone 7 Warden encounter
 
 ### Unity tests

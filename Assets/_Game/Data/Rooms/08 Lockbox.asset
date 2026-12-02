@@ -38,9 +38,17 @@ MonoBehaviour:
   - center: {x: -8.15, y: 3.0859375}
     size: {x: 3.1, y: 0.328125}
   guards: []
+  encounters: []
   reward: {x: 2.5, y: 0.055}
   lanterns:
   - {x: 7.25, y: 1.19}
   healing: 3
   marks: 3
   bonusLoot: {fileID: 11400000, guid: ad21bdb143fc5ca45a994dd467262fde, type: 2}
+  station: {fileID: 21300000, guid: e13696ca940b2f44dbff063bd5d1bf97, type: 3}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 21300000, guid: 193a64cc30b215542bfa75bcd55244de, type: 3}
+  premiumOpen: {fileID: 21300000, guid: bc6984a9b27489944bf2e11dd420c5dc, type: 3}
+  reinforcementMarkers: []
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

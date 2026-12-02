@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added five seeded Forgotten Prison levels with increasingly larger combat groups, persistent player builds, one-way descents, and the Warden on Level 1-5.
+- Added the Wandering Trader, premium Lockbox Vault, Relic Forge and healing shrine, eight relic upgrades, and spending with prison marks.
+- Added level introductions, special-room minimap icons, accumulated run statistics, and debug floor and economy controls.
+
 - Added the Warden’s three-phase fight, six attacks, dedicated chamber, original art and audio, and a standalone developer arena.
 - Added the Warden cache and descent seal, a boss health bar, and fight statistics on the victory screen.
 

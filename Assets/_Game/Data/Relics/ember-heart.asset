@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: 3ee06ae8b6b0c53438405b51c296865f, type: 3}
   effect:
     rid: 8764639344207069284
+  upgradedEffect:
+    rid: 8764639356211691841
+  upgradeDescription: Each burn deals one additional health unit over its duration. Repeated hits refresh the same burn.
+  upgradePrice: 31
   references:
     version: 2
     RefIds:
@@ -38,3 +42,13 @@ MonoBehaviour:
         damageFraction: 0.5
         lightning: 1
         shockwave: 1
+        extraBurnDamage: 0
+    - rid: 8764639356211691841
+      type: {class: EmberHeartEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        duration: 3
+        tickInterval: 0.5
+        damageFraction: 0.5
+        lightning: 1
+        shockwave: 1
+        extraBurnDamage: 1

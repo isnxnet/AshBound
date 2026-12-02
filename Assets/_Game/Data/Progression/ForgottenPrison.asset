@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fd08fdde55438343b2cf70e67775c07, type: 3}
+  m_Name: ForgottenPrison
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.WorldDefinition
+  number: 1
+  title: The Forgotten Prison
+  levels:
+  - {fileID: 11400000, guid: dc77c698a3b1f87488eef55c16e0af98, type: 2}
+  - {fileID: 11400000, guid: 72ba233a10ce72846b42d0d36d11a68b, type: 2}
+  - {fileID: 11400000, guid: 106d6010cf777f84fb1c77531bbe14df, type: 2}
+  - {fileID: 11400000, guid: 03a442c0be9b55d43b418f7d33d328b7, type: 2}
+  - {fileID: 11400000, guid: d1c6834ebd9a2dd4faa55da22ae00ccd, type: 2}
+  rooms:
+  - {fileID: 11400000, guid: 7e0310f336e921d47910c5d5a763d7f3, type: 2}
+  - {fileID: 11400000, guid: b3a9ae29ca854eb4d8a98347ac64d154, type: 2}
+  - {fileID: 11400000, guid: 2418cdb1abdedef49843f4733b3a56de, type: 2}
+  - {fileID: 11400000, guid: e5d9a6b39844c214a81c60654a3ac52a, type: 2}
+  - {fileID: 11400000, guid: d0555cf01e67d004bb45d0c8924eee63, type: 2}
+  - {fileID: 11400000, guid: 58ddf307ba06c6a4984c94df22d7abf6, type: 2}
+  - {fileID: 11400000, guid: 79db8d8a84d3e4a439892573a6d0cc4c, type: 2}
+  - {fileID: 11400000, guid: 60acd2320c6ea7b45b6fbf8f6638c2ff, type: 2}
+  - {fileID: 11400000, guid: ba796418c08090d48b3c53644aedbec6, type: 2}
+  - {fileID: 11400000, guid: 40688657307b49a49b4f4c6514d78b28, type: 2}
+  - {fileID: 11400000, guid: 55bbc623b31305043bc16a8cc73d5fbb, type: 2}
+  - {fileID: 11400000, guid: 1eec72b0e1453c846a5abcacb457ad92, type: 2}
+  - {fileID: 11400000, guid: 74acac07fed831a499c3007b1bf14717, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: cd139e4cc68cf95448edbf919a1ec7da, type: 2}
+  - {fileID: 11400000, guid: f911576d26d60f747bcc6e89d0d24d50, type: 2}
+  - {fileID: 11400000, guid: 67a0563bc4c36254faa7ab0b68cf29a8, type: 2}
+  - {fileID: 11400000, guid: d33307931ea32474bb3d624ff0639a3c, type: 2}
+  - {fileID: 11400000, guid: 6ee792f1483ed6748b48d7523df2eeee, type: 2}
+  - {fileID: 11400000, guid: 887da005ffbccb948abe18600e79c29f, type: 2}
+  merchandise:
+  - {fileID: 11400000, guid: 14493dc456bda9140864c9d0f24605ad, type: 2}
+  - {fileID: 11400000, guid: 41fcfe5d8b2b90f49a525270cd203261, type: 2}
+  - {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}
+  specialRooms:
+  - kind: 6
+    weight: 35
+    firstLevel: 1
+  - kind: 2
+    weight: 30
+    firstLevel: 1
+  - kind: 7
+    weight: 20
+    firstLevel: 2
+  - kind: 3
+    weight: 15
+    firstLevel: 1
+  combatLoot: {fileID: 11400000, guid: 8203041933cb0ff4c98c053a848872e1, type: 2}
+  prices:
+    weapon: 22
+    relic: 27
+    rarityStep: 8
+    lightHeal: 9
+    strongHeal: 17
+    fullHeal: 25
+    fourthOfferChance: 0.55
+  nextWorld: {fileID: 0}
+  coin: {fileID: 21300000, guid: 4f9fcd1dfe400d34ab43ac18484c2400, type: 3}
+  entranceIcon: {fileID: 21300000, guid: 0ce40e54307ce2d48bca9b64dbfe6cde, type: 3}
+  combatIcon: {fileID: 21300000, guid: 16f16a84573c5ec47800b1f7bcbc4bd1, type: 3}
+  exitIcon: {fileID: 21300000, guid: e054ce7998817144393503c119af1f05, type: 3}
+  bossIcon: {fileID: 21300000, guid: 479e6ae1d8b3f9d46ade8c8a59623871, type: 3}
+  earn: {fileID: 8300000, guid: 1503f9b93f8db334b89844d6107475e8, type: 3}
+  trade: {fileID: 8300000, guid: 22d742e476aca444389e083fcc947c41, type: 3}
+  decline: {fileID: 8300000, guid: a591bef5d0a55124294b5ddcf0ec70c0, type: 3}
+  descend: {fileID: 8300000, guid: e1c99fb5f6179524cb52f916c4d5ff5a, type: 3}
+  upgrade: {fileID: 8300000, guid: 7a486e2a94429034aa12e2b3fdb679bd, type: 3}
+  heal: {fileID: 8300000, guid: e0c756ac34541cc458963d1014ab4717, type: 3}

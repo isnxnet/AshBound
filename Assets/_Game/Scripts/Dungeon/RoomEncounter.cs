@@ -29,39 +29,39 @@ namespace Ashbound.Dungeon
         }
 
         public static void Prepare(DungeonRoomView view, RoomRuntimeState state, PrisonGuard prefab,
-            CombatHealth target, CombatFeedback effects, int seed, Action cleared)
+            CombatHealth target, CombatFeedback effects, int seed, Action cleared, Action<int> defeated = null)
         {
             if (view.Node.Kind != RoomKind.Combat || state.EncounterStarted) return;
 
             state.EncounterStarted = true;
-            state.Encounter = Select(view.Node, seed);
+            if (state.PlannedSpawns == null) state.Encounter = Select(view.Node, seed);
             var variation = new System.Random(unchecked(seed * 397 ^ view.Node.Id));
             var pressure = new EncounterPressure();
             var template = view.Node.Template;
             Rect room = new(-template.size.x * 0.5f, 0f, template.size.x, template.size.y);
-            if (state.Encounter != null)
+            var spawns = state.PlannedSpawns ?? state.Encounter?.spawns;
+            if (spawns != null)
             {
-                foreach (var spawn in state.Encounter.spawns)
-                    Register(Spawn(spawn.enemy.prefab, spawn.position, view.GuardRoot, target, effects, pressure, room, variation));
+                foreach (var spawn in spawns)
+                    Register(Spawn(spawn.enemy.prefab, spawn.position, view.GuardRoot, target, effects, pressure, room, variation), spawn.enemy.Heavy ? 3 : 1);
             }
             else
             {
                 int count = Mathf.Min(template.guards.Length, Budget(view.Node.EncounterDepth) / 2);
                 for (int i = 0; i < count; i++)
                     Register(Spawn(prefab.GetComponent<CombatHealth>(), template.guards[i], view.GuardRoot,
-                        target, effects, pressure, room, variation));
+                        target, effects, pressure, room, variation), 1);
             }
 
-            void Register(CombatHealth enemy)
+            void Register(CombatHealth enemy, int marks)
             {
                 state.EnemiesRemaining++;
-                enemy.Died += OnEnemyDied;
-            }
-
-            void OnEnemyDied()
-            {
-                state.EnemiesRemaining--;
-                if (state.Cleared) cleared();
+                enemy.Died += () =>
+                {
+                    state.EnemiesRemaining--;
+                    defeated?.Invoke(marks);
+                    if (state.Cleared) cleared();
+                };
             }
         }
 

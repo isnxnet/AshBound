@@ -44,18 +44,18 @@ namespace Ashbound.Tests
 
         private IEnumerator LoadSeed(Func<DungeonGraph, bool> choose)
         {
-            int seed = Enumerable.Range(0, 1000).First(candidate => choose(DungeonGenerator.Generate(candidate, run.templates)));
+            int seed = Enumerable.Range(0, 1000).First(candidate => choose(run.Preview(candidate)));
             run.Restart(seed);
             yield return WaitUntil(() => run == null);
             yield return null;
             yield return Bind();
-            Assert.That(run.Graph.Seed, Is.EqualTo(seed));
+            Assert.That(run.RunSeed, Is.EqualTo(seed));
         }
 
         [UnityTest]
         public IEnumerator KeyboardDoorLocksThenRewardAndHealthPersistWhenBacktracking()
         {
-            yield return LoadSeed(graph => graph.Start.Neighbors.ContainsKey(DoorSide.Right));
+            yield return LoadSeed(graph => graph.Start.Neighbors.ContainsKey(DoorSide.Right) && RunRewards.Prepare(graph, run.EquippedWeapon, run.relicCatalog, run.World)[1].Bonus.Kind == LootKind.Healing);
             var hero = run.player;
             var first = run.Current;
             Assert.That(run.Graph.Rooms.Count(run.Discovered), Is.EqualTo(2));
@@ -193,15 +193,22 @@ namespace Ashbound.Tests
         [UnityTest]
         public IEnumerator OptionalTreasureAndWardenCacheThenReplayAndNewRun()
         {
+            yield return LoadSeed(graph => graph.Rooms.Any(room => room.Kind == RoomKind.Treasure));
             var graph = run.Graph;
-            int seed = graph.Seed;
+            int seed = run.RunSeed;
             var treasure = graph.Rooms.Single(room => room.Kind == RoomKind.Treasure);
             yield return Follow(PathTo(treasure));
+            int marks = run.Marks;
             PositionAt(treasure.Template.reward);
             Assert.That(run.Interact(), Is.True);
-            Assert.That(run.Marks, Is.EqualTo(3));
+            Assert.That(run.Marks - marks, Is.EqualTo(treasure.Template.marks));
             Assert.That(run.Interact(), Is.False);
-            yield return Follow(PathTo(graph.Rooms.Single(room => room.Kind == RoomKind.Final)));
+            while (run.Graph.Destination.Kind == RoomKind.Exit)
+            {
+                yield return Follow(PathTo(run.Graph.Destination));
+                yield return LevelRunFlow.Descend(run);
+            }
+            yield return Follow(PathTo(run.Graph.Destination));
             yield return WardenRunFlow.ClaimVictory(run);
             Assert.That(run.Completed, Is.True);
             Assert.That(motor.enabled, Is.False);
@@ -211,7 +218,7 @@ namespace Ashbound.Tests
             yield return WaitUntil(() => run == null);
             yield return null;
             yield return Bind();
-            Assert.That(run.Graph.Seed, Is.EqualTo(seed));
+            Assert.That(run.RunSeed, Is.EqualTo(seed));
             Assert.That(run.Graph.Rooms.Select(room => (room.Cell, room.Template)),
                 Is.EqualTo(graph.Rooms.Select(room => (room.Cell, room.Template))));
             Assert.That(run.Marks, Is.Zero);
@@ -222,7 +229,7 @@ namespace Ashbound.Tests
             yield return WaitUntil(() => run == null);
             yield return null;
             yield return Bind();
-            Assert.That(run.Graph.Seed, Is.Not.EqualTo(seed));
+            Assert.That(run.RunSeed, Is.Not.EqualTo(seed));
             Assert.That(run.player.Current, Is.EqualTo(run.player.maximum));
         }
 
@@ -248,14 +255,19 @@ namespace Ashbound.Tests
         [UnityTest]
         public IEnumerator DeathInWardenChamberCannotAwardVictoryAndReturnsToHall()
         {
-            yield return Follow(PathTo(run.Graph.Rooms.Single(room => room.Kind == RoomKind.Final)));
+            var previous = run;
+            Assert.That(run.DebugStartAt(run.RunSeed, 4), Is.True);
+            yield return WaitUntil(() => previous == null);
+            yield return Bind();
+            yield return Follow(PathTo(run.Graph.Destination));
             var boss = run.Warden;
+            int marks = run.Marks;
             Assert.That(boss.ForceMove(WardenMove.Collapse), Is.True);
             Assert.That(run.player.Receive(new Strike(boss.Health, 100, Vector2.zero)), Is.True);
             Assert.That(run.Ended && !run.Completed && !run.State.BossRewardReady, Is.True);
             Assert.That(boss.State, Is.EqualTo(WardenState.Stopped));
             Assert.That(boss.HostileEffects.GetComponentsInChildren<EnemyHazard>(), Is.Empty);
-            Assert.That(run.Marks, Is.Zero);
+            Assert.That(run.Marks, Is.EqualTo(marks));
             Assert.That(run.ReturnToHall(), Is.True);
             yield return WaitUntil(() => Object.FindAnyObjectByType<SanctuaryHall>() != null);
         }

@@ -12,6 +12,7 @@ namespace Ashbound.Relics
         [Min(0.05f)] public float tickInterval = 0.5f;
         [Range(0f, 1f)] public float damageFraction = 0.5f;
         public bool lightning = true, shockwave = true;
+        [Min(0)] public int extraBurnDamage;
 
         internal override void Hit(RelicInventory inventory, RelicSlot slot, DamageReceipt receipt)
         {
@@ -20,7 +21,7 @@ namespace Ashbound.Relics
                 (lightning && strike.Kind == DamageKind.Lightning) || (shockwave && strike.Kind == DamageKind.Shockwave);
             if (receipt.Killed || !allowed) return;
             var status = EnemyStatus.For(receipt.Target);
-            if (status.Ignite(strike, duration, Mathf.Min(tickInterval, duration), damageFraction, slot.Definition.effectSprite))
+            if (status.Ignite(strike, duration, Mathf.Min(tickInterval, duration), damageFraction, slot.Definition.effectSprite, extraBurnDamage))
                 inventory.Signal(slot, strike.HitPoint, Vector2.up, 0.43f);
         }
     }
@@ -30,15 +31,18 @@ namespace Ashbound.Relics
     {
         [Range(0.1f, 1f)] public float damageFraction = 0.5f;
         [Range(5f, 65f)] public float spread = 32f;
+        [Range(2, 3)] public int fragments = 2;
 
         internal override void Hit(RelicInventory inventory, RelicSlot slot, DamageReceipt receipt)
         {
             var strike = receipt.Strike;
             if (strike.Kind != DamageKind.Projectile || strike.Weapon?.projectile == null || inventory.Feedback == null) return;
             inventory.Signal(slot, strike.HitPoint, strike.Direction, 0.70f);
-            for (int side = -1; side <= 1; side += 2)
+            int count = Mathf.Clamp(fragments, 2, 3);
+            for (int i = 0; i < count; i++)
             {
-                Vector2 aim = Quaternion.Euler(0f, 0f, spread * side) * strike.Direction;
+                float angle = Mathf.Lerp(-spread, spread, (float)i / (count - 1));
+                Vector2 aim = Quaternion.Euler(0f, 0f, angle) * strike.Direction;
                 var fragment = UnityEngine.Object.Instantiate(strike.Weapon.projectile, strike.HitPoint, Quaternion.identity,
                     inventory.Feedback.TransientRoot);
                 fragment.LaunchFragment(strike, inventory.Feedback, aim,
@@ -144,5 +148,8 @@ namespace Ashbound.Relics
 
         internal override void Equip(RelicInventory inventory, RelicSlot slot, bool acquired) =>
             inventory.AdjustMaxHealth(acquired ? maxHealth : -maxHealth);
+
+        internal override void Upgraded(RelicInventory inventory, RelicEffect prior) =>
+            inventory.AdjustMaxHealth(maxHealth - ((IronSoulEffect)prior).maxHealth);
     }
 }

@@ -11,9 +11,10 @@ using UnityEngine.SceneManagement;
 
 namespace Ashbound.Dungeon
 {
-    public sealed class DungeonRun : MonoBehaviour
+    public sealed partial class DungeonRun : MonoBehaviour
     {
         public RoomTemplate[] templates;
+        public WorldDefinition initialWorld;
         public DungeonRoomView roomPrefab;
         public PrisonGuard guardPrefab;
         public AudioClip doorClose, doorOpen, cacheOpen;
@@ -25,18 +26,27 @@ namespace Ashbound.Dungeon
         [Min(0.5f)] public float interactRadius = 1.32f;
 
         private static int? nextSeed;
+        private static int nextDebugLevel;
         private static int? lastSeed;
         private static bool launched, seenWarden;
         private PlayerMotor motor;
         private PlayerSword sword;
         private PlayerControls controls;
         private Rigidbody2D body;
-        private RoomRuntimeState[] states;
+        private DungeonLevelState floor;
         private DungeonRoomView view;
         private bool reloading;
         private float noticeUntil;
 
-        public DungeonGraph Graph { get; private set; }
+        public DungeonGraph Graph => floor?.Graph;
+        public WorldDefinition World { get; private set; }
+        public int LevelIndex { get; private set; }
+        public int RunSeed { get; private set; }
+        public string LevelCode => World != null ? World.Code(LevelIndex) : "1-1";
+        public float LevelTitleUntil { get; private set; }
+        public int LevelsCompleted { get; private set; }
+        public int EnemiesDefeated { get; private set; }
+        public bool BossDefeated { get; private set; }
         public DungeonNode Current => view.Node;
         public DungeonRoomView View => view;
         public RoomRuntimeState State => StateFor(Current);
@@ -59,12 +69,14 @@ namespace Ashbound.Dungeon
         public RelicDefinition NearbyRelic => view != null && !Transitioning && !Ended &&
             Vector2.Distance(motor.Position, view.RelicPosition) <= interactRadius ? State.AvailableRelic : null;
         public bool Ended => Completed || !player.Alive;
-        public RoomRuntimeState StateFor(DungeonNode node) => states[node.Id];
+        public RoomRuntimeState StateFor(DungeonNode node) => floor.For(node);
+        public DungeonGraph Preview(int runSeed, int level = 0) => initialWorld != null ? initialWorld.Generate(runSeed, level) : DungeonGenerator.Generate(runSeed, templates);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLaunchState()
         {
             nextSeed = lastSeed = null;
+            nextDebugLevel = 0;
             launched = seenWarden = false;
         }
 
@@ -84,11 +96,13 @@ namespace Ashbound.Dungeon
             nextSeed = null;
             lastSeed = seed;
             launched = true;
-            Graph = DungeonGenerator.Generate(seed, templates);
-            DungeonValidation.Validate(Graph);
-            states = RunRewards.Prepare(Graph, Equipment.Current, relicCatalog);
+            RunSeed = seed;
             Relics.BeginRun(seed);
+            int startLevel = Debug.isDebugBuild && initialWorld != null ? Mathf.Clamp(nextDebugLevel, 0, initialWorld.levels.Length - 1) : 0;
+            nextDebugLevel = 0;
+            SetFloor(initialWorld, startLevel, Preview(seed, startLevel));
             Load(Graph.Start, null);
+            ShowLevelTitle();
             if (StartingLoadout.ConsumeDungeonEntry())
                 StartCoroutine(RevealEntry());
         }
@@ -121,7 +135,7 @@ namespace Ashbound.Dungeon
             if (Notice != null && Time.unscaledTime >= noticeUntil) Notice = null;
             if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.selectButton.wasPressedThisFrame == true)
                 Restart();
-            if (InteractionInput.Pressed)
+            if (InteractionInput.Pressed && !StationOpen)
                 Interact();
         }
 
@@ -135,9 +149,16 @@ namespace Ashbound.Dungeon
 
         public string InteractionPrompt()
         {
-            if (Transitioning || Ended || view == null) return null;
+            if (Transitioning || Ended || view == null || StationOpen) return null;
+            if (ExitInReach()) return $"E  ·  Descend to {World.Code(LevelIndex + 1)}   ·   One way";
+            if (StationInReach() && NearbyWeapon == null) return StationPrompt();
             if (SealInReach()) return "E  ·  Open the descent";
-            if (RewardInReach()) return Warden != null ? "E  ·  Open the Warden’s cache" : "E  ·  Open supplies";
+            if (RewardInReach()) return Current.Kind switch
+            {
+                RoomKind.Final => "E  ·  Open the Warden’s cache",
+                RoomKind.Treasure => "E  ·  Open the lockbox",
+                _ => "E  ·  Open supplies"
+            };
             if (NearbyRelic != null)
                 return Relics.Contains(NearbyRelic) ? "Already bound" : "E  ·  Bind relic";
             var item = NearbyWeapon;
@@ -151,7 +172,7 @@ namespace Ashbound.Dungeon
             if (door.Locked) return "Gate barred while enemies remain";
             string destination = StateFor(door.Destination).Visited
                 ? door.Destination.Template.title
-                : door.Destination.Kind is RoomKind.Treasure or RoomKind.Rest or RoomKind.Final
+                : door.Destination.Kind.Special() || door.Destination.Kind is RoomKind.Final or RoomKind.Exit
                     ? door.Destination.Template.title : "Undiscovered chamber";
             return door.Destination.Template.warden != null ? "E  ·  Enter the Warden’s Chamber" :
                 $"E  ·  {door.Socket.side} to {destination}";
@@ -159,9 +180,13 @@ namespace Ashbound.Dungeon
 
         public bool Interact()
         {
-            if (Ended || Transitioning || view == null || reloading || Time.timeScale <= 0f) return false;
+            if (Ended || Transitioning || view == null || reloading || StationOpen || Time.timeScale <= 0f) return false;
+            if (ExitInReach()) return Descend(World, LevelIndex + 1);
+            if (StationInReach() && NearbyWeapon == null) return UseStation();
             if (SealInReach())
             {
+                if (World?.nextWorld != null) return Descend(World.nextWorld, 0);
+                LevelsCompleted++;
                 Completed = true;
                 RelicsAtVictory = Relics.Items.Count;
                 Relics.EndRun();
@@ -179,6 +204,7 @@ namespace Ashbound.Dungeon
             {
                 if (!Relics.Acquire(nearbyRelic)) return false;
                 State.RelicClaimed = true;
+                RelicsAcquired++;
                 view.ApplyState(State);
                 Notice = null;
                 AcquiredRelic = nearbyRelic;
@@ -212,10 +238,10 @@ namespace Ashbound.Dungeon
         {
             State.RewardCollected = true;
             int previous = player.Current;
-            int healingUnits = Current.Template.healing + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
+            int healingUnits = (World == null ? Current.Template.healing : 0) + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
             int markUnits = Current.Template.marks + (Warden != null && State.GeneratedRelic == null ? 4 : 0) + (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
             player.Heal(healingUnits);
-            Marks += markUnits;
+            Credit(markUnits);
             if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;
             view.ApplyState(State);
             view.AnimateChest();
@@ -241,7 +267,8 @@ namespace Ashbound.Dungeon
         {
             var template = Current.Template;
             bool ready = Warden != null ? State.BossRewardReady :
-                template.HasChest && (Current.Kind != RoomKind.Combat || State.Cleared);
+                template.HasChest && (Current.Kind != RoomKind.Combat || State.Cleared) &&
+                (World == null || Current.Kind is RoomKind.Combat or RoomKind.Treasure);
             return ready && !State.RewardCollected && Vector2.Distance(motor.Position, template.reward) <= interactRadius;
         }
 
@@ -347,7 +374,7 @@ namespace Ashbound.Dungeon
                     view.ApplyState(State);
                     effects.Play(doorOpen, 1f, 0.55f);
                     Announce("Room cleared   ·   Gates open");
-                });
+                }, World != null ? OnEnemyDefeated : null);
                 effects.Play(doorClose, 0.82f, 0.65f);
                 Announce(EncounterNotice);
             }
@@ -366,6 +393,8 @@ namespace Ashbound.Dungeon
         {
             if (!player.Alive || State.Cleared) return;
             State.EnemiesRemaining = 0;
+            BossDefeated = true;
+            EnemiesDefeated++;
             EncountersCleared++;
             var owned = Relics.Items.Select(slot => slot.Definition.id).ToHashSet(System.StringComparer.Ordinal);
             State.GeneratedRelic = relicCatalog.Choose(new System.Random(unchecked(Graph.Seed ^ 0x51C35)), EquippedWeapon, owned);

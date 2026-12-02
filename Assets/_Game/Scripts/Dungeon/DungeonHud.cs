@@ -13,10 +13,12 @@ namespace Ashbound.Dungeon
         public DungeonRun run;
         private GUIStyle title, text, muted, glyph, center, button, input, pickupDescription;
         private readonly WardenHud wardenHud = new();
+        private readonly DungeonStationHud stations = new();
         private bool expanded;
         private bool debug;
         private bool inspectRelics;
         private string seedText = "";
+        private int debugLevel;
         private static readonly Color Paper = new(0.93f, 0.88f, 0.78f);
         private static readonly Color Brass = new(0.91f, 0.68f, 0.38f);
         private static readonly Color Dim = new(0.65f, 0.63f, 0.71f);
@@ -24,6 +26,9 @@ namespace Ashbound.Dungeon
 
         private void Update()
         {
+            if (run.Graph == null) return;
+            if (run.StationOpen) { stations.Update(run); return; }
+            stations.Update(run);
             if (Keyboard.current?.tabKey.wasPressedThisFrame == true) expanded = !expanded;
             if (Keyboard.current?.iKey.wasPressedThisFrame == true || Gamepad.current?.rightStickButton.wasPressedThisFrame == true)
                 inspectRelics = !inspectRelics;
@@ -31,7 +36,7 @@ namespace Ashbound.Dungeon
             if (Debug.isDebugBuild && Keyboard.current?.f2Key.wasPressedThisFrame == true)
             {
                 debug = !debug;
-                if (debug && run.Graph != null) seedText = run.Graph.Seed.ToString();
+                if (debug && run.Graph != null) seedText = run.RunSeed.ToString();
             }
         }
 
@@ -48,24 +53,34 @@ namespace Ashbound.Dungeon
             Fill(new Rect(22, 20, 355, 96), Panel);
             Fill(new Rect(22, 20, 2, 96), Brass);
             GUI.Label(new Rect(36, 26, 325, 29), run.Current.Template.title, title);
-            GUI.Label(new Rect(36, 56, 208, 24), $"Health  {run.player.Current} / {run.player.maximum}     Marks  {run.Marks}", text);
+            GUI.Label(new Rect(36, 56, 105, 24), $"Health  {run.player.Current} / {run.player.maximum}", text);
+            if (run.World?.coin != null) SpritePreview.Draw(run.World.coin, new Rect(151, 60, 16, 16));
+            GUI.Label(new Rect(170, 56, 192, 24), $"{run.Marks} marks  ·  {run.LevelCode}", text);
             for (int i = 0; i < run.player.maximum; i++)
                 Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
             string status = run.Warden != null ? "" : run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
-                run.Current.Kind == RoomKind.Start ? "Find the Warden" : "";
+                run.Current.Kind == RoomKind.Start ? run.Graph.Destination.Kind == RoomKind.Exit ? "Find the descent" : "Find the Warden" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
             for (int slot = 0; slot < 2; slot++)
                 DrawWeaponSlot(new Rect(22 + slot * 180, 122, 175, 37), slot);
 
             DrawMap(new Rect(width - (expanded ? 385 : 249), 20, expanded ? 363 : 227, expanded ? 302 : 181));
             if (!run.Ended) wardenHud.Draw(run.Warden, width, height);
+            if (!run.Ended && !run.StationOpen && run.World != null && Time.unscaledTime < run.LevelTitleUntil)
+            {
+                var introduction = new Rect(width * 0.5f - 255, height * 0.29f, 510, 65);
+                Fill(introduction, Panel);
+                Fill(new Rect(introduction.x, introduction.y, introduction.width, 2), Brass);
+                GUI.Label(new Rect(introduction.x, introduction.y + 5, introduction.width, 54),
+                    $"{run.LevelCode}    ·    {run.Graph.Level.title}", center);
+            }
 
             if (!run.Ended) DrawRelicStrip();
             Fill(new Rect(22, height - 56, 838, 36), Panel);
             GUI.Label(new Rect(36, height - 53, 810, 30),
                 "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map   ·   I Relics", text);
             var nearbyRelic = run.NearbyRelic;
-            bool showAcquired = !inspectRelics && run.AcquiredRelic != null && !run.Ended && Time.unscaledTime < run.AcquiredRelicUntil;
+            bool showAcquired = !run.StationOpen && !inspectRelics && run.AcquiredRelic != null && !run.Ended && Time.unscaledTime < run.AcquiredRelicUntil;
             if (run.Notice != null && !run.Ended && run.NearbyWeapon == null && nearbyRelic == null && !showAcquired)
             {
                 var notice = new Rect(width / 2 - 195, 20, 390, 38);
@@ -95,33 +110,34 @@ namespace Ashbound.Dungeon
                 GUI.Label(new Rect(width / 2 - 225, height - 110, 450, 37), message, center);
             }
 
-            if (debug && !run.Ended)
-            {
-                Fill(new Rect(22, 218, 355, 122), Panel);
-                GUI.Label(new Rect(36, 220, 320, 27), $"Seed {run.Graph.Seed}   ·   Room {run.Current.Id}", text);
-                GUI.Label(new Rect(36, 245, 320, 26), $"Visited {run.Graph.Rooms.Count(room => run.StateFor(room).Visited)} / {run.Graph.Rooms.Count}", muted);
-                DrawSeedInput(36, 277);
-            }
+            if (debug && !run.Ended && !run.StationOpen) DrawDebug();
 
-            if (inspectRelics && !run.Ended && !run.Transitioning) DrawRelicInventory(width);
+            if (inspectRelics && !run.Ended && !run.Transitioning && !run.StationOpen) DrawRelicInventory(width);
+            if (!run.Ended) stations.Draw(run, width, height);
             if (run.Ended)
             {
                 Fill(new Rect(0, 0, width, height), new Color(0.04f, 0.037f, 0.062f, 0.70f));
-                var box = new Rect(width / 2 - 231, height / 2 - 134, 462, 268);
+                var box = new Rect(width / 2 - 254, height / 2 - 159, 508, 318);
                 Fill(box, Panel);
                 Fill(new Rect(box.x, box.y, box.width, 2), Brass);
                 GUI.Label(new Rect(box.x + 28, box.y + 24, 410, 44),
                     run.Completed ? "Victory  ·  The Warden defeated" : "You died", title);
                 string duration = TimeSpan.FromSeconds(run.Elapsed).ToString(@"mm\:ss");
                 GUI.Label(new Rect(box.x + 28, box.y + 77, 410, 28),
-                    $"{run.EncountersCleared} encounters   ·   {run.Marks} marks   ·   {duration}", text);
-                string details = run.Completed ? $"Warden {TimeSpan.FromSeconds(run.Warden.FightDuration):mm\\:ss}   ·   Relics {run.RelicsAtVictory}   ·   Seed {run.Graph.Seed}" :
-                    $"Seed {run.Graph.Seed}";
-                GUI.Label(new Rect(box.x + 28, box.y + 109, 410, 24), details, muted);
-                if (GUI.Button(new Rect(box.x + 28, box.y + 149, 147, 37), "Return to Hall", button)) run.ReturnToHall();
-                if (GUI.Button(new Rect(box.x + 184, box.y + 149, 121, 37), "Quick restart", button)) run.Restart();
-                if (GUI.Button(new Rect(box.x + 313, box.y + 149, 117, 37), "Replay seed", button)) run.Restart(run.Graph.Seed);
-                DrawSeedInput(box.x + 28, box.y + 205);
+                    $"{run.LevelCode} reached   ·   {run.LevelsCompleted} levels completed   ·   {duration}", text);
+                GUI.Label(new Rect(box.x + 28, box.y + 104, 446, 24),
+                    $"{run.EncountersCleared} rooms cleared   ·   {run.EnemiesDefeated} enemies defeated", muted);
+                GUI.Label(new Rect(box.x + 28, box.y + 128, 446, 24),
+                    $"{run.RelicsAcquired} relics acquired   ·   {run.RelicsUpgraded} upgraded   ·   {run.Purchases} purchases", muted);
+                GUI.Label(new Rect(box.x + 28, box.y + 152, 446, 24),
+                    $"{run.MarksEarned} marks earned   ·   {run.MarksSpent} spent   ·   {run.Marks} left", muted);
+                string details = run.Completed ? $"Warden {TimeSpan.FromSeconds(run.Warden.FightDuration):mm\\:ss}   ·   Relics {run.RelicsAtVictory}   ·   Seed {run.RunSeed}" :
+                    $"Seed {run.RunSeed}";
+                GUI.Label(new Rect(box.x + 28, box.y + 177, 410, 24), details, muted);
+                if (GUI.Button(new Rect(box.x + 28, box.y + 213, 147, 37), "Return to Hall", button)) run.ReturnToHall();
+                if (GUI.Button(new Rect(box.x + 184, box.y + 213, 121, 37), "Quick restart", button)) run.Restart();
+                if (GUI.Button(new Rect(box.x + 313, box.y + 213, 117, 37), "Replay seed", button)) run.Restart(run.RunSeed);
+                DrawSeedInput(box.x + 28, box.y + 268);
             }
 
             if (run.Fade > 0f)
@@ -143,20 +159,21 @@ namespace Ashbound.Dungeon
                 if (flash > 0f)
                     Fill(bounds, new Color(accent.r, accent.g, accent.b, flash * 0.24f));
                 SpritePreview.Draw(slot.Definition.icon, new Rect(bounds.x + 5, bounds.y + 1, 28, 28));
-                Fill(new Rect(bounds.x + 10, bounds.y + 31, 18, 2), accent);
+                Fill(new Rect(bounds.x + 10, bounds.y + 31, 18, slot.IsUpgraded ? 4 : 2), accent);
+                if (slot.IsUpgraded) GUI.Label(new Rect(bounds.x + 25, bounds.y - 1, 14, 15), "+", glyph);
             }
         }
 
-        private void DrawRelicCard(Rect bounds, RelicDefinition item, string action, bool preview, bool detailed = false)
+        private void DrawRelicCard(Rect bounds, RelicDefinition item, string action, bool preview, bool detailed = false, RelicSlot slot = null)
         {
             Fill(bounds, Panel);
             Fill(new Rect(bounds.x, bounds.y, 2, bounds.height), item.Accent);
             SpritePreview.Draw(item.icon, new Rect(bounds.x + 13, bounds.y + 11, 45, 45));
-            GUI.Label(new Rect(bounds.x + 69, bounds.y + 8, bounds.width - 82, 24), item.title, title);
+            GUI.Label(new Rect(bounds.x + 69, bounds.y + 8, bounds.width - 82, 24), slot?.Title ?? item.title, title);
             GUI.Label(new Rect(bounds.x + 69, bounds.y + 34, bounds.width - 82, 20),
                 preview || detailed ? $"{item.rarity}  ·  {item.category}" : $"{action}  ·  {item.rarity}", muted);
             GUI.Label(new Rect(bounds.x + 13, bounds.y + 59, bounds.width - 26, preview || detailed ? 37 : 29),
-                preview || detailed ? item.description : item.shortDescription, pickupDescription);
+                slot != null ? slot.Description : preview || detailed ? item.description : item.shortDescription, pickupDescription);
             if (preview)
                 GUI.Label(new Rect(bounds.x + 13, bounds.y + 96, bounds.width - 26, 23), action, center);
         }
@@ -176,7 +193,7 @@ namespace Ashbound.Dungeon
             for (int i = 0; i < entries.Count; i++)
             {
                 var bounds = new Rect(panel.x + 18 + (i % columns) * 405, panel.y + 54 + (i / columns) * 99, 401, 96);
-                DrawRelicCard(bounds, entries[i].Definition, null, false, true);
+                DrawRelicCard(bounds, entries[i].Definition, null, false, true, entries[i]);
             }
         }
 
@@ -214,7 +231,7 @@ namespace Ashbound.Dungeon
             var rooms = run.Graph.Rooms.Where(room => debug || run.Discovered(room)).ToArray();
             Fill(area, Panel);
             GUI.Label(new Rect(area.x + 13, area.y + 5, area.width - 22, 25),
-                debug ? "Floor plan   ·   Debug" : "Forgotten Prison", muted);
+                debug ? "Floor plan   ·   Debug" : $"{run.World?.title ?? "Forgotten Prison"}  {run.LevelCode}", muted);
             int minX = rooms.Min(room => room.Cell.x), maxX = rooms.Max(room => room.Cell.x);
             int minY = rooms.Min(room => room.Cell.y), maxY = rooms.Max(room => room.Cell.y);
             float spacing = Mathf.Min(expanded ? 39 : 27, Mathf.Min((area.width - 30) / (maxX - minX + 1),
@@ -242,6 +259,9 @@ namespace Ashbound.Dungeon
                 {
                     RoomKind.Treasure => new Color(0.43f, 0.32f, 0.18f),
                     RoomKind.Rest => new Color(0.19f, 0.40f, 0.36f),
+                    RoomKind.Merchant => new Color(0.46f, 0.33f, 0.25f),
+                    RoomKind.Forge => new Color(0.38f, 0.28f, 0.49f),
+                    RoomKind.Exit => new Color(0.24f, 0.35f, 0.45f),
                     RoomKind.Final => new Color(0.42f, 0.25f, 0.45f),
                     _ => state.Cleared ? new Color(0.22f, 0.40f, 0.35f) :
                         state.Visited ? new Color(0.36f, 0.24f, 0.29f) : new Color(0.22f, 0.20f, 0.28f)
@@ -253,8 +273,44 @@ namespace Ashbound.Dungeon
                     RoomKind.Start => "S", RoomKind.Treasure => "◆", RoomKind.Rest => "+",
                     RoomKind.Final => state.Cleared ? "✓" : "W", _ => state.Cleared ? "·" : "!"
                 } : "?";
-                GUI.Label(bounds, mark, glyph);
+                Sprite icon = room.Kind switch
+                {
+                    RoomKind.Start => run.World?.entranceIcon,
+                    RoomKind.Combat => run.World?.combatIcon,
+                    RoomKind.Exit => run.World?.exitIcon,
+                    RoomKind.Final => run.World?.bossIcon,
+                    _ => room.Template.entranceIcon
+                };
+                bool used = state.StationUsed || (room.Kind == RoomKind.Treasure && state.RewardCollected && state.AvailableRelic == null && state.DroppedWeapon == null) ||
+                    (room.Kind == RoomKind.Merchant && state.Stock.Length > 0 && state.Stock.All(offer => offer.Sold));
+                if (icon != null && known && !state.Cleared && !used)
+                    SpritePreview.Draw(icon, new Rect(bounds.x + 2, bounds.y + 2, size - 4, size - 4));
+                else GUI.Label(bounds, used ? "·" : mark, glyph);
+                if (debug && GUI.Button(bounds, GUIContent.none, GUIStyle.none)) run.DebugWarp(room.Id);
             }
+        }
+
+        private void DrawDebug()
+        {
+            Fill(new Rect(22, 244, 365, 178), Panel);
+            GUI.Label(new Rect(36, 247, 335, 25), $"Run {run.RunSeed}  ·  Level seed {run.Graph.Seed}", text);
+            int special = run.Graph.Rooms.Count(room => room.Kind.Special());
+            GUI.Label(new Rect(36, 270, 335, 24), $"{run.LevelCode}  ·  Room {run.Current.Id}  ·  {special} special rooms", muted);
+            DrawSeedInput(36, 295);
+            if (run.World != null)
+            {
+                for (int i = 0; i < run.World.levels.Length; i++)
+                {
+                    if (!GUI.Button(new Rect(36 + i * 60, 333, 55, 26), run.World.Code(i), button)) continue;
+                    debugLevel = i;
+                    if (int.TryParse(seedText, out int selectedSeed)) run.DebugStartAt(selectedSeed, debugLevel);
+                }
+            }
+            if (GUI.Button(new Rect(36, 366, 88, 27), "+25 marks", button)) run.DebugSetMarks(run.Marks + 25);
+            if (GUI.Button(new Rect(130, 366, 61, 27), "Clear", button)) run.DebugSetMarks(0);
+            if (GUI.Button(new Rect(197, 366, 157, 27), "Reset forge / shrine", button)) run.DebugResetStation();
+            if (GUI.Button(new Rect(36, 396, 315, 21), "Log diagnostics   ·   Click map room to warp", button))
+                Debug.Log(LevelDiagnostics.Describe(run));
         }
 
         private void InitializeStyles()

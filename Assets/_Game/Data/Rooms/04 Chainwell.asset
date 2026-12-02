@@ -55,3 +55,66 @@ MonoBehaviour:
   healing: 1
   marks: 1
   bonusLoot: {fileID: 11400000, guid: e72d241a400b2004f8be00cc429128e1, type: 2}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers:
+  - position: {x: -11.65, y: 0.055}
+    role: 0
+  - position: {x: -11.65, y: 2.75}
+    role: 2
+  - position: {x: -9.5, y: 0.055}
+    role: 0
+  - position: {x: -9.5, y: 4.45}
+    role: 2
+  - position: {x: -7.35, y: 0.055}
+    role: 0
+  - position: {x: -7.35, y: 2.75}
+    role: 2
+  - position: {x: -5.2, y: 0.055}
+    role: 0
+  - position: {x: -5.2, y: 4.45}
+    role: 2
+  - position: {x: -3.0499997, y: 0.055}
+    role: 0
+  - position: {x: -3.0499997, y: 2.75}
+    role: 2
+  - position: {x: -0.8999996, y: 0.055}
+    role: 0
+  - position: {x: -0.8999996, y: 4.45}
+    role: 2
+  - position: {x: 1.2500005, y: 0.055}
+    role: 0
+  - position: {x: 1.2500005, y: 2.75}
+    role: 2
+  - position: {x: 3.4000006, y: 0.055}
+    role: 0
+  - position: {x: 3.4000006, y: 4.45}
+    role: 2
+  - position: {x: 5.5500007, y: 0.055}
+    role: 0
+  - position: {x: 5.5500007, y: 2.75}
+    role: 2
+  - position: {x: 7.700001, y: 0.055}
+    role: 0
+  - position: {x: 7.700001, y: 4.45}
+    role: 2
+  - position: {x: 9.85, y: 0.055}
+    role: 0
+  - position: {x: 9.85, y: 2.75}
+    role: 2
+  - position: {x: 12, y: 0.055}
+    role: 0
+  - position: {x: 12, y: 4.45}
+    role: 2
+  - position: {x: 4, y: 1.8549999}
+    role: 1
+  - position: {x: 7.125, y: 3.505}
+    role: 1
+  - position: {x: -5.85, y: 1.6049999}
+    role: 1
+  - position: {x: -10.15, y: 3.375}
+    role: 1
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

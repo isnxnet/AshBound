@@ -21,7 +21,7 @@ namespace Ashbound.Tests
         [Test]
         public void AuthoredRoomsHaveCompatibleAndClearSpawnMarkers()
         {
-            Assert.That(catalog.Length, Is.InRange(8, 10));
+            Assert.That(catalog.Length, Is.EqualTo(13));
             foreach (var template in catalog)
                 DungeonValidation.ValidateTemplate(template);
             Assert.That(EditorBuildSettings.scenes.Any(scene => scene.enabled &&

@@ -1,5 +1,9 @@
 # Asset manifest
 
+## Progression and special rooms
+
+`Tools/generate_progression_art.py` generates original 32-PPU trader, forge, shrine, vault, descent, and icon sprites in `Assets/_Game/Art/Progression` using Pillow. It includes open or exhausted variants where applicable. Dungeon, relic, combat, and Warden audio assets supply interaction feedback. Existing stone, lanterns, and prison backdrop remain the shared environment. No third-party art or paid asset generation was used.
+
 ## The Warden
 
 `Tools/generate_warden_assets.py` creates the original Warden poses, attack shapes, falling stones, gate, chamber backdrop, and cache in `Assets/_Game/Art/Warden`. It synthesizes the battle loop and combat cues in `Assets/_Game/Audio/Warden` using Python and Pillow. The artwork uses original Ashbound designs and 32-PPU point filtering. The floor, vault, lanterns, and completion seal reuse existing first-party project art. No third-party source or attribution is required.

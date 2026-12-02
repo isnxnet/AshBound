@@ -1,5 +1,9 @@
 # Art bible
 
+## Forgotten Prison special rooms
+
+A rust-red canopy frames the Wandering Trader and their warm shelves. The Lockbox keeps a gold lid and dark wood base. Violet inlaid runes mark the forge, while the shrine’s mint cross and water distinguish healing. The Iron Descent uses a teal double chevron and a recessed stair silhouette. These motifs carry through the minimap and gate emblems. Each level changes the prison backdrop tint subtly as the player descends.
+
 ## The Warden
 
 The Warden is an iron-armored jailer with a barred ember visor, brass rivets, torn cloth, and a prison hammer. A consistent foot pivot keeps its original 32-PPU poses grounded; aim and silhouette change before each committed attack. Red charge lanes, violet landing marks, and amber chain reach follow the authored damage footprints. The chamber’s muted Gothic bays, candlelight, and hanging chains keep the warning shapes readable against the floor.

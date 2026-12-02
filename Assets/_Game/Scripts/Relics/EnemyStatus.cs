@@ -33,10 +33,10 @@ namespace Ashbound.Relics
 
         private void OnDestroy() => target.Died -= Clear;
 
-        internal bool Ignite(Strike source, float duration, float interval, float fraction, Sprite icon)
+        internal bool Ignite(Strike source, float duration, float interval, float fraction, Sprite icon, int extraDamage = 0)
         {
             bool fresh = !Burning;
-            int totalDamage = Mathf.Max(1, Mathf.RoundToInt(source.BaseDamage * fraction));
+            int totalDamage = Mathf.Max(1, Mathf.RoundToInt(source.BaseDamage * fraction)) + extraDamage;
             float potency = totalDamage * interval / duration;
             if (fresh)
             {

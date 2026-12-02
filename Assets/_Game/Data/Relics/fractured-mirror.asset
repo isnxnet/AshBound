@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: a1490fe09f4ad5342bad56cc0083aa3b, type: 3}
   effect:
     rid: 8764639344207069285
+  upgradedEffect:
+    rid: 8764639356211691840
+  upgradeDescription: Staff hits fire three fragments. Fragments pass through the original target and cannot split again.
+  upgradePrice: 37
   references:
     version: 2
     RefIds:
@@ -35,3 +39,10 @@ MonoBehaviour:
       data:
         damageFraction: 0.5
         spread: 32
+        fragments: 2
+    - rid: 8764639356211691840
+      type: {class: FracturedMirrorEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        damageFraction: 0.5
+        spread: 32
+        fragments: 3

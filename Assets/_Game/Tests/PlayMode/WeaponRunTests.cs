@@ -133,8 +133,8 @@ namespace Ashbound.Tests
             yield return Enter();
             int seed = Enumerable.Range(0, 500).First(candidate =>
             {
-                var graph = DungeonGenerator.Generate(candidate, run.templates);
-                return RunRewards.Prepare(graph, run.EquippedWeapon, run.relicCatalog).Take(3)
+                var graph = run.Preview(candidate);
+                return RunRewards.Prepare(graph, run.EquippedWeapon, run.relicCatalog, run.World).Take(3)
                     .Select(state => state.Bonus.Weapon).Where(item => item != null).Distinct().Count() == 2;
             });
             run.Restart(seed);
@@ -242,6 +242,11 @@ namespace Ashbound.Tests
             yield return OpenHall();
             yield return Choose(WeaponStyle.FastMelee);
             yield return Enter();
+            int seed = Enumerable.Range(0, 100).First(candidate => run.Preview(candidate).Rooms.Any(room => room.Kind == RoomKind.Treasure));
+            var previous = run;
+            run.Restart(seed);
+            yield return Until(() => previous == null);
+            yield return BindRun(seed);
             var vault = run.Graph.Rooms.Single(room => room.Kind == RoomKind.Treasure);
             yield return WalkTo(vault);
             TakeChest();
@@ -299,29 +304,35 @@ namespace Ashbound.Tests
             yield return Enter();
             var formations = run.templates.SelectMany(room => room.encounters).Distinct().ToArray();
             var cases = new Dictionary<EncounterDefinition, (int seed, int id)>();
-            for (int seed = 0; seed < 1200 && cases.Count < formations.Length; seed++)
-                foreach (var room in DungeonGenerator.Generate(seed, run.templates).Rooms)
+            const int deepLevel = 3;
+            for (int seed = 0; seed < 350 && cases.Count < formations.Length; seed++)
+            {
+                var graph = run.Preview(seed, deepLevel);
+                foreach (var room in graph.Rooms.Where(item => item.Kind == RoomKind.Combat))
                 {
-                    var choice = RoomEncounter.Select(room, seed);
-                    if (choice != null) cases.TryAdd(choice, (seed, room.Id));
+                    var plan = EncounterPlanner.Plan(room, graph.Seed, run.World.enemies);
+                    foreach (var formation in room.Template.encounters)
+                        if (formation.spawns.SequenceEqual(plan.Take(formation.spawns.Length)))
+                            cases.TryAdd(formation, (seed, room.Id));
                 }
+            }
             Assert.That(cases.Count, Is.EqualTo(formations.Length));
 
             foreach (var formation in formations)
             {
                 var previous = run;
                 var (seed, id) = cases[formation];
-                run.Restart(seed);
+                Assert.That(run.DebugStartAt(seed, deepLevel), Is.True);
                 yield return Until(() => previous == null);
                 yield return BindRun(seed);
                 run.player.Protect(15f);
                 yield return WalkTo(run.Graph.Rooms[id], clearDestination: false);
-                Assert.That(run.State.Encounter, Is.SameAs(formation));
+                Assert.That(run.State.PlannedSpawns.Take(formation.spawns.Length), Is.EqualTo(formation.spawns));
                 Assert.That(run.State.Locked, Is.True);
                 var actual = run.View.GuardRoot.GetComponentsInChildren<CombatHealth>()
                     .Select(entity => entity.TryGetComponent<EnemyActor>(out var actor) ? actor.definition.kind : EnemyKind.Guard);
-                Assert.That(actual, Is.EquivalentTo(formation.spawns.Select(spawn => spawn.enemy.kind)));
-                Assert.That(run.State.EnemiesRemaining, Is.EqualTo(formation.spawns.Length));
+                Assert.That(actual, Is.EquivalentTo(run.State.PlannedSpawns.Select(spawn => spawn.enemy.kind)));
+                Assert.That(run.State.EnemiesRemaining, Is.EqualTo(run.State.PlannedSpawns.Length));
                 ClearEncounter();
                 Assert.That(run.State.Cleared, Is.True);
                 TakeChest();
@@ -343,21 +354,20 @@ namespace Ashbound.Tests
             yield return OpenHall();
             yield return Choose(style);
             yield return Enter();
-            var layout = Enumerable.Range(0, 120).Select(seed => DungeonGenerator.Generate(seed, run.templates))
-                .OrderBy(graph => graph.Rooms.TakeWhile(room => room.Kind != RoomKind.Final)
-                    .Sum(room => room.Template.guards.Length)).Skip((int)style).First();
-            run.Restart(layout.Seed);
-            yield return BindRun(layout.Seed);
+            int seed = Enumerable.Range(0, 120).OrderBy(value => run.Preview(value).Rooms.Where(room => room.OnMainRoute)
+                .Sum(room => room.Template.guards.Length)).Skip((int)style).First();
+            run.Restart(seed);
+            yield return BindRun(seed);
             Assert.That(run.EquippedWeapon.style, Is.EqualTo(style));
             Assert.That(run.Equipment.GetSlot(1), Is.Null);
 
             run.player.Protect(600f);
             var attacks = run.player.GetComponent<PlayerSword>();
             var motor = run.player.GetComponent<PlayerMotor>();
-            while (run.Current.Kind != RoomKind.Final)
+            while (run.Current.Kind != RoomKind.Exit)
             {
                 yield return Move(run.Current.Neighbors.Values.Single(node => node.Id == run.Current.Id + 1));
-                if (run.Current.Kind == RoomKind.Final) break;
+                if (run.Current.Kind == RoomKind.Exit) break;
                 run.player.GetComponent<PlayerControls>().enabled = false;
                 foreach (var guard in run.View.GuardRoot.GetComponentsInChildren<CombatHealth>())
                 {
@@ -387,12 +397,10 @@ namespace Ashbound.Tests
                     }
                 }
             }
-            Assert.That(run.Relics.Items, Is.Not.Empty);
-            TestContext.Progress.WriteLine($"{style} on seed {layout.Seed}, relics {run.Relics.Items.Count}, encounters {run.EncountersCleared}.");
-            yield return WardenRunFlow.ClaimVictory(run);
-            Assert.That(run.Completed, Is.True);
-            Assert.That(run.Relics.Items, Is.Empty);
-            Assert.That(run.EncountersCleared, Is.GreaterThanOrEqualTo(4));
+            TestContext.Progress.WriteLine($"{style} on seed {seed}, relics {run.Relics.Items.Count}, encounters {run.EncountersCleared}.");
+            yield return LevelRunFlow.Descend(run);
+            Assert.That(run.Completed, Is.False);
+            Assert.That(run.EncountersCleared, Is.EqualTo(4));
         }
 
         private IEnumerator Enter()
@@ -405,7 +413,7 @@ namespace Ashbound.Tests
         private IEnumerator BindRun(int? seed = null)
         {
             yield return Until(() => (run = Object.FindAnyObjectByType<DungeonRun>()) != null &&
-                run.View != null && !run.Transitioning && (!seed.HasValue || run.Graph.Seed == seed));
+                run.View != null && !run.Transitioning && (!seed.HasValue || run.RunSeed == seed));
         }
 
         private IEnumerator WalkTo(DungeonNode destination, bool clearDestination = true)

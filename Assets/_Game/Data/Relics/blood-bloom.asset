@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: e0c756ac34541cc458963d1014ab4717, type: 3}
   effect:
     rid: 8764639344207069288
+  upgradedEffect:
+    rid: 8764639356211691836
+  upgradeDescription: A legitimate kill has a 32% chance to heal one health, up to maximum health.
+  upgradePrice: 31
   references:
     version: 2
     RefIds:
@@ -34,4 +38,9 @@ MonoBehaviour:
       type: {class: BloodBloomEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
       data:
         chance: 0.2
+        healing: 1
+    - rid: 8764639356211691836
+      type: {class: BloodBloomEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        chance: 0.32
         healing: 1

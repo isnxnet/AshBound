@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 0}
   effect:
     rid: 8764639344207069291
+  upgradedEffect:
+    rid: 8764639356211691837
+  upgradeDescription: Adds 2 maximum health total. Upgrading restores the additional health unit once.
+  upgradePrice: 25
   references:
     version: 2
     RefIds:
@@ -34,3 +38,7 @@ MonoBehaviour:
       type: {class: IronSoulEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
       data:
         maxHealth: 1
+    - rid: 8764639356211691837
+      type: {class: IronSoulEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        maxHealth: 2

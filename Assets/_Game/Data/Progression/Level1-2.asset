@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 214ae35f0d153904c8d565512bca8a47, type: 3}
+  m_Name: Level1-2
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.LevelDefinition
+  title: Detention Block
+  combatCount: 5
+  optionalFights: 1
+  specialCount: 2
+  extraSpecialChance: 0
+  minBudget: 6
+  maxBudget: 9
+  minEnemies: 3
+  maxEnemies: 4
+  loopChance: 0.18
+  majorEnemies: 1
+  roster: 00000000010000000400000003000000i
+  atmosphere: {r: 0.91, g: 0.94, b: 1, a: 1}
+  boss: 0

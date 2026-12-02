@@ -87,13 +87,26 @@ namespace Ashbound.Relics
             return true;
         }
 
+        public bool CanUpgrade(RelicDefinition item) => Owner.Alive && item != null &&
+            items.Exists(slot => slot.Definition == item && !slot.IsUpgraded && slot.Definition.upgradedEffect != null);
+
+        public bool TryUpgrade(RelicDefinition item)
+        {
+            if (!CanUpgrade(item)) return false;
+            var slot = items.Find(entry => entry.Definition == item);
+            var prior = slot.Effect;
+            slot.IsUpgraded = true;
+            slot.Effect.Upgraded(this, prior);
+            return true;
+        }
+
         public bool Remove(RelicDefinition item)
         {
             if (!Contains(item)) return false;
             var slot = items.Find(entry => entry.Definition.id == item.id);
             items.Remove(slot);
             pending.RemoveAll(strike => strike.Slot == slot);
-            slot.Definition.effect.Equip(this, slot, false);
+            slot.Effect.Equip(this, slot, false);
             return true;
         }
 
@@ -101,7 +114,7 @@ namespace Ashbound.Relics
         {
             pending.Clear();
             foreach (var slot in items)
-                slot.Definition.effect.Equip(this, slot, false);
+                slot.Effect.Equip(this, slot, false);
             items.Clear();
         }
 
@@ -113,19 +126,19 @@ namespace Ashbound.Relics
 
         private Strike Prepare(Strike strike)
         {
-            foreach (var slot in items) strike = slot.Definition.effect.Prepare(this, strike);
+            foreach (var slot in items) strike = slot.Effect.Prepare(this, strike);
             return strike;
         }
 
         private void OnDamage(DamageReceipt receipt)
         {
             if (receipt.Target.faction != Allegiance.Prison) return;
-            foreach (var slot in items) slot.Definition.effect.Hit(this, slot, receipt);
+            foreach (var slot in items) slot.Effect.Hit(this, slot, receipt);
         }
 
         private void OnDash()
         {
-            foreach (var slot in items) slot.Definition.effect.Dash(this, slot);
+            foreach (var slot in items) slot.Effect.Dash(this, slot);
         }
 
         internal bool Roll(float chance)

@@ -37,7 +37,7 @@ namespace Ashbound.Relics
             float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var area = new Rect(Screen.width / scale - 365, 213, 345, 378);
+            var area = new Rect(Screen.width / scale - 365, 213, 345, 408);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12, area.y + 8, area.width - 24, area.height - 16));
             GUILayout.BeginHorizontal();
@@ -62,6 +62,8 @@ namespace Ashbound.Relics
             inventory.ForceProcs = GUILayout.Toggle(inventory.ForceProcs, "Force combat proc rolls");
             if (hall != null && GUILayout.Button("Reset practice target and move to practice")) ResetPractice();
             if (GUILayout.Button("Clear all relics")) inventory.Clear();
+            if (GUILayout.Button("Upgrade all bound relics"))
+                foreach (var slot in inventory.Items) inventory.TryUpgrade(slot.Definition);
 
             for (int i = 0; i < Presets.Length; i += 2)
             {

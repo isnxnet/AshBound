@@ -38,6 +38,8 @@ namespace Ashbound.Dungeon
         [Min(0)] public int healing;
         [Min(0)] public int marks;
         public LootTable bonusLoot;
+        public Sprite station, exhaustedStation, entranceIcon, premiumOpen;
+        public EnemyMarker[] reinforcementMarkers = Array.Empty<EnemyMarker>();
         public WardenDefinition warden;
         public Vector2 completionSeal;
 

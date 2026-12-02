@@ -71,6 +71,7 @@ namespace Ashbound.Editor
             RefinementSetup.ConfigureFeedback(effects);
             RefinementSetup.ConfigureRun(run);
             RelicSetup.ConfigureRun(run);
+            ProgressionSetup.Wire(run);
             var ui = effects.gameObject.AddComponent<DungeonHud>();
             ui.run = run;
 

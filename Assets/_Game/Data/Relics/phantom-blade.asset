@@ -27,6 +27,10 @@ MonoBehaviour:
   activation: {fileID: 8300000, guid: bd0c48a6b8014fd42a39d581464219d2, type: 3}
   effect:
     rid: 8764639344207069287
+  upgradedEffect:
+    rid: 8764639356211691839
+  upgradeDescription: Weapon hits have a 36% chance to call a delayed spectral blade. Each attack qualifies once.
+  upgradePrice: 37
   references:
     version: 2
     RefIds:
@@ -34,6 +38,13 @@ MonoBehaviour:
       type: {class: PhantomBladeEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
       data:
         chance: 0.24
+        damageFraction: 0.6
+        cooldown: 0.4
+        delay: 0.12
+    - rid: 8764639356211691839
+      type: {class: PhantomBladeEffect, ns: Ashbound.Relics, asm: Ashbound.Runtime}
+      data:
+        chance: 0.36
         damageFraction: 0.6
         cooldown: 0.4
         delay: 0.12
