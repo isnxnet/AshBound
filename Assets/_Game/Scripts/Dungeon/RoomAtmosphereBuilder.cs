@@ -29,15 +29,36 @@ namespace Ashbound.Dungeon
             // 1. Global 2D lighting tailored to level depth and special room mood
             (Color globalCol, float globalInt) = ResolveGlobalLight(node.Kind, levelIdx);
             AshboundAtmosphere.EnsureGlobalLight(view.transform, globalCol, globalInt);
+            VisualQualitySettings.RegisterActive(style.qualitySettings);
+            var quality = VisualQualitySettings.ActivePreset;
 
-            // 2. Multi-layer parallax backdrops (far cavernous vaults + mid Gothic prison bays)
-            float spanWidth = Mathf.Max(46f, template.size.x * 1.45f);
+            // 2. Multi-layer parallax backdrops (up to 5 depth bands with atmospheric perspective)
+            float spanWidth = Mathf.Max(52f, template.size.x * 1.55f);
             Color levelTint = node.Level != null ? node.Level.atmosphere : Color.white;
             Color farTint = ResolveBackdropTint(node.Kind, levelTint, true);
             Color midTint = ResolveBackdropTint(node.Kind, levelTint, false);
 
             var parallaxRoot = new GameObject("Parallax Layers").transform;
             parallaxRoot.SetParent(view.transform, false);
+
+            Sprite layerCavern = style.parallaxLayers != null && style.parallaxLayers.Length > 0 ? style.parallaxLayers[0] : null;
+            Sprite layerArches = style.parallaxLayers != null && style.parallaxLayers.Length > 1 ? style.parallaxLayers[1] : null;
+            Sprite layerNear = style.parallaxLayers != null && style.parallaxLayers.Length > 2 ? style.parallaxLayers[2] : null;
+
+            if (quality.parallaxLayers >= 3 && layerCavern != null)
+            {
+                ModularTerrainBuilder.SpawnParallaxBackdrop(
+                    parallaxRoot,
+                    "Deep Cavern Monoliths",
+                    layerCavern,
+                    style.litSpriteMaterial,
+                    cameraRig,
+                    new Vector2(0.024f, 0.012f),
+                    new Vector2(0f, 6.1f),
+                    spanWidth,
+                    -68,
+                    farTint * 0.85f);
+            }
 
             ModularTerrainBuilder.SpawnParallaxBackdrop(
                 parallaxRoot,
@@ -51,6 +72,21 @@ namespace Ashbound.Dungeon
                 -55,
                 farTint);
 
+            if (quality.parallaxLayers >= 4 && layerArches != null)
+            {
+                ModularTerrainBuilder.SpawnParallaxBackdrop(
+                    parallaxRoot,
+                    "Distant Sunken Arches",
+                    layerArches,
+                    style.litSpriteMaterial,
+                    cameraRig,
+                    new Vector2(0.095f, 0.040f),
+                    new Vector2(0f, 5.6f),
+                    spanWidth,
+                    -45,
+                    Color.Lerp(farTint, midTint, 0.55f));
+            }
+
             ModularTerrainBuilder.SpawnParallaxBackdrop(
                 parallaxRoot,
                 "Mid Prison Parallax",
@@ -63,101 +99,67 @@ namespace Ashbound.Dungeon
                 -35,
                 midTint);
 
+            if (quality.parallaxLayers >= 5 && layerNear != null)
+            {
+                ModularTerrainBuilder.SpawnParallaxBackdrop(
+                    parallaxRoot,
+                    "Near Trusses Parallax",
+                    layerNear,
+                    style.litSpriteMaterial,
+                    cameraRig,
+                    new Vector2(0.215f, 0.085f),
+                    new Vector2(0f, 5.4f),
+                    spanWidth,
+                    -24,
+                    midTint * 0.94f);
+            }
+
+            // Scrolling layered atmospheric fog (background abyss mist + subtle low floor mist)
+            if (quality.enableFog && style.fogStripSprite != null && style.fogMaterial != null)
+            {
+                Color bgFog = ResolveFogTint(node.Kind, levelIdx, foreground: false);
+                ModularTerrainBuilder.SpawnFogBand(
+                    parallaxRoot,
+                    "Background Fog Band",
+                    style.fogStripSprite,
+                    style.fogMaterial,
+                    new Vector2(0f, 3.1f),
+                    spanWidth,
+                    4.2f,
+                    -29,
+                    bgFog);
+
+                if (quality.fogLayers >= 2)
+                {
+                    Color fgFog = ResolveFogTint(node.Kind, levelIdx, foreground: true);
+                    ModularTerrainBuilder.SpawnFogBand(
+                        parallaxRoot,
+                        "Ground Mist Band",
+                        style.fogStripSprite,
+                        style.fogMaterial,
+                        new Vector2(0f, 0.72f),
+                        spanWidth,
+                        1.55f,
+                        12,
+                        fgFog);
+                }
+            }
+
             // 3. Modular 32x32 normal-mapped Tilemap terrain
             ModularTerrainBuilder.CreateRoomTilemap(view.transform, style, terrainBlocks, seed);
 
-            // 4. Deterministic room decorations respecting doors, stations, platforms, and floor clearance
+            // 4. Deterministic architectural clusters, dense wall props, chains, cages, and weathering decals
             var decorRoot = new GameObject("Room Decorations").transform;
             decorRoot.SetParent(view.transform, false);
 
             var reservedX = CollectReservedZones(template);
             float halfW = template.size.x * 0.5f;
+            float roomTopY = template.size.y;
 
-            // Back-wall pillars & recessed cell doors along clean spans
-            float step = node.Kind == RoomKind.Final ? 6.2f : 5.2f;
-            int slotIndex = 0;
-            for (float x = -halfW + 3.2f; x <= halfW - 3.2f; x += step)
-            {
-                slotIndex++;
-                if (IsNearReserved(x, reservedX, 2.0f)) continue;
-
-                float roll = (float)rng.NextDouble();
-                if (node.Kind == RoomKind.Final)
-                {
-                    if (style.pillarColumn != null && slotIndex % 2 == 1)
-                        PlaceSprite(decorRoot, "Chamber Pillar", style.pillarColumn, style.litSpriteMaterial,
-                            new Vector2(x, style.pillarColumn.bounds.extents.y), -12);
-                    if (style.bannerWarden != null && slotIndex % 2 == 0)
-                        PlaceSprite(decorRoot, "Warden Banner", style.bannerWarden, style.litSpriteMaterial,
-                            new Vector2(x, 4.35f), -10);
-                }
-                else if (node.Kind == RoomKind.Combat || node.Kind == RoomKind.Start)
-                {
-                    bool cellBias = levelIdx == 1 || levelIdx == 2;
-                    bool bannerBias = levelIdx >= 3;
-                    if (roll < 0.38f && style.pillarColumn != null)
-                    {
-                        PlaceSprite(decorRoot, "Stone Pillar", style.pillarColumn, style.litSpriteMaterial,
-                            new Vector2(x, style.pillarColumn.bounds.extents.y), -12);
-                    }
-                    else if ((roll < 0.72f || (cellBias && roll < 0.85f)) && style.cellDoorBg != null)
-                    {
-                        PlaceSprite(decorRoot, "Cell Grate", style.cellDoorBg, style.litSpriteMaterial,
-                            new Vector2(x, style.cellDoorBg.bounds.extents.y), -11);
-                    }
-                    else if (bannerBias && style.bannerTattered != null)
-                    {
-                        PlaceSprite(decorRoot, "Tattered Banner", style.bannerTattered, style.litSpriteMaterial,
-                            new Vector2(x, 4.1f), -10);
-                    }
-                }
-            }
-
-            // Hanging chains from ceiling and underneath platforms
-            if (style.chainLong != null && style.chainShort != null)
-            {
-                for (float x = -halfW + 2.4f; x <= halfW - 2.4f; x += 4.6f)
-                {
-                    if (rng.NextDouble() > (levelIdx >= 3 ? 0.65 : 0.42)) continue;
-                    Sprite chain = rng.NextDouble() < 0.5 ? style.chainLong : style.chainShort;
-                    PlaceSprite(decorRoot, "Ceiling Chain", chain, style.litSpriteMaterial,
-                        new Vector2(x, template.size.y - chain.bounds.extents.y), -8);
-                }
-
-                foreach (var plat in template.platforms)
-                {
-                    if (plat.size.x < 2.2f || style.chainShort == null) continue;
-                    float cx = plat.center.x + ((float)rng.NextDouble() - 0.5f) * (plat.size.x * 0.4f);
-                    float bottomY = plat.center.y - plat.size.y * 0.5f;
-                    if (bottomY < 1.8f) continue;
-                    PlaceSprite(decorRoot, "Platform Chain", style.chainShort, style.litSpriteMaterial,
-                        new Vector2(cx, bottomY - style.chainShort.bounds.extents.y + 0.05f), -8);
-                }
-
-                // Restrained foreground chains near side margins (never obscuring center combat!)
-                if (style.fgChain != null)
-                {
-                    PlaceSprite(decorRoot, "Foreground Chain L", style.fgChain, style.litSpriteMaterial,
-                        new Vector2(-halfW + 1.35f, template.size.y - style.fgChain.bounds.extents.y), 16,
-                        new Color(0.55f, 0.56f, 0.68f, 0.85f));
-                    if (template.size.x >= 26f)
-                        PlaceSprite(decorRoot, "Foreground Chain R", style.fgChain, style.litSpriteMaterial,
-                            new Vector2(halfW - 1.35f, template.size.y - style.fgChain.bounds.extents.y), 16,
-                            new Color(0.55f, 0.56f, 0.68f, 0.85f));
-                }
-            }
-
-            // Floor rubble accents away from doors and stations
-            if (style.rubble != null && style.rubble.Length > 0)
-            {
-                for (float x = -halfW + 2.5f; x <= halfW - 2.5f; x += 3.8f)
-                {
-                    if (IsNearReserved(x, reservedX, 1.8f) || rng.NextDouble() > 0.45) continue;
-                    Sprite r = style.rubble[rng.Next(style.rubble.Length)];
-                    PlaceSprite(decorRoot, "Stone Rubble", r, style.litSpriteMaterial,
-                        new Vector2(x, r.bounds.extents.y - 0.02f), -2);
-                }
-            }
+            BuildCeilingStructureAndShafts(decorRoot, template, node.Kind, levelIdx, style, quality, reservedX, halfW, roomTopY, rng);
+            BuildArchitecturalBays(decorRoot, template, node.Kind, levelIdx, style, quality, reservedX, halfW, roomTopY, rng);
+            BuildHangingChainsAndCages(decorRoot, template, node.Kind, levelIdx, style, quality, halfW, roomTopY, rng);
+            BuildGroundedClutter(decorRoot, template, node.Kind, levelIdx, style, quality, reservedX, halfW, rng);
 
             // 5. Physical light sources (wall torches & braziers + special room accent lights)
             Color torchCol = ResolveTorchColor(node.Kind, levelIdx);
@@ -197,10 +199,10 @@ namespace Ashbound.Dungeon
                 ModularTerrainBuilder.SpawnBrazier(decorRoot, style, new Vector2(-halfW + 3.2f, 0f), torchCol, 1.65f, 6.0f, node.Id + 5);
             }
 
-            // Special room hero lighting over stations & chests
-            AddSpecialRoomAccentLights(decorRoot, template, node.Kind);
+            // Special room hero lighting over stations, animated Merchant NPC, & chests
+            AddSpecialRoomAccentLights(decorRoot, view.transform, template, node.Kind, style);
 
-            // 6. Atmospheric dust motes
+            // 6. Atmospheric dust motes (plus falling ash in deeper levels / Warden chamber)
             if (style.particleAlphaMaterial != null)
             {
                 Color dustColor = node.Kind switch
@@ -208,42 +210,85 @@ namespace Ashbound.Dungeon
                     RoomKind.Rest => new Color(0.55f, 0.92f, 0.84f, 0.45f),
                     RoomKind.Forge => new Color(0.76f, 0.58f, 0.98f, 0.45f),
                     RoomKind.Merchant => new Color(1f, 0.84f, 0.62f, 0.45f),
-                    _ => new Color(0.75f, 0.78f, 0.92f, 0.35f)
+                    RoomKind.Final => new Color(1f, 0.64f, 0.36f, 0.42f),
+                    _ => levelIdx >= 3 ? new Color(0.88f, 0.62f, 0.52f, 0.40f) : new Color(0.75f, 0.78f, 0.92f, 0.35f)
                 };
                 AshboundAtmosphere.CreateAmbientDustEmitter(
                     decorRoot,
                     new Rect(-halfW, 0f, template.size.x, template.size.y),
                     dustColor,
                     style.particleAlphaMaterial,
-                    node.Kind == RoomKind.Final ? 36 : 24);
+                    node.Kind == RoomKind.Final ? 40 : 28);
             }
         }
 
-        private static void AddSpecialRoomAccentLights(Transform parent, RoomTemplate template, RoomKind kind)
+        private static void AddSpecialRoomAccentLights(
+            Transform parent,
+            Transform roomRoot,
+            RoomTemplate template,
+            RoomKind kind,
+            PrisonEnvironmentStyle style)
         {
             Vector2 pos = template.reward + Vector2.up * 1.15f;
+            if (style != null && style.contactShadow != null &&
+                kind is (RoomKind.Merchant or RoomKind.Treasure or RoomKind.Forge or RoomKind.Rest))
+            {
+                var sh = PlaceSprite(parent, "Station Shadow", style.contactShadow, style.litSpriteMaterial,
+                    new Vector2(template.reward.x, template.reward.y + 0.03f), -6, new Color(1f, 1f, 1f, 0.52f));
+                if (sh != null)
+                {
+                    float w = kind == RoomKind.Merchant ? 4.2f : (kind == RoomKind.Treasure ? 1.5f : 3.0f);
+                    sh.transform.localScale = new Vector3(w, 1.15f, 1f);
+                }
+            }
+
             switch (kind)
             {
                 case RoomKind.Merchant:
-                    AshboundAtmosphere.CreatePointLight(parent, "Merchant Canopy Light", pos + Vector2.up * 0.4f,
+                {
+                    var stallLight = AshboundAtmosphere.CreatePointLight(parent, "Merchant Canopy Light", pos + Vector2.up * 0.4f,
                         new Color(1f, 0.76f, 0.45f), 1.85f, 0.7f, 6.4f, 0.48f);
+                    if (style != null && style.merchantNpcFrames != null && style.merchantNpcFrames.Length > 0)
+                    {
+                        var npcGo = new GameObject("Wandering Trader NPC");
+                        npcGo.transform.SetParent(parent, false);
+                        var animator = npcGo.AddComponent<MerchantNpcAnimator>();
+                        animator.Configure(style.merchantNpcFrames, style.litSpriteMaterial, roomRoot, template.reward, stallLight);
+                    }
                     break;
+                }
                 case RoomKind.Treasure:
                     AshboundAtmosphere.CreatePointLight(parent, "Vault Gold Light", pos,
                         new Color(1f, 0.82f, 0.42f), 1.75f, 0.5f, 5.4f, 0.52f);
+                    if (style != null && style.particleAdditiveMaterial != null)
+                        AshboundAtmosphere.CreateEmberEmitter(parent, template.reward + Vector2.up * 0.5f,
+                            new Color(1f, 0.88f, 0.42f, 0.9f), new Color(0.95f, 0.55f, 0.15f, 0f),
+                            style.particleAdditiveMaterial, 12, 3.8f, 10);
                     break;
                 case RoomKind.Forge:
                     var forgeLight = AshboundAtmosphere.CreatePointLight(parent, "Forge Arcane Light", pos,
                         new Color(0.72f, 0.46f, 1f), 1.95f, 0.55f, 6.2f, 0.5f);
                     parent.gameObject.AddComponent<TorchFlickerLight>().Configure(forgeLight, 1.95f, 6.2f, 0.18f, null, null, 3.1f);
+                    if (style != null && style.particleAdditiveMaterial != null)
+                        AshboundAtmosphere.CreateEmberEmitter(parent, template.reward + Vector2.up * 1.1f,
+                            new Color(0.78f, 0.52f, 1f, 0.95f), new Color(0.45f, 0.2f, 0.9f, 0f),
+                            style.particleAdditiveMaterial, 16, 4.8f, 10);
                     break;
                 case RoomKind.Rest:
                     AshboundAtmosphere.CreatePointLight(parent, "Refuge Shrine Light", pos,
                         new Color(0.45f, 0.95f, 0.82f), 1.85f, 0.6f, 6.5f, 0.48f);
+                    if (style != null && style.particleAdditiveMaterial != null)
+                        AshboundAtmosphere.CreateEmberEmitter(parent, template.reward + Vector2.up * 0.7f,
+                            new Color(0.55f, 1f, 0.88f, 0.85f), new Color(0.25f, 0.75f, 0.7f, 0f),
+                            style.particleAdditiveMaterial, 14, 3.4f, 10);
                     break;
                 case RoomKind.Exit:
                     AshboundAtmosphere.CreatePointLight(parent, "Descent Seal Light", pos,
                         new Color(0.42f, 0.85f, 0.88f), 1.65f, 0.5f, 5.5f, 0.52f);
+                    if (style != null && style.particleAdditiveMaterial != null)
+                        AshboundAtmosphere.CreateEmberEmitter(parent, template.reward + Vector2.up * 1.2f,
+                            new Color(0.48f, 0.92f, 0.95f, 0.8f), new Color(0.2f, 0.55f, 0.75f, 0f),
+                            style.particleAdditiveMaterial, 12, 3.2f, 10);
                     break;
             }
         }
@@ -291,6 +336,497 @@ namespace Ashbound.Dungeon
             };
             Color baseTint = roomBias * levelTint;
             return isFar ? baseTint * 0.88f : baseTint;
+        }
+
+        private static Color ResolveFogTint(RoomKind kind, int levelIdx, bool foreground)
+        {
+            Color baseCol = kind switch
+            {
+                RoomKind.Rest => new Color(0.45f, 0.82f, 0.78f),
+                RoomKind.Forge => new Color(0.58f, 0.42f, 0.78f),
+                RoomKind.Treasure => new Color(0.75f, 0.65f, 0.46f),
+                RoomKind.Merchant => new Color(0.68f, 0.56f, 0.48f),
+                RoomKind.Final => new Color(0.48f, 0.34f, 0.56f),
+                _ => levelIdx switch
+                {
+                    1 or 2 => new Color(0.44f, 0.58f, 0.72f),
+                    3 or 4 => new Color(0.54f, 0.40f, 0.52f),
+                    _ => new Color(0.46f, 0.54f, 0.68f)
+                }
+            };
+            baseCol.a = foreground ? (levelIdx == 2 ? 0.21f : 0.16f) : 0.28f;
+            return baseCol;
+        }
+
+        private static Sprite FindByPrefix(Sprite[] array, string prefix)
+        {
+            if (array == null) return null;
+            for (int i = 0; i < array.Length; i++)
+                if (array[i] != null && array[i].name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+                    return array[i];
+            return null;
+        }
+
+        private static void BuildCeilingStructureAndShafts(
+            Transform root,
+            RoomTemplate template,
+            RoomKind kind,
+            int levelIdx,
+            PrisonEnvironmentStyle style,
+            VisualQualitySettings.QualityPreset quality,
+            List<float> reservedX,
+            float halfW,
+            float roomTopY,
+            System.Random rng)
+        {
+            Sprite beamH = FindByPrefix(style.wallStructures, "beam_horizontal");
+            Sprite beamBrace = FindByPrefix(style.wallStructures, "beam_brace");
+            Sprite archRib = FindByPrefix(style.wallStructures, "arch_vault_rib");
+            Sprite archBroken = FindByPrefix(style.wallStructures, "arch_broken");
+
+            float beamCeilY = Mathf.Min(roomTopY - 0.35f, 7.65f);
+            if (beamH != null)
+            {
+                float step = beamH.bounds.size.x;
+                for (float x = -halfW + step * 0.5f; x < halfW - 0.5f; x += step)
+                    PlaceSprite(root, "Ceiling Beam", beamH, style.litSpriteMaterial, new Vector2(x, beamCeilY), -9,
+                        new Color(0.84f, 0.85f, 0.92f));
+            }
+
+            if (beamBrace != null)
+            {
+                float y = beamCeilY - 0.65f;
+                var l = PlaceSprite(root, "Brace L", beamBrace, style.litSpriteMaterial, new Vector2(-halfW + 1.15f, y), -9);
+                if (l != null) l.flipX = true;
+                PlaceSprite(root, "Brace R", beamBrace, style.litSpriteMaterial, new Vector2(halfW - 1.15f, y), -9);
+            }
+
+            Sprite archSprite = kind == RoomKind.Final || levelIdx >= 3 ? (archRib ?? archBroken) : (archBroken ?? archRib);
+            if (archSprite != null)
+            {
+                for (float x = -halfW + 4.8f; x <= halfW - 4.8f; x += 9.6f)
+                {
+                    if (rng.NextDouble() > 0.72 * quality.propDensityScale) continue;
+                    PlaceSprite(root, "Ceiling Vault Arch", archSprite, style.litSpriteMaterial,
+                        new Vector2(x, beamCeilY - archSprite.bounds.extents.y + 0.15f), -13,
+                        new Color(0.76f, 0.78f, 0.88f));
+                }
+            }
+
+            // Volumetric ceiling light shafts & localized floating dust motes
+            if (quality.enableLightShafts && style.lightShaftSprite != null && style.lightShaftMaterial != null)
+            {
+                Color shaftCol = kind switch
+                {
+                    RoomKind.Rest => new Color(0.45f, 0.95f, 0.88f, 0.24f),
+                    RoomKind.Treasure => new Color(1f, 0.86f, 0.48f, 0.22f),
+                    RoomKind.Forge => new Color(0.78f, 0.52f, 1f, 0.22f),
+                    RoomKind.Final => new Color(0.74f, 0.62f, 0.95f, 0.18f),
+                    _ => levelIdx >= 3 ? new Color(0.95f, 0.66f, 0.46f, 0.18f) : new Color(0.68f, 0.82f, 1f, 0.22f)
+                };
+
+                int shaftCount = template.size.x >= 30f ? 3 : 2;
+                float span = Mathf.Max(8f, template.size.x - 8f);
+                for (int i = 0; i < shaftCount; i++)
+                {
+                    float frac = shaftCount == 1 ? 0.5f : (i + 0.5f) / shaftCount;
+                    float sx = Mathf.Lerp(-span * 0.5f, span * 0.5f, frac) + ((float)rng.NextDouble() - 0.5f) * 2.2f;
+                    float height = Mathf.Min(roomTopY - 0.5f, 7.6f);
+                    ModularTerrainBuilder.SpawnLightShaft(
+                        root,
+                        $"Light Shaft {i}",
+                        style.lightShaftSprite,
+                        style.lightShaftMaterial,
+                        new Vector2(sx, roomTopY - 0.2f),
+                        2.5f + (float)rng.NextDouble() * 0.9f,
+                        height,
+                        -11f,
+                        -7,
+                        shaftCol);
+
+                    if (style.particleAdditiveMaterial != null)
+                        AshboundAtmosphere.CreateShaftDustEmitter(
+                            root,
+                            new Vector2(sx, roomTopY - 0.4f),
+                            2.2f,
+                            height * 0.85f,
+                            shaftCol,
+                            style.particleAdditiveMaterial,
+                            11);
+                }
+            }
+        }
+
+        private static void BuildArchitecturalBays(
+            Transform root,
+            RoomTemplate template,
+            RoomKind kind,
+            int levelIdx,
+            PrisonEnvironmentStyle style,
+            VisualQualitySettings.QualityPreset quality,
+            List<float> reservedX,
+            float halfW,
+            float roomTopY,
+            System.Random rng)
+        {
+            Sprite pillarThick = FindByPrefix(style.wallStructures, "pillar_thick");
+            Sprite pillarBroken = FindByPrefix(style.wallStructures, "pillar_broken");
+            Sprite ironPole = FindByPrefix(style.wallStructures, "iron_pole");
+            Sprite catwalk = FindByPrefix(style.wallStructures, "catwalk_bg");
+            Sprite denseBars = FindByPrefix(style.wallDecals, "cell_bars_dense");
+            Sprite relief0 = FindByPrefix(style.wallDecals, "wall_relief_0");
+            Sprite relief1 = FindByPrefix(style.wallDecals, "wall_relief_1");
+            Sprite shackle0 = FindByPrefix(style.wallDecals, "wall_shackle_0");
+            Sprite shackle1 = FindByPrefix(style.wallDecals, "wall_shackle_1");
+
+            // Background catwalk spans on tall combat rooms (strictly non-walkable depth silhouettes)
+            if (catwalk != null && roomTopY >= 9.5f && kind is (RoomKind.Combat or RoomKind.Exit))
+            {
+                float cwY = Mathf.Clamp(roomTopY * 0.56f, 4.6f, 6.4f);
+                for (float x = -halfW + 6.5f; x <= halfW - 6.5f; x += 9.5f)
+                {
+                    if (rng.NextDouble() > 0.58 * quality.propDensityScale) continue;
+                    PlaceSprite(root, "Background Catwalk", catwalk, style.litSpriteMaterial, new Vector2(x, cwY), -15,
+                        new Color(0.68f, 0.72f, 0.84f));
+                }
+            }
+
+            float step = kind == RoomKind.Final ? 5.2f : 3.9f;
+            int bayIndex = 0;
+            for (float x = -halfW + 2.6f; x <= halfW - 2.6f; x += step)
+            {
+                bayIndex++;
+                if (IsNearReserved(x, reservedX, 1.75f)) continue;
+                if (rng.NextDouble() > 0.92 * quality.propDensityScale) continue;
+
+                float roll = (float)rng.NextDouble();
+                if (kind == RoomKind.Final)
+                {
+                    Sprite p = bayIndex % 3 == 0 && pillarThick != null ? pillarThick : style.pillarColumn;
+                    if (p != null && bayIndex % 2 == 1)
+                        PlaceSprite(root, "Chamber Pillar", p, style.litSpriteMaterial, new Vector2(x, p.bounds.extents.y), -12);
+                    else if (style.bannerWarden != null && bayIndex % 2 == 0)
+                        ModularTerrainBuilder.SpawnHangingProp(root, "Warden Banner", style.bannerWarden, style.litSpriteMaterial,
+                            new Vector2(x, 6.2f), -10, 1.4f, 0.9f, bayIndex * 0.8f);
+                    if (relief1 != null && bayIndex % 4 == 2)
+                        PlaceSprite(root, "Warden Crest", relief1, style.litSpriteMaterial, new Vector2(x, 3.3f), -11);
+                    continue;
+                }
+
+                // Deterministic architectural cluster per bay (respecting floating platform silhouettes!):
+                // 0: Structural Support | 1: Abandoned Cell | 2: Collapsed Ruin | 3: Shrine / Guard Station
+                int cluster = (bayIndex + levelIdx) % 4;
+                if (cluster == 0)
+                {
+                    Sprite pillar = (roll < 0.45f && pillarThick != null) ? pillarThick : style.pillarColumn;
+                    if (pillar != null)
+                        PlaceSprite(root, "Structural Pillar", pillar, style.litSpriteMaterial,
+                            new Vector2(x, pillar.bounds.extents.y), -12);
+                    if (ironPole != null && roll > 0.35f)
+                        PlaceSprite(root, "Iron Stanchion", ironPole, style.litSpriteMaterial,
+                            new Vector2(x + 1.15f, ironPole.bounds.extents.y), -11);
+                }
+                else if (cluster == 1)
+                {
+                    Sprite bars = (roll < 0.55f && denseBars != null) ? denseBars : style.cellDoorBg;
+                    Vector2 cellPos = bars != null ? new Vector2(x, bars.bounds.extents.y) : Vector2.zero;
+                    if (bars != null && !OverlapsPlatform(template, cellPos + Vector2.up * 0.6f, 0.45f))
+                        PlaceSprite(root, "Prison Cell Bay", bars, style.litSpriteMaterial, cellPos, -12);
+                    Sprite shackle = roll < 0.5f ? shackle0 : shackle1;
+                    Vector2 shPos = new(x + (roll < 0.5f ? -1.1f : 1.1f), 2.55f);
+                    if (shackle != null && !OverlapsPlatform(template, shPos, 0.65f))
+                        PlaceSprite(root, "Wall Shackles", shackle, style.litSpriteMaterial, shPos, -10);
+                }
+                else if (cluster == 2)
+                {
+                    if (pillarBroken != null && !OverlapsPlatform(template, new Vector2(x, 1.5f), 0.45f))
+                        PlaceSprite(root, "Collapsed Pillar", pillarBroken, style.litSpriteMaterial,
+                            new Vector2(x, pillarBroken.bounds.extents.y), -12);
+                    else if (ironPole != null)
+                        PlaceSprite(root, "Iron Pole", ironPole, style.litSpriteMaterial,
+                            new Vector2(x, ironPole.bounds.extents.y), -11);
+                    Sprite relief = roll < 0.5f ? relief0 : relief1;
+                    Vector2 rPos = new(x, 3.85f);
+                    if (relief != null && roll > 0.3f && !OverlapsPlatform(template, rPos, 0.7f))
+                        PlaceSprite(root, "Wall Relief", relief, style.litSpriteMaterial, rPos, -11);
+                }
+                else
+                {
+                    Vector2 bPos = new(x, 5.2f);
+                    if (style.bannerTattered != null && (levelIdx >= 2 || roll < 0.65f) && !OverlapsPlatform(template, bPos, 0.7f))
+                        ModularTerrainBuilder.SpawnHangingProp(root, "Tattered Banner", style.bannerTattered, style.litSpriteMaterial,
+                            bPos, -10, 1.8f, 1.1f, bayIndex * 1.1f);
+                    else if (relief0 != null && !OverlapsPlatform(template, new Vector2(x, 2.95f), 0.7f))
+                        PlaceSprite(root, "Prison Crest", relief0, style.litSpriteMaterial, new Vector2(x, 2.95f), -11);
+                    if (ironPole != null && roll > 0.55f)
+                        PlaceSprite(root, "Iron Pole", ironPole, style.litSpriteMaterial,
+                            new Vector2(x - 0.95f, ironPole.bounds.extents.y), -11);
+                }
+
+                // Weathering overlays (cracks, water stains, damp moss)
+                PlaceWeatheringDecal(root, template, style, levelIdx, x, roomTopY, rng);
+            }
+        }
+
+        private static void PlaceWeatheringDecal(
+            Transform root,
+            RoomTemplate template,
+            PrisonEnvironmentStyle style,
+            int levelIdx,
+            float x,
+            float roomTopY,
+            System.Random rng)
+        {
+            if (style.wallDecals == null || style.wallDecals.Length == 0) return;
+
+            if (rng.NextDouble() < 0.55)
+            {
+                Sprite crack = FindByPrefix(style.wallDecals, $"wall_crack_{rng.Next(3)}");
+                Vector2 cPos = new(x + ((float)rng.NextDouble() - 0.5f) * 1.4f, 1.4f + (float)rng.NextDouble() * 2.8f);
+                if (crack != null && !OverlapsPlatform(template, cPos, 0.65f))
+                    PlaceSprite(root, "Wall Crack", crack, style.litSpriteMaterial, cPos, -9);
+            }
+
+            if (levelIdx <= 2 && rng.NextDouble() < 0.62)
+            {
+                Sprite stain = FindByPrefix(style.wallDecals, $"water_stain_{rng.Next(2)}");
+                Vector2 sPos = new(x + 0.5f, Mathf.Min(roomTopY - 1.2f, 5.4f));
+                if (stain != null && !OverlapsPlatform(template, sPos, 0.55f))
+                    PlaceSprite(root, "Water Stain", stain, style.litSpriteMaterial,
+                        sPos, -9, new Color(0.85f, 0.92f, 1f, 0.72f));
+            }
+
+            if (levelIdx <= 2 && rng.NextDouble() < 0.48)
+            {
+                Sprite moss = FindByPrefix(style.wallDecals, $"moss_cluster_{rng.Next(2)}");
+                if (moss != null)
+                    PlaceSprite(root, "Damp Moss", moss, style.litSpriteMaterial,
+                        new Vector2(x - 0.45f, moss.bounds.extents.y + 0.02f), -8);
+            }
+        }
+
+        private static void BuildHangingChainsAndCages(
+            Transform root,
+            RoomTemplate template,
+            RoomKind kind,
+            int levelIdx,
+            PrisonEnvironmentStyle style,
+            VisualQualitySettings.QualityPreset quality,
+            float halfW,
+            float roomTopY,
+            System.Random rng)
+        {
+            var chainPool = new List<Sprite>();
+            if (style.chainLong != null) chainPool.Add(style.chainLong);
+            if (style.chainShort != null) chainPool.Add(style.chainShort);
+            if (style.heavyChains != null)
+            {
+                foreach (var c in style.heavyChains)
+                    if (c != null) chainPool.Add(c);
+            }
+
+            float anchorY = Mathf.Min(roomTopY, 7.65f);
+            if (chainPool.Count > 0)
+            {
+                float step = 2.6f;
+                int chainIdx = 0;
+                for (float x = -halfW + 1.8f; x <= halfW - 1.8f; x += step)
+                {
+                    chainIdx++;
+                    if (rng.NextDouble() > (levelIdx >= 3 ? 0.78 : 0.62) * quality.propDensityScale) continue;
+                    Sprite chain = chainPool[rng.Next(chainPool.Count)];
+                    float yShift = (float)rng.NextDouble() * 0.25f;
+                    ModularTerrainBuilder.SpawnHangingProp(
+                        root,
+                        "Ceiling Chain",
+                        chain,
+                        style.litSpriteMaterial,
+                        new Vector2(x, anchorY - yShift),
+                        -8,
+                        1.6f + (float)rng.NextDouble() * 1.4f,
+                        0.85f + (float)rng.NextDouble() * 0.45f,
+                        chainIdx * 0.93f);
+                }
+
+                // Hanging cages & hanging flickering lanterns along tall clearances
+                Sprite cage0 = FindByPrefix(style.hangingProps, "hanging_cage_0");
+                Sprite cage1 = FindByPrefix(style.hangingProps, "hanging_cage_1");
+                Sprite lantern0 = FindByPrefix(style.hangingProps, "hanging_lantern_0");
+                Sprite lantern1 = FindByPrefix(style.hangingProps, "hanging_lantern_1");
+                Sprite[] lanternFrames = lantern0 != null && lantern1 != null ? new[] { lantern0, lantern1 } : null;
+
+                for (float x = -halfW + 4.2f; x <= halfW - 4.2f; x += 6.2f)
+                {
+                    Vector2 checkPos = new(x, anchorY - 1.7f);
+                    if (OverlapsPlatform(template, checkPos, 1.0f)) continue;
+                    double r = rng.NextDouble();
+                    if (r < 0.40 && (cage0 != null || cage1 != null))
+                    {
+                        Sprite cage = (rng.NextDouble() < 0.55 && cage0 != null) ? cage0 : (cage1 ?? cage0);
+                        ModularTerrainBuilder.SpawnHangingProp(
+                            root,
+                            "Hanging Cage",
+                            cage,
+                            style.litSpriteMaterial,
+                            new Vector2(x, anchorY - 0.1f),
+                            -6,
+                            1.35f,
+                            0.72f,
+                            x * 0.41f);
+                    }
+                    else if (r < 0.68 && lantern0 != null)
+                    {
+                        var lsr = ModularTerrainBuilder.SpawnHangingProp(
+                            root,
+                            "Hanging Lantern",
+                            lantern0,
+                            style.litSpriteMaterial,
+                            new Vector2(x, anchorY - 0.15f),
+                            -6,
+                            2.1f,
+                            1.15f,
+                            x * 0.67f,
+                            null,
+                            lanternFrames,
+                            5.5f);
+                        if (lsr != null)
+                        {
+                            Color lcol = kind == RoomKind.Rest ? new Color(0.55f, 0.96f, 0.85f) : new Color(1f, 0.68f, 0.34f);
+                            var light = AshboundAtmosphere.CreatePointLight(lsr.transform, "Lantern Glow",
+                                new Vector2(0f, -0.45f), lcol, 0.95f, 0.25f, 3.6f, 0.58f);
+                            lsr.gameObject.AddComponent<TorchFlickerLight>().Configure(light, 0.95f, 3.6f, 0.12f, null, null, x * 0.9f);
+                        }
+                    }
+                }
+
+                // Under-platform hanging chains
+                foreach (var plat in template.platforms)
+                {
+                    if (plat.size.x < 2.0f) continue;
+                    float bottomY = plat.center.y - plat.size.y * 0.5f;
+                    if (bottomY < 1.8f) continue;
+                    int count = plat.size.x >= 5.5f ? 2 : 1;
+                    for (int k = 0; k < count; k++)
+                    {
+                        float cx = plat.center.x + (k == 0 ? -0.35f : 0.35f) * (plat.size.x * 0.4f);
+                        Sprite shortChain = style.chainShort != null ? style.chainShort : chainPool[0];
+                        ModularTerrainBuilder.SpawnHangingProp(
+                            root,
+                            "Platform Chain",
+                            shortChain,
+                            style.litSpriteMaterial,
+                            new Vector2(cx, bottomY + 0.04f),
+                            -8,
+                            2.2f,
+                            1.1f,
+                            cx * 0.8f);
+                    }
+                }
+
+                // Foreground framing silhouettes tucked safely near outer walls
+                if (style.fgChain != null)
+                {
+                    ModularTerrainBuilder.SpawnHangingProp(
+                        root, "Foreground Chain L", style.fgChain, style.litSpriteMaterial,
+                        new Vector2(-halfW + 1.15f, roomTopY), 16, 1.1f, 0.7f, 0.4f,
+                        new Color(0.45f, 0.47f, 0.60f, 0.86f));
+                    if (template.size.x >= 24f)
+                        ModularTerrainBuilder.SpawnHangingProp(
+                            root, "Foreground Chain R", style.fgChain, style.litSpriteMaterial,
+                            new Vector2(halfW - 1.15f, roomTopY), 16, 1.1f, 0.7f, 2.1f,
+                            new Color(0.45f, 0.47f, 0.60f, 0.86f));
+                }
+            }
+
+            Sprite fgPillar = FindByPrefix(style.wallStructures, "fg_pillar_edge");
+            if (fgPillar == null) fgPillar = FindByPrefix(style.parallaxLayers, "fg_pillar_edge");
+            if (fgPillar != null && template.size.x >= 22f)
+            {
+                PlaceSprite(root, "FG Edge Pillar L", fgPillar, style.litSpriteMaterial,
+                    new Vector2(-halfW + 0.55f, fgPillar.bounds.extents.y), 17,
+                    new Color(0.75f, 0.78f, 0.88f, 0.90f));
+                var rPillar = PlaceSprite(root, "FG Edge Pillar R", fgPillar, style.litSpriteMaterial,
+                    new Vector2(halfW - 0.55f, fgPillar.bounds.extents.y), 17,
+                    new Color(0.75f, 0.78f, 0.88f, 0.90f));
+                if (rPillar != null) rPillar.flipX = true;
+            }
+
+            // Damp lower cell water drips (1-2 & 1-3)
+            if (levelIdx is 1 or 2 && style.particleAlphaMaterial != null)
+            {
+                for (float x = -halfW + 4.5f; x <= halfW - 4.5f; x += 8.5f)
+                    AshboundAtmosphere.CreateWaterDripEmitter(root, new Vector2(x, roomTopY - 0.35f),
+                        new Color(0.55f, 0.74f, 0.86f, 0.65f), style.particleAlphaMaterial, 8);
+            }
+        }
+
+        private static void BuildGroundedClutter(
+            Transform root,
+            RoomTemplate template,
+            RoomKind kind,
+            int levelIdx,
+            PrisonEnvironmentStyle style,
+            VisualQualitySettings.QualityPreset quality,
+            List<float> reservedX,
+            float halfW,
+            System.Random rng)
+        {
+            if (style.rubble != null && style.rubble.Length > 0)
+            {
+                for (float x = -halfW + 2.2f; x <= halfW - 2.2f; x += 3.4f)
+                {
+                    if (IsNearReserved(x, reservedX, 1.7f) || rng.NextDouble() > 0.58 * quality.propDensityScale) continue;
+                    Sprite r = style.rubble[rng.Next(style.rubble.Length)];
+                    PlaceSprite(root, "Stone Rubble", r, style.litSpriteMaterial,
+                        new Vector2(x, r.bounds.extents.y - 0.02f), -3);
+                }
+            }
+
+            if (kind == RoomKind.Final || style.clutterProps == null || style.clutterProps.Length == 0)
+                return;
+
+            Sprite crate0 = FindByPrefix(style.clutterProps, "crate_0");
+            Sprite crate1 = FindByPrefix(style.clutterProps, "crate_1");
+            Sprite barrel0 = FindByPrefix(style.clutterProps, "barrel_0");
+            Sprite barrel1 = FindByPrefix(style.clutterProps, "barrel_1");
+            Sprite wood = FindByPrefix(style.clutterProps, "debris_wood");
+            Sprite bones = FindByPrefix(style.clutterProps, "bones_skull");
+            Sprite rack = FindByPrefix(style.clutterProps, "weapon_rack_broken");
+            Sprite c0 = FindByPrefix(style.clutterProps, "candle_cluster_0");
+            Sprite c1 = FindByPrefix(style.clutterProps, "candle_cluster_1");
+            Sprite c2 = FindByPrefix(style.clutterProps, "candle_cluster_2");
+            Sprite[] candleFrames = c0 != null && c1 != null && c2 != null ? new[] { c0, c1, c2 } : null;
+
+            for (float x = -halfW + 3.1f; x <= halfW - 3.1f; x += 4.3f)
+            {
+                if (IsNearReserved(x, reservedX, 2.1f) || rng.NextDouble() > 0.62 * quality.propDensityScale) continue;
+                double r = rng.NextDouble();
+                Sprite prop = null;
+                if (r < 0.24) prop = rng.NextDouble() < 0.5 ? crate0 : crate1;
+                else if (r < 0.48) prop = rng.NextDouble() < 0.55 ? barrel0 : barrel1;
+                else if (r < 0.64) prop = wood;
+                else if (r < 0.80) prop = bones;
+                else if (r < 0.90) prop = rack;
+                else prop = c0;
+
+                if (prop == null) continue;
+                var sr = PlaceSprite(root, prop.name, prop, style.litSpriteMaterial,
+                    new Vector2(x, prop.bounds.extents.y - 0.02f), -4);
+                if (sr == null) continue;
+
+                if (style.contactShadow != null && prop != wood && prop != bones)
+                    PlaceSprite(root, "Prop Shadow", style.contactShadow, style.litSpriteMaterial,
+                        new Vector2(x, 0.03f), -5, new Color(1f, 1f, 1f, 0.45f));
+
+                if (prop == c0 && candleFrames != null)
+                {
+                    var sway = sr.gameObject.AddComponent<HangingSway>();
+                    sway.Configure(0f, 1f, x, candleFrames, 6.5f);
+                    var light = AshboundAtmosphere.CreatePointLight(sr.transform, "Candle Glow",
+                        new Vector2(0f, 0.22f), new Color(1f, 0.72f, 0.36f), 0.75f, 0.15f, 2.4f, 0.6f);
+                    sr.gameObject.AddComponent<TorchFlickerLight>().Configure(light, 0.75f, 2.4f, 0.14f, null, null, x);
+                }
+            }
         }
 
         private static List<float> CollectReservedZones(RoomTemplate template)

@@ -18,10 +18,14 @@ namespace Ashbound.Editor
         public const string ArtRoot = "Assets/_Game/Art/";
         public const string LitShaderName = "Ashbound/URP/SpriteLitFlash";
         public const string EmissiveUnlitShaderName = "Ashbound/URP/SpriteEmissiveUnlit";
+        public const string ScrollingFogShaderName = "Ashbound/URP/ScrollingFog2D";
+        public const string LightShaftShaderName = "Ashbound/URP/LightShaft2D";
         public const string VolumeProfilePath = DataRoot + "AshboundVolumeProfile.asset";
         public const string EmissiveMatPath = DataRoot + "SpriteEmissiveUnlit.mat";
         public const string ParticleAdditiveMatPath = DataRoot + "PixelParticleAdditive.mat";
         public const string ParticleAlphaMatPath = DataRoot + "PixelParticleAlpha.mat";
+        public const string FogMatPath = DataRoot + "ScrollingFog2D.mat";
+        public const string LightShaftMatPath = DataRoot + "LightShaft2D.mat";
 
         [MenuItem("Ashbound/Visual Pipeline/Configure Materials and Volume")]
         public static void ConfigureMaterialsAndVolume()
@@ -30,6 +34,10 @@ namespace Ashbound.Editor
                 ?? throw new InvalidOperationException($"Missing shader {LitShaderName}");
             Shader emissiveShader = Shader.Find(EmissiveUnlitShaderName)
                 ?? throw new InvalidOperationException($"Missing shader {EmissiveUnlitShaderName}");
+            Shader fogShader = Shader.Find(ScrollingFogShaderName)
+                ?? throw new InvalidOperationException($"Missing shader {ScrollingFogShaderName}");
+            Shader shaftShader = Shader.Find(LightShaftShaderName)
+                ?? throw new InvalidOperationException($"Missing shader {LightShaftShaderName}");
 
             EnsureMaterial(DataRoot + "MovementSprites.mat", litShader, mat =>
             {
@@ -72,6 +80,21 @@ namespace Ashbound.Editor
                 mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
                 Texture2D px = LoadOrNull<Texture2D>(ArtRoot + "VFX/pixel_particle.png");
                 if (px != null) mat.SetTexture("_MainTex", px);
+            });
+
+            EnsureMaterial(FogMatPath, fogShader, mat =>
+            {
+                mat.SetColor("_Color", Color.white);
+                mat.SetVector("_ScrollSpeed", new Vector4(0.042f, 0f, 0f, 0f));
+                mat.SetFloat("_WaveSpeed", 0.85f);
+                mat.SetFloat("_WaveAmp", 0.025f);
+            });
+
+            EnsureMaterial(LightShaftMatPath, shaftShader, mat =>
+            {
+                mat.SetColor("_Color", Color.white);
+                mat.SetFloat("_StreakSpeed", 0.24f);
+                mat.SetFloat("_PulseSpeed", 0.72f);
             });
 
             EnsureVolumeProfile();
@@ -182,6 +205,10 @@ namespace Ashbound.Editor
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
+            string lowerPath = assetPath.ToLowerInvariant();
+            importer.wrapMode = lowerPath.Contains("fog_") || lowerPath.Contains("parallax_") || lowerPath.Contains("beam_horizontal") || lowerPath.Contains("tile_slab")
+                ? TextureWrapMode.Repeat
+                : TextureWrapMode.Clamp;
 
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);

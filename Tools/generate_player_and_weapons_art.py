@@ -69,28 +69,32 @@ def draw_exile_frame(
     # 2. Legs & articulated steel greaves (feet grounded at y=54 when lift==0)
     if collapse < 9:
         hip_y = 35 + oy
-        foot_y = 54 if lift == 0 and not dash else 52 + oy
-        knee_y = (hip_y + foot_y) // 2
+        foot_y = 54 if lift >= 0 and not dash else 52 + oy
+        knee_bend = 2 if (lift >= 2 or dash) else (1 if any(abs(fx - hx) >= 5 for hx, fx in legs) else 0)
         for idx, (hip_x, foot_x) in enumerate(legs):
             shade = PAL["iron_1"] if idx == 0 else PAL["iron_2"]
             hi = PAL["iron_2"] if idx == 0 else PAL["iron_3"]
+            f_y = foot_y - (2 if (idx == 1 and lift < 0) else 0)
+            knee_x = (hip_x + ox + foot_x) // 2 + knee_bend
+            knee_y = (hip_y + f_y) // 2
             d.polygon(
                 [
                     (hip_x - 3 + ox, hip_y),
                     (hip_x + 3 + ox, hip_y),
-                    (foot_x + 2, knee_y),
-                    (foot_x + 3, foot_y - 3),
-                    (foot_x + 5, foot_y - 1),
-                    (foot_x + 5, foot_y),
-                    (foot_x - 3, foot_y),
-                    (foot_x - 3, foot_y - 4),
-                    (foot_x - 2, knee_y),
+                    (knee_x + 3, knee_y),
+                    (foot_x + 3, f_y - 3),
+                    (foot_x + 5, f_y - 1),
+                    (foot_x + 5, f_y),
+                    (foot_x - 3, f_y),
+                    (foot_x - 3, f_y - 4),
+                    (knee_x - 2, knee_y),
                 ],
                 fill=shade,
             )
-            d.line((hip_x - 1 + ox, hip_y + 1, foot_x - 1, foot_y - 3), fill=hi)
-            # Knee guard rivet
-            d.point((foot_x, knee_y), fill=PAL["iron_4"])
+            d.line((hip_x - 1 + ox, hip_y + 1, knee_x - 1, knee_y, foot_x - 1, f_y - 3), fill=hi)
+            # Knee guard rivet & boot cuff
+            d.point((knee_x + 1, knee_y), fill=PAL["iron_4"])
+            d.line((foot_x - 2, f_y - 1, foot_x + 3, f_y - 1), fill=PAL["iron_0"])
     else:
         poly([(10, 44), (30, 44), (35, 51), (15, 52)], PAL["cloak_0"])
         poly([(16, 48), (34, 48), (38, 53), (18, 54)], PAL["iron_1"])
@@ -142,23 +146,54 @@ def draw_exile_frame(
         poly([(27, 45), (35, 44), (38, 49), (35, 53), (27, 53)], PAL["iron_2"])
         d.line((30, 48, 35, 48), fill=PAL["ember_1"])
 
-    # 6. Held sword pose during combat frames (or scabbard at waist)
+    # 6. Held sword pose & dynamic motion arcs during combat/dash frames (or scabbard at waist)
     if sword_pose == "horiz_0":
-        d.line([(36 + ox, 24 + oy), (47, 22 + oy)], fill=PAL["iron_hi"], width=2)
-        d.line([(35 + ox, 21 + oy), (35 + ox, 27 + oy)], fill=PAL["brass_3"])
+        d.line([(36 + ox, 23 + oy), (47, 17 + oy)], fill=PAL["iron_hi"], width=2)
+        d.line([(35 + ox, 20 + oy), (35 + ox, 26 + oy)], fill=PAL["brass_3"])
+        d.arc((22 + ox, 14 + oy, 46 + ox, 34 + oy), 290, 20, fill=PAL["ember_4"], width=1)
+    elif sword_pose == "horiz_0_follow":
+        d.line([(35 + ox, 27 + oy), (47, 34 + oy)], fill=PAL["iron_3"], width=2)
+        d.line([(34 + ox, 24 + oy), (34 + ox, 30 + oy)], fill=PAL["brass_2"])
+        d.arc((24 + ox, 18 + oy, 47 + ox, 39 + oy), 335, 55, fill=PAL["ember_3"], width=1)
     elif sword_pose == "horiz_1":
-        d.line([(36 + ox, 25 + oy), (47, 30 + oy)], fill=PAL["iron_hi"], width=2)
-        d.line([(35 + ox, 22 + oy), (35 + ox, 28 + oy)], fill=PAL["brass_3"])
+        d.line([(36 + ox, 26 + oy), (47, 14 + oy)], fill=PAL["iron_hi"], width=2)
+        d.line([(35 + ox, 23 + oy), (35 + ox, 29 + oy)], fill=PAL["brass_3"])
+        d.arc((24 + ox, 10 + oy, 47 + ox, 34 + oy), 270, 355, fill=PAL["ember_core"], width=1)
+    elif sword_pose == "horiz_1_follow":
+        d.line([(28 + ox, 16 + oy), (41 + ox, 7 + oy)], fill=PAL["iron_3"], width=2)
+        d.line([(27 + ox, 13 + oy), (30 + ox, 19 + oy)], fill=PAL["brass_2"])
     elif sword_pose == "up":
         d.line([(26 + ox, 8 + oy), (26 + ox, 0)], fill=PAL["iron_hi"], width=2)
         d.line([(23 + ox, 8 + oy), (29 + ox, 8 + oy)], fill=PAL["brass_3"])
+        d.arc((16 + ox, 1 + oy, 36 + ox, 19 + oy), 205, 335, fill=PAL["ember_4"], width=1)
+    elif sword_pose == "up_follow":
+        d.line([(21 + ox, 12 + oy), (13 + ox, 4 + oy)], fill=PAL["iron_3"], width=2)
+        d.line([(18 + ox, 12 + oy), (24 + ox, 10 + oy)], fill=PAL["brass_2"])
     elif sword_pose == "down":
         d.line([(26 + ox, 43 + oy), (26 + ox, 54)], fill=PAL["iron_hi"], width=2)
         d.line([(23 + ox, 43 + oy), (29 + ox, 43 + oy)], fill=PAL["brass_3"])
+        d.arc((16 + ox, 35 + oy, 36 + ox, 53 + oy), 25, 155, fill=PAL["ember_4"], width=1)
+    elif sword_pose == "down_follow":
+        d.line([(23 + ox, 41 + oy), (16 + ox, 50 + oy)], fill=PAL["iron_3"], width=2)
+        d.line([(20 + ox, 41 + oy), (26 + ox, 41 + oy)], fill=PAL["brass_2"])
+    elif sword_pose == "heavy_0":
+        d.line([(11 + ox, 12 + oy), (2 + ox, 24 + oy)], fill=PAL["iron_3"], width=3)
+        d.line([(9 + ox, 10 + oy), (13 + ox, 15 + oy)], fill=PAL["brass_3"], width=2)
+    elif sword_pose == "heavy_1":
+        d.line([(36 + ox, 25 + oy), (47, 29 + oy)], fill=PAL["iron_hi"], width=3)
+        d.line([(34 + ox, 21 + oy), (36 + ox, 29 + oy)], fill=PAL["gold_hi"], width=2)
+    elif sword_pose == "recover":
+        d.line([(30 + ox, 32 + oy), (43 + ox, 44 + oy)], fill=PAL["iron_2"], width=2)
+        d.line([(28 + ox, 30 + oy), (32 + ox, 34 + oy)], fill=PAL["brass_2"])
     elif sword_pose is None and collapse < 9 and not hurt:
         # Diagonal scabbard behind hip
         d.line([(14 + ox, 37 + oy), (25 + ox, 32 + oy)], fill=PAL["wood_2"], width=2)
         d.point((24 + ox, 32 + oy), fill=PAL["brass_3"])
+
+    if dash:
+        # Crisp wind-shear speed highlight behind visor & pauldron
+        d.line((6 + ox, 14 + oy, 18 + ox, 14 + oy), fill=PAL["ember_3"])
+        ed.line((18 + ox, 13 + oy, 26 + ox, 13 + oy), fill=PAL["ember_2"])
 
     if hurt:
         d.line((18, 18, 12, 13), fill=PAL["bone_hi"])
@@ -171,38 +206,58 @@ def draw_exile_frame(
 
 def build_player_assets() -> None:
     idle_frames = [
-        draw_exile_frame(((20, 19), (26, 27)), lift=0, cloak_flare=0, arm_pose="idle"),
-        draw_exile_frame(((20, 19), (26, 27)), lift=1, cloak_flare=1, cloak_lift=-1, arm_pose="idle"),
+        draw_exile_frame(((20, 19), (26, 27)), lift=0, cloak_flare=0, cloak_lift=0, arm_pose="idle"),
+        draw_exile_frame(((20, 19), (26, 27)), lift=0, cloak_flare=1, cloak_lift=-1, arm_pose="idle"),
         draw_exile_frame(((20, 19), (26, 27)), lift=1, cloak_flare=2, cloak_lift=-1, arm_pose="idle"),
-        draw_exile_frame(((20, 19), (26, 27)), lift=0, cloak_flare=1, arm_pose="idle"),
+        draw_exile_frame(((20, 19), (26, 27)), lift=1, cloak_flare=2, cloak_lift=0, arm_pose="idle"),
+        draw_exile_frame(((20, 19), (26, 27)), lift=1, cloak_flare=1, cloak_lift=-1, arm_pose="idle"),
+        draw_exile_frame(((20, 19), (26, 27)), lift=0, cloak_flare=0, cloak_lift=0, arm_pose="idle"),
     ]
     run_specs = [
-        (((21, 14), (25, 31)), 0, 2, 3, -1, "back"),
-        (((21, 18), (25, 29)), -1, 2, 4, 0, "idle"),
-        (((22, 25), (25, 22)), 0, 1, 3, 1, "forward"),
-        (((22, 32), (24, 15)), 1, 2, 3, 0, "back"),
-        (((21, 30), (25, 16)), 0, 2, 4, -1, "forward"),
-        (((21, 26), (25, 20)), -1, 2, 3, 0, "idle"),
-        (((21, 20), (25, 28)), 0, 1, 3, 1, "back"),
-        (((21, 14), (25, 32)), 1, 2, 4, 0, "forward"),
+        (((21, 13), (25, 32)), 0, 3, 4, -1, "back"),
+        (((21, 18), (25, 29)), -1, 3, 5, 0, "idle"),
+        (((22, 25), (25, 22)), 0, 2, 4, 1, "forward"),
+        (((22, 33), (24, 14)), 1, 3, 4, 0, "back"),
+        (((21, 31), (25, 15)), 0, 3, 5, -1, "forward"),
+        (((21, 26), (25, 20)), -1, 3, 4, 0, "idle"),
+        (((21, 19), (25, 29)), 0, 2, 4, 1, "back"),
+        (((21, 13), (25, 33)), 1, 3, 5, 0, "forward"),
     ]
     run_frames = [draw_exile_frame(legs, lift=lf, lean=ln, cloak_flare=cf, cloak_lift=cl, arm_pose=arm)
                   for legs, lf, ln, cf, cl, arm in run_specs]
 
-    # Single-state poses + Heavy/Cast attack poses
+    # Expressive multi-frame combat & locomotion poses (zero wind-up delay on frame 0!)
     singles = {
-        "rise": draw_exile_frame(((20, 17), (26, 28)), lift=-3, lean=1, cloak_flare=1, cloak_lift=4, arm_pose="up"),
+        "rise": draw_exile_frame(((20, 16), (26, 28)), lift=-3, lean=1, cloak_flare=1, cloak_lift=4, arm_pose="up"),
+        "rise_1": draw_exile_frame(((20, 18), (26, 27)), lift=-3, lean=2, cloak_flare=2, cloak_lift=3, arm_pose="forward"),
         "fall": draw_exile_frame(((20, 18), (26, 28)), lift=-2, lean=0, cloak_flare=3, cloak_lift=-6, arm_pose="back"),
-        "land": draw_exile_frame(((20, 17), (26, 30)), lift=3, lean=1, cloak_flare=2, cloak_lift=1, arm_pose="idle"),
-        "dash": draw_exile_frame(((19, 10), (26, 32)), lift=2, lean=4, cloak_flare=5, arm_pose="back", dash=True),
-        "attack_horiz_0": draw_exile_frame(((20, 16), (26, 31)), lift=1, lean=3, cloak_flare=3, arm_pose="forward", sword_pose="horiz_0"),
-        "attack_horiz_1": draw_exile_frame(((20, 18), (26, 30)), lift=1, lean=2, cloak_flare=2, arm_pose="forward", sword_pose="horiz_1"),
+        "fall_1": draw_exile_frame(((20, 19), (26, 27)), lift=-2, lean=0, cloak_flare=4, cloak_lift=-5, arm_pose="back"),
+        "land": draw_exile_frame(((20, 15), (26, 31)), lift=3, lean=2, cloak_flare=3, cloak_lift=2, arm_pose="back"),
+        "land_1": draw_exile_frame(((20, 18), (26, 28)), lift=1, lean=1, cloak_flare=1, cloak_lift=0, arm_pose="idle"),
+        "dash": draw_exile_frame(((19, 9), (26, 33)), lift=2, lean=5, cloak_flare=6, arm_pose="back", dash=True),
+        "dash_1": draw_exile_frame(((19, 12), (26, 31)), lift=2, lean=4, cloak_flare=5, arm_pose="back", dash=True),
+        "dash_2": draw_exile_frame(((20, 15), (26, 30)), lift=1, lean=2, cloak_flare=3, arm_pose="idle"),
+        "attack_horiz_0": draw_exile_frame(((20, 15), (26, 32)), lift=1, lean=4, cloak_flare=4, arm_pose="forward", sword_pose="horiz_0"),
+        "attack_horiz_0_1": draw_exile_frame(((20, 16), (26, 31)), lift=1, lean=3, cloak_flare=3, arm_pose="forward", sword_pose="horiz_0_follow"),
+        "attack_horiz_0_2": draw_exile_frame(((20, 18), (26, 29)), lift=0, lean=1, cloak_flare=1, arm_pose="idle", sword_pose="recover"),
+        "attack_horiz_1": draw_exile_frame(((20, 17), (26, 31)), lift=0, lean=3, cloak_flare=3, arm_pose="forward", sword_pose="horiz_1"),
+        "attack_horiz_1_1": draw_exile_frame(((20, 18), (26, 30)), lift=0, lean=2, cloak_flare=2, arm_pose="up", sword_pose="horiz_1_follow"),
+        "attack_horiz_1_2": draw_exile_frame(((20, 19), (26, 28)), lift=0, lean=1, cloak_flare=1, arm_pose="idle"),
         "attack_up": draw_exile_frame(((20, 18), (26, 29)), lift=-1, lean=0, cloak_flare=1, arm_pose="up", sword_pose="up"),
+        "attack_up_1": draw_exile_frame(((20, 18), (26, 28)), lift=-1, lean=-1, cloak_flare=2, arm_pose="up", sword_pose="up_follow"),
+        "attack_up_2": draw_exile_frame(((20, 19), (26, 28)), lift=0, lean=0, cloak_flare=1, arm_pose="idle"),
         "attack_down": draw_exile_frame(((20, 19), (26, 27)), lift=-1, lean=1, cloak_flare=2, cloak_lift=-5, arm_pose="down", sword_pose="down"),
-        "heavy_prep": draw_exile_frame(((20, 16), (26, 30)), lift=2, lean=-2, cloak_flare=2, arm_pose="heavy_prep"),
-        "heavy_strike": draw_exile_frame(((20, 15), (26, 32)), lift=2, lean=4, cloak_flare=4, arm_pose="forward"),
+        "attack_down_1": draw_exile_frame(((20, 18), (26, 28)), lift=-1, lean=0, cloak_flare=3, cloak_lift=-4, arm_pose="down", sword_pose="down_follow"),
+        "attack_down_2": draw_exile_frame(((20, 19), (26, 28)), lift=0, lean=0, cloak_flare=2, cloak_lift=-2, arm_pose="back"),
+        "heavy_prep": draw_exile_frame(((20, 15), (26, 31)), lift=2, lean=-2, cloak_flare=2, arm_pose="heavy_prep", sword_pose="heavy_0"),
+        "heavy_prep_1": draw_exile_frame(((20, 14), (26, 32)), lift=2, lean=-3, cloak_flare=3, arm_pose="heavy_prep", sword_pose="heavy_0"),
+        "heavy_strike": draw_exile_frame(((20, 14), (26, 34)), lift=2, lean=5, cloak_flare=5, arm_pose="forward", sword_pose="heavy_1"),
+        "heavy_strike_1": draw_exile_frame(((20, 16), (26, 32)), lift=2, lean=3, cloak_flare=4, arm_pose="forward", sword_pose="recover"),
+        "heavy_recover": draw_exile_frame(((20, 18), (26, 29)), lift=1, lean=1, cloak_flare=2, arm_pose="idle", sword_pose="recover"),
         "cast_prep": draw_exile_frame(((20, 18), (26, 28)), lift=1, lean=-1, cloak_flare=1, arm_pose="heavy_prep"),
-        "cast_release": draw_exile_frame(((20, 17), (26, 30)), lift=0, lean=2, cloak_flare=3, arm_pose="cast"),
+        "cast_prep_1": draw_exile_frame(((20, 17), (26, 29)), lift=0, lean=0, cloak_flare=2, arm_pose="up"),
+        "cast_release": draw_exile_frame(((20, 17), (26, 31)), lift=0, lean=3, cloak_flare=4, arm_pose="cast"),
+        "cast_recover": draw_exile_frame(((20, 18), (26, 29)), lift=0, lean=1, cloak_flare=2, arm_pose="idle"),
         "hurt": draw_exile_frame(((20, 18), (26, 29)), lift=-1, lean=-3, cloak_flare=2, cloak_lift=-2, arm_pose="hurt", hurt=True),
         "death_0": draw_exile_frame(((20, 19), (26, 28)), lift=0, lean=-1, cloak_flare=1, collapse=7, arm_pose="hurt"),
         "death_1": draw_exile_frame(((20, 19), (26, 28)), lift=0, lean=-2, cloak_flare=0, collapse=13, arm_pose="hurt"),
@@ -210,15 +265,15 @@ def build_player_assets() -> None:
 
     # Export multi-tag .aseprite animation sheet & individual PNGs preserving exact filenames!
     tags = {
-        "idle": [(d, n, e, 240) for d, n, e in idle_frames],
-        "run": [(d, n, e, 68) for d, n, e in run_frames],
+        "idle": [(d, n, e, 165) for d, n, e in idle_frames],
+        "run": [(d, n, e, 66) for d, n, e in run_frames],
     }
     export_map = {
-        "idle": ["idle", "idle_1", "idle_2", "idle_3"],
+        "idle": ["idle", "idle_1", "idle_2", "idle_3", "idle_4", "idle_5"],
         "run": [f"run_{i}" for i in range(8)],
     }
     for k, (d, n, e) in singles.items():
-        tags[k] = [(d, n, e, 100)]
+        tags[k] = [(d, n, e, 90)]
         export_map[k] = [k]
 
     save_aseprite_animation("Movement", "exile", tags, export_individual_frames=export_map)

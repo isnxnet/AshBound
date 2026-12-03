@@ -11,6 +11,7 @@ namespace Ashbound.Relics
         private float burnUntil, nextTick, tickInterval, damagePerTick, accrued;
         private float frostUntil, frostScale = 1f;
         private SpriteRenderer ember, frost;
+        private float nextAmbientVfx;
 
         public bool Burning => isActiveAndEnabled && burnSource.Source != null && Time.time < burnUntil;
         public float MovementScale => Time.time < frostUntil ? frostScale : 1f;
@@ -92,7 +93,28 @@ namespace Ashbound.Relics
 
         private void Update()
         {
-            if (frost != null && frost.enabled && Time.time >= frostUntil) frost.enabled = false;
+            bool burning = Burning;
+            bool chilled = Time.time < frostUntil;
+            if (frost != null && frost.enabled && !chilled) frost.enabled = false;
+            if ((burning || chilled) && Time.time >= nextAmbientVfx)
+            {
+                nextAmbientVfx = Time.time + 0.16f;
+                Vector2 center = (Vector2)transform.position + Vector2.up * 0.9f;
+                if (burning)
+                {
+                    AshboundCombatVfx.BurstSparks(center + new Vector2(Random.Range(-0.28f, 0.28f), Random.Range(-0.2f, 0.35f)),
+                        new Color(1f, 0.56f, 0.18f), 2, 0.6f, 1.7f, 0.78f, 0.26f, Vector2.up, 0.9f, 1.4f);
+                    if (ember != null && ember.enabled)
+                        ember.transform.localScale = Vector3.one * (0.45f + Mathf.Sin(Time.time * 16f) * 0.08f);
+                }
+                if (chilled)
+                {
+                    AshboundCombatVfx.BurstSparks(center + new Vector2(Random.Range(-0.32f, 0.32f), Random.Range(-0.25f, 0.3f)),
+                        new Color(0.60f, 0.94f, 1f), 2, 0.4f, 1.2f, 0.72f, 0.28f, Vector2.down, 0.3f, -0.4f);
+                    if (frost != null && frost.enabled)
+                        frost.transform.localScale = Vector3.one * (0.45f + Mathf.Cos(Time.time * 10f) * 0.06f);
+                }
+            }
             if (burnSource.Source == null || !burnSource.Source.Alive)
             {
                 if (ember != null) ember.enabled = false;

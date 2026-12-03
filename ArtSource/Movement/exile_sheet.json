@@ -6,7 +6,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 240
+    "duration": 165
    },
    {
     "filename": "exile 1.aseprite",
@@ -15,7 +15,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 240
+    "duration": 165
    },
    {
     "filename": "exile 2.aseprite",
@@ -24,7 +24,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 240
+    "duration": 165
    },
    {
     "filename": "exile 3.aseprite",
@@ -33,7 +33,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 240
+    "duration": 165
    },
    {
     "filename": "exile 4.aseprite",
@@ -42,7 +42,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 165
    },
    {
     "filename": "exile 5.aseprite",
@@ -51,7 +51,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 165
    },
    {
     "filename": "exile 6.aseprite",
@@ -60,7 +60,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 7.aseprite",
@@ -69,7 +69,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 8.aseprite",
@@ -78,7 +78,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 9.aseprite",
@@ -87,7 +87,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 10.aseprite",
@@ -96,7 +96,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 11.aseprite",
@@ -105,7 +105,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 68
+    "duration": 66
    },
    {
     "filename": "exile 12.aseprite",
@@ -114,7 +114,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 66
    },
    {
     "filename": "exile 13.aseprite",
@@ -123,7 +123,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 66
    },
    {
     "filename": "exile 14.aseprite",
@@ -132,7 +132,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 15.aseprite",
@@ -141,7 +141,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 16.aseprite",
@@ -150,7 +150,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 17.aseprite",
@@ -159,7 +159,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 18.aseprite",
@@ -168,7 +168,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 19.aseprite",
@@ -177,7 +177,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 20.aseprite",
@@ -186,7 +186,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 21.aseprite",
@@ -195,7 +195,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 22.aseprite",
@@ -204,7 +204,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 23.aseprite",
@@ -213,7 +213,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 24.aseprite",
@@ -222,7 +222,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 25.aseprite",
@@ -231,7 +231,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
    },
    {
     "filename": "exile 26.aseprite",
@@ -240,7 +240,187 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
     "sourceSize": { "w": 48, "h": 56 },
-    "duration": 100
+    "duration": 90
+   },
+   {
+    "filename": "exile 27.aseprite",
+    "frame": { "x": 1296, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 28.aseprite",
+    "frame": { "x": 1344, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 29.aseprite",
+    "frame": { "x": 1392, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 30.aseprite",
+    "frame": { "x": 1440, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 31.aseprite",
+    "frame": { "x": 1488, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 32.aseprite",
+    "frame": { "x": 1536, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 33.aseprite",
+    "frame": { "x": 1584, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 34.aseprite",
+    "frame": { "x": 1632, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 35.aseprite",
+    "frame": { "x": 1680, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 36.aseprite",
+    "frame": { "x": 1728, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 37.aseprite",
+    "frame": { "x": 1776, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 38.aseprite",
+    "frame": { "x": 1824, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 39.aseprite",
+    "frame": { "x": 1872, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 40.aseprite",
+    "frame": { "x": 1920, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 41.aseprite",
+    "frame": { "x": 1968, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 42.aseprite",
+    "frame": { "x": 2016, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 43.aseprite",
+    "frame": { "x": 2064, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 44.aseprite",
+    "frame": { "x": 2112, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 45.aseprite",
+    "frame": { "x": 2160, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
+   },
+   {
+    "filename": "exile 46.aseprite",
+    "frame": { "x": 2208, "y": 0, "w": 48, "h": 56 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 56 },
+    "sourceSize": { "w": 48, "h": 56 },
+    "duration": 90
    }
  ],
  "meta": {
@@ -248,26 +428,44 @@
   "version": "1.3.18.6-dev",
   "image": "exile_sheet.png",
   "format": "RGBA8888",
-  "size": { "w": 1296, "h": 56 },
+  "size": { "w": 2256, "h": 56 },
   "scale": "1",
   "frameTags": [
-   { "name": "idle", "from": 0, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "run", "from": 4, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "rise", "from": 12, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "fall", "from": 13, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "land", "from": 14, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "dash", "from": 15, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "attack_horiz_0", "from": 16, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "attack_horiz_1", "from": 17, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "attack_up", "from": 18, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "attack_down", "from": 19, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "heavy_prep", "from": 20, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "heavy_strike", "from": 21, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "cast_prep", "from": 22, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "cast_release", "from": 23, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "hurt", "from": 24, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "death_0", "from": 25, "to": 26, "direction": "forward", "color": "#000000ff" },
-   { "name": "death_1", "from": 26, "to": 26, "direction": "forward", "color": "#000000ff" }
+   { "name": "idle", "from": 0, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "run", "from": 6, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "rise", "from": 14, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "rise_1", "from": 15, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "fall", "from": 16, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "fall_1", "from": 17, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "land", "from": 18, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "land_1", "from": 19, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "dash", "from": 20, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "dash_1", "from": 21, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "dash_2", "from": 22, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_0", "from": 23, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_0_1", "from": 24, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_0_2", "from": 25, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_1", "from": 26, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_1_1", "from": 27, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_horiz_1_2", "from": 28, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_up", "from": 29, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_up_1", "from": 30, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_up_2", "from": 31, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_down", "from": 32, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_down_1", "from": 33, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "attack_down_2", "from": 34, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "heavy_prep", "from": 35, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "heavy_prep_1", "from": 36, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "heavy_strike", "from": 37, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "heavy_strike_1", "from": 38, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "heavy_recover", "from": 39, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "cast_prep", "from": 40, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "cast_prep_1", "from": 41, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "cast_release", "from": 42, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "cast_recover", "from": 43, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "hurt", "from": 44, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "death_0", "from": 45, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "death_1", "from": 46, "to": 46, "direction": "forward", "color": "#000000ff" }
   ]
  }
 }

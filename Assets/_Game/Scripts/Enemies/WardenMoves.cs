@@ -71,14 +71,28 @@ namespace Ashbound.Enemies
             var data = move.field;
             path.enabled = false;
             effects.Play(data.releaseCue, 1f, 0.73f);
+            Vector2 fxCenter = (Vector2)boss.transform.position + Vector2.up * 0.6f;
+            Ashbound.Visuals.CombatLightPool.SpawnBurst(fxCenter, new Color(1f, 0.45f, 0.22f), 2.1f, 0.5f, 5.2f, 0.24f);
             switch (move.move)
             {
                 case WardenMove.Rupture:
                     Field(origin - 0.4f, 0f, Vector2.left * data.speed);
                     Field(origin + 0.4f, 0f, Vector2.right * data.speed);
+                    AshboundCombatVfx.ExpandingRing(new Vector2(origin, boss.definition.spawn.y + 0.15f),
+                        new Color(1f, 0.46f, 0.22f), 0.7f, 3.2f, 0.28f);
+                    AshboundCombatVfx.BurstSparks(new Vector2(origin, boss.definition.spawn.y + 0.2f),
+                        new Color(1f, 0.62f, 0.28f), 12, 2.5f, 6.8f, 1.2f, 0.34f, Vector2.up, 0.5f, -5f);
                     break;
                 case WardenMove.Charge:
                     chargeHit = Field(origin, 0f, follow: true);
+                    AshboundCombatVfx.BurstSparks(fxCenter, new Color(1f, 0.52f, 0.25f), 10, 2.2f, 5.5f, 1.1f, 0.28f,
+                        Vector2.right * -facing, 0.6f, -3f);
+                    break;
+                case WardenMove.Hammer:
+                case WardenMove.Chain:
+                    Vector2 strikePt = new(origin + facing * (data.area.x * 0.5f + 0.18f), boss.definition.spawn.y + 0.2f);
+                    AshboundCombatVfx.ExpandingRing(strikePt, new Color(1f, 0.52f, 0.24f), 0.55f, 2.4f, 0.24f);
+                    AshboundCombatVfx.BurstSparks(strikePt, new Color(1f, 0.75f, 0.35f), 10, 2.4f, 6.2f, 1.15f, 0.28f, Vector2.up, 0.5f, -5.5f);
                     break;
             }
             return move.travel + (move.move == WardenMove.Charge ? 0f : data.active);
@@ -107,6 +121,13 @@ namespace Ashbound.Enemies
 
             if (elapsed + 0.001f < move.travel + (move.move == WardenMove.Charge ? 0f : move.field.active)) return;
             finished = true;
+            if (move.move == WardenMove.Leap)
+            {
+                Vector2 slam = new(destination, floor + 0.15f);
+                AshboundCombatVfx.ExpandingRing(slam, new Color(1f, 0.52f, 0.24f), 0.7f, 3.4f, 0.30f);
+                AshboundCombatVfx.BurstSparks(slam, new Color(1f, 0.78f, 0.42f), 14, 2.8f, 7.2f, 1.25f, 0.36f, Vector2.up, 0.45f, -6f);
+                Ashbound.Visuals.CombatLightPool.SpawnBurst(slam, new Color(1f, 0.54f, 0.24f), 2.4f, 0.5f, 5.8f, 0.26f);
+            }
             boss.FinishMove();
         }
 

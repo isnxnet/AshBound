@@ -13,7 +13,10 @@ namespace Ashbound.Visuals
         public Material emissiveSpriteMaterial;
         public Material particleAdditiveMaterial;
         public Material particleAlphaMaterial;
+        public Material fogMaterial;
+        public Material lightShaftMaterial;
         public VolumeProfile volumeProfile;
+        public VisualQualitySettings qualitySettings;
 
         [Header("Modular 32x32 Tiles")]
         public TileBase[] topTiles;
@@ -29,6 +32,7 @@ namespace Ashbound.Visuals
         [Header("Parallax Layers")]
         public Sprite parallaxFar;
         public Sprite parallaxMid;
+        public Sprite[] parallaxLayers;
 
         [Header("Architectural & Room Props")]
         public Sprite pillarColumn;
@@ -42,5 +46,20 @@ namespace Ashbound.Visuals
         public Sprite bannerTattered;
         public Sprite bannerWarden;
         public Sprite[] rubble;
+
+        [Header("Milestone 9B-9F Dense Props & Atmosphere")]
+        public Sprite contactShadow;
+        public Sprite lightShaftSprite;
+        public Sprite fogStripSprite;
+        public Sprite fogWispSprite;
+        public Sprite[] heavyChains;
+        public Sprite[] hangingProps;
+        public Sprite[] wallStructures;
+        public Sprite[] wallDecals;
+        public Sprite[] clutterProps;
+        public Sprite[] doorGateFrames;
+        public Sprite[] merchantNpcFrames;
+        public Sprite[] vfxCombatExtra;
+        public Sprite[] relicVfxSprites;
     }
 }

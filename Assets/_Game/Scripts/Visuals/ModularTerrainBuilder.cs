@@ -68,6 +68,8 @@ namespace Ashbound.Visuals
                     sr.drawMode = SpriteDrawMode.Tiled;
                     sr.size = new Vector2(block.Bounds.width, style.slabSprite.bounds.size.y);
                     sr.sortingOrder = 0;
+                    if (VisualQualitySettings.ActivePreset.enableShadowCasters)
+                        AddShadowCaster(slabGo);
                     continue;
                 }
 
@@ -166,6 +168,88 @@ namespace Ashbound.Visuals
             return sr;
         }
 
+        public static SpriteRenderer SpawnFogBand(
+            Transform parent,
+            string name,
+            Sprite fogSprite,
+            Material fogMaterial,
+            Vector2 center,
+            float width,
+            float height,
+            int sortingOrder,
+            Color tint)
+        {
+            if (fogSprite == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(center.x, center.y, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = fogSprite;
+            sr.sharedMaterial = fogMaterial;
+            sr.drawMode = SpriteDrawMode.Tiled;
+            sr.size = new Vector2(Mathf.Max(width, fogSprite.bounds.size.x), height);
+            sr.sortingOrder = sortingOrder;
+            sr.color = tint;
+            return sr;
+        }
+
+        public static SpriteRenderer SpawnLightShaft(
+            Transform parent,
+            string name,
+            Sprite shaftSprite,
+            Material shaftMaterial,
+            Vector2 topCenter,
+            float width,
+            float height,
+            float angleDeg,
+            int sortingOrder,
+            Color tint)
+        {
+            if (shaftSprite == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(topCenter.x, topCenter.y - height * 0.48f, 0f);
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+            go.transform.localScale = new Vector3(
+                width / Mathf.Max(0.25f, shaftSprite.bounds.size.x),
+                height / Mathf.Max(0.25f, shaftSprite.bounds.size.y),
+                1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = shaftSprite;
+            sr.sharedMaterial = shaftMaterial;
+            sr.sortingOrder = sortingOrder;
+            sr.color = tint;
+            return sr;
+        }
+
+        public static SpriteRenderer SpawnHangingProp(
+            Transform parent,
+            string name,
+            Sprite sprite,
+            Material material,
+            Vector2 topAnchor,
+            int sortingOrder,
+            float swayAmplitudeDeg,
+            float swayFreq,
+            float swayPhase,
+            Color? tint = null,
+            Sprite[] animFrames = null,
+            float animFps = 6f)
+        {
+            if (sprite == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(topAnchor.x, topAnchor.y - sprite.bounds.extents.y, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sharedMaterial = material;
+            sr.sortingOrder = sortingOrder;
+            sr.color = tint ?? Color.white;
+            var sway = go.AddComponent<HangingSway>();
+            sway.Configure(swayAmplitudeDeg, swayFreq, swayPhase, animFrames, animFps);
+            return sr;
+        }
+
         public static void SpawnTorch(
             Transform parent,
             PrisonEnvironmentStyle style,
@@ -204,6 +288,7 @@ namespace Ashbound.Visuals
                 flameSr.sortingOrder = sortingOrder + 1;
             }
 
+            bool castShadows = VisualQualitySettings.ActivePreset.enableShadowCasters && seedIndex % 2 == 0;
             var light2D = AshboundAtmosphere.CreatePointLight(
                 root.transform,
                 "Torch Light",
@@ -212,7 +297,9 @@ namespace Ashbound.Visuals
                 intensity,
                 0.35f,
                 outerRadius,
-                0.56f);
+                0.56f,
+                castShadows,
+                0.28f);
 
             var flicker = root.AddComponent<TorchFlickerLight>();
             flicker.Configure(light2D, intensity, outerRadius, 0.14f, flameSr, style.torchFlames, seedIndex * 1.73f);
@@ -296,8 +383,7 @@ namespace Ashbound.Visuals
             if (target == null) return;
             var caster = target.GetComponent<ShadowCaster2D>();
             if (caster == null) caster = target.AddComponent<ShadowCaster2D>();
-            caster.useRendererSilhouette = false;
-            caster.castsShadows = true;
+            caster.castingOption = ShadowCaster2D.ShadowCastingOptions.CastShadow;
             caster.selfShadows = false;
         }
 

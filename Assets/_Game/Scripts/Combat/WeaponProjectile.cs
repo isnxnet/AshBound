@@ -37,6 +37,7 @@ namespace Ashbound.Combat
             remainingTime = weapon.projectileLifetime;
             terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
             transform.rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, direction));
+            AshboundCombatVfx.SpawnStaffLaunch(transform.position, direction);
         }
 
         public void LaunchFragment(Strike parent, CombatFeedback feedback, Vector2 aim, int fragmentDamage,
@@ -86,7 +87,8 @@ namespace Ashbound.Combat
             if (Time.time >= nextTrail)
             {
                 effects.WeaponEffect(impactSprite, origin - direction * 0.15f, direction, 0.06f, 0.18f);
-                nextTrail = Time.time + 0.042f;
+                AshboundCombatVfx.SpawnStaffTrail(origin - direction * 0.12f, kind == DamageKind.Split);
+                nextTrail = Time.time + 0.036f;
             }
         }
 
@@ -107,6 +109,10 @@ namespace Ashbound.Combat
             {
                 float scale = kind == DamageKind.Split ? 0.55f : 1f;
                 effects.WeaponEffect(impactSprite, point, direction, 0.14f, scale);
+                AshboundCombatVfx.BurstSparks(point, new Color(0.45f, 0.94f, 1f),
+                    kind == DamageKind.Split ? 4 : 7, 1.8f, 4.4f, 0.85f * scale, 0.18f, -direction, 0.5f, -1.5f);
+                Ashbound.Visuals.CombatLightPool.SpawnBurst(point, new Color(0.42f, 0.92f, 1f),
+                    1.25f * scale, 0.25f, 2.8f, 0.14f);
                 if (kind == DamageKind.Projectile) effects.Play(weapon.impactSound, 1.1f, 0.38f);
             }
             Destroy(gameObject);

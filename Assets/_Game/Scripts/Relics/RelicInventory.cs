@@ -184,6 +184,7 @@ namespace Ashbound.Relics
                 Vector2 point = (Vector2)next.Target.transform.position + Vector2.up * 0.85f;
                 if (Physics2D.Linecast(next.Original.HitPoint, point, terrainMask).collider != null) continue;
                 Feedback?.RewardBurst(point, next.Slot.Definition.Accent);
+                AshboundCombatVfx.SpawnRelicVfx("phantom-blade", point, Vector2.down, next.Slot.IsUpgraded);
                 Deal(next.Target, DamageKind.Phantom, next.Damage, point, Vector2.down, next.Original.Weapon);
             }
         }

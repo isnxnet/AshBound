@@ -146,8 +146,12 @@ namespace Ashbound.Dungeon
 
         private void StationFeedback(AudioClip cue, Color color)
         {
-            effects.RewardBurst(Current.Template.reward + Vector2.up, color);
+            Vector2 pt = Current.Template.reward + Vector2.up;
+            effects.RewardBurst(pt, color);
             effects.Play(cue, 1f, 0.65f);
+            Combat.AshboundCombatVfx.ExpandingRing(pt, color, 0.5f, 2.3f, 0.32f);
+            Combat.AshboundCombatVfx.BurstSparks(pt, color, 12, 1.8f, 5.2f, 1.15f, 0.36f, Vector2.up, 0.6f, -1.5f);
+            Visuals.CombatLightPool.SpawnBurst(pt, color, 2.1f, 0.5f, 5.2f, 0.34f, 1.35f);
         }
 
         public void DebugSetMarks(int amount)

@@ -22,7 +22,10 @@ namespace Ashbound.Relics
             if (receipt.Killed || !allowed) return;
             var status = EnemyStatus.For(receipt.Target);
             if (status.Ignite(strike, duration, Mathf.Min(tickInterval, duration), damageFraction, slot.Definition.effectSprite, extraBurnDamage))
+            {
                 inventory.Signal(slot, strike.HitPoint, Vector2.up, 0.43f);
+                AshboundCombatVfx.SpawnRelicVfx("ember-heart", strike.HitPoint, Vector2.up, slot.IsUpgraded);
+            }
         }
     }
 
@@ -38,6 +41,7 @@ namespace Ashbound.Relics
             var strike = receipt.Strike;
             if (strike.Kind != DamageKind.Projectile || strike.Weapon?.projectile == null || inventory.Feedback == null) return;
             inventory.Signal(slot, strike.HitPoint, strike.Direction, 0.70f);
+            AshboundCombatVfx.SpawnRelicVfx("fractured-mirror", strike.HitPoint, strike.Direction, slot.IsUpgraded);
             int count = Mathf.Clamp(fragments, 2, 3);
             for (int i = 0; i < count; i++)
             {
@@ -61,6 +65,7 @@ namespace Ashbound.Relics
         {
             Vector2 center = inventory.Motor.Position + new Vector2(inventory.Motor.Facing * 0.90f, 0.85f);
             inventory.Signal(slot, center, Vector2.right * inventory.Motor.Facing, duration: 0.22f, footprint: size);
+            AshboundCombatVfx.SpawnRelicVfx("thunderstep", center, Vector2.right * inventory.Motor.Facing, slot.IsUpgraded);
             inventory.Area(DamageKind.Lightning, center, size, damage, null);
         }
     }
@@ -97,6 +102,7 @@ namespace Ashbound.Relics
             owner.Heal(healing);
             var point = (Vector2)owner.transform.position + Vector2.up * 0.8f;
             inventory.Signal(slot, point, Vector2.up, 0.9f);
+            AshboundCombatVfx.SpawnRelicVfx("blood-bloom", point, Vector2.up, slot.IsUpgraded);
             inventory.Feedback?.RewardBurst(point, new Color(1f, 0.54f, 0.64f));
         }
     }
@@ -114,6 +120,7 @@ namespace Ashbound.Relics
                 strike.Attack?.Claim(AttackProc.Gravity) != true) return;
             Vector2 center = (Vector2)receipt.Target.transform.position + Vector2.up * 0.75f;
             inventory.Signal(slot, center, Vector2.right, duration: 0.22f, footprint: size);
+            AshboundCombatVfx.SpawnRelicVfx("gravity-stone", center, Vector2.down, slot.IsUpgraded);
             inventory.Area(DamageKind.Shockwave, center, size,
                 Mathf.Max(1, Mathf.RoundToInt(strike.BaseDamage * damageFraction)), receipt.Target, strike.Weapon);
         }
@@ -138,6 +145,7 @@ namespace Ashbound.Relics
             if (!receipt.Strike.Primary || !receipt.Strike.Critical || receipt.Killed) return;
             EnemyStatus.For(receipt.Target).Chill(duration, movementScale, slot.Definition.effectSprite);
             inventory.Signal(slot, receipt.Strike.HitPoint, Vector2.up, 0.67f);
+            AshboundCombatVfx.SpawnRelicVfx("frozen-clock", receipt.Strike.HitPoint, Vector2.up, slot.IsUpgraded);
         }
     }
 

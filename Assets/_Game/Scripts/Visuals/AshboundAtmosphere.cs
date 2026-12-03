@@ -12,7 +12,7 @@ namespace Ashbound.Visuals
         public static Light2D EnsureGlobalLight(Transform parent, Color color, float intensity)
         {
             var existing = Object.FindAnyObjectByType<Light2D>();
-            foreach (var light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+            foreach (var light in Object.FindObjectsByType<Light2D>())
             {
                 if (light.lightType == Light2D.LightType.Global)
                 {
@@ -121,12 +121,13 @@ namespace Ashbound.Visuals
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.95f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.0625f);
             main.startColor = startColor;
-            main.maxParticles = maxParticles;
+            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier;
+            main.maxParticles = Mathf.Max(4, Mathf.RoundToInt(maxParticles * density));
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.gravityModifier = -0.18f;
 
             var emission = ps.emission;
-            emission.rateOverTime = rate;
+            emission.rateOverTime = rate * density;
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Circle;
@@ -174,12 +175,13 @@ namespace Ashbound.Visuals
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.25f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.0625f);
             main.startColor = tint;
-            main.maxParticles = maxParticles;
+            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier;
+            main.maxParticles = Mathf.Max(6, Mathf.RoundToInt(maxParticles * density));
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.gravityModifier = -0.02f;
 
             var emission = ps.emission;
-            emission.rateOverTime = 5.5f;
+            emission.rateOverTime = 5.5f * density;
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -197,6 +199,101 @@ namespace Ashbound.Visuals
             noise.enabled = true;
             noise.strength = 0.18f;
             noise.frequency = 0.45f;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
+            renderer.sortingOrder = sortingOrder;
+            ps.Play();
+            return ps;
+        }
+
+        public static ParticleSystem CreateShaftDustEmitter(
+            Transform parent,
+            Vector2 topCenter,
+            float width,
+            float height,
+            Color tint,
+            Material particleMaterial,
+            int sortingOrder = 11)
+        {
+            var go = new GameObject("Shaft Dust Motes");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(topCenter.x, topCenter.y - height * 0.45f, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier;
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.duration = 4f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.06f, 0.22f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.0625f);
+            main.startColor = tint;
+            main.maxParticles = Mathf.Max(4, Mathf.RoundToInt(14 * density));
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = -0.03f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 4.2f * density;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(Mathf.Max(0.8f, width * 0.7f), Mathf.Max(1.5f, height * 0.75f), 0.1f);
+
+            var colorOverLifetime = ps.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(tint, 0f), new GradientColorKey(tint, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.62f, 0.35f), new GradientAlphaKey(0.55f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            colorOverLifetime.color = grad;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.16f;
+            noise.frequency = 0.65f;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
+            renderer.sortingOrder = sortingOrder;
+            ps.Play();
+            return ps;
+        }
+
+        public static ParticleSystem CreateWaterDripEmitter(
+            Transform parent,
+            Vector2 ceilingPos,
+            Color tint,
+            Material particleMaterial,
+            int sortingOrder = 8)
+        {
+            var go = new GameObject("Water Drip");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(ceilingPos.x, ceilingPos.y, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier;
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.duration = 2.5f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.85f, 1.35f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.35f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.048f);
+            main.startColor = tint;
+            main.maxParticles = Mathf.Max(2, Mathf.RoundToInt(6 * density));
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = 0.75f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0.9f * density;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(0.45f, 0.1f, 0.1f);
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;

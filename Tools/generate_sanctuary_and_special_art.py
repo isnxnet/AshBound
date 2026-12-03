@@ -7,7 +7,7 @@ from random import Random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ashbound_art import PAL, height_to_normal, save_aseprite_asset
+from ashbound_art import PAL, height_to_normal, outline_rgba, save_aseprite_animation, save_aseprite_asset
 
 
 def norm_from_alpha(img: Image.Image, strength: float = 2.4) -> Image.Image:
@@ -263,14 +263,14 @@ def build_special_rooms_and_icons() -> None:
                       fill=PAL[col], outline=PAL["ink"])
             d.point((sx + j, sy - 5), fill=PAL[glow])
             te.rectangle((sx + j - 1, sy - 6, sx + j + 1, sy - 3), fill=PAL[glow])
-    # Hooded Merchant figure with glowing eyes
-    d.polygon([(70, 122), (73, 97), (85, 79), (92, 68), (106, 67), (117, 76), (123, 90), (136, 117), (132, 126)],
-              fill=PAL["iron_1"], outline=PAL["ink"])
-    d.polygon([(87, 85), (98, 74), (109, 76), (114, 85), (107, 99), (93, 95)], fill=PAL["abyss_0"], outline=PAL["ink"])
-    d.line((97, 87, 101, 88), fill=PAL["gold_hi"], width=2)
-    d.line((104, 88, 107, 87), fill=PAL["gold_hi"], width=2)
-    te.point((99, 87), fill=PAL["gold_hi"])
-    te.point((105, 87), fill=PAL["gold_hi"])
+    # Interior timber backdrop & hanging brass chain/drapery (animated Merchant NPC stands in front of this)
+    d.rectangle((70, 56, 132, 114), fill=PAL["abyss_1"])
+    for px in range(74, 132, 10):
+        d.line((px, 58, px, 113), fill=PAL["wood_0"])
+    d.polygon([(70, 58), (85, 58), (74, 88), (70, 92)], fill=PAL["cloak_0"])
+    d.polygon([(132, 58), (117, 58), (128, 88), (132, 92)], fill=PAL["cloak_0"])
+    d.line((96, 58, 96, 70), fill=PAL["iron_2"])
+    d.ellipse((93, 70, 99, 76), outline=PAL["brass_2"], width=1)
     # Counter & coin stacks + hanging lanterns
     d.polygon([(8, 114), (193, 114), (191, 136), (10, 136)], fill=PAL["wood_2"], outline=PAL["ink"])
     d.rectangle((7, 113, 194, 118), fill=PAL["brass_2"], outline=PAL["ink"])
@@ -282,6 +282,96 @@ def build_special_rooms_and_icons() -> None:
         d.rectangle((lx - 4, 68, lx + 4, 78), fill=PAL["ember_3"], outline=PAL["ink"])
         te.rectangle((lx - 2, 70, lx + 2, 76), fill=PAL["ember_core"])
     save_aseprite_asset("Progression", "trader", tr, normal=norm_from_alpha(tr, 2.4), emission=tr_e)
+
+    # Animated Merchant NPC (72x56, positioned just behind stall counter)
+    def draw_merchant_npc(bob: int = 0, head_dx: int = 0, pose: str = "idle", bright_eyes: bool = False):
+        npc = Image.new("RGBA", (72, 56))
+        nd = ImageDraw.Draw(npc)
+        npc_e = Image.new("RGBA", (72, 56))
+        ned = ImageDraw.Draw(npc_e)
+        by = bob
+        hx = head_dx
+        # Layered traveling cloak & furred collar
+        nd.polygon([(11, 55), (15, 31 + by), (26, 20 + by), (44, 19 + by), (55, 29 + by), (62, 55)],
+                   fill=PAL["iron_1"], outline=PAL["ink"])
+        nd.polygon([(18, 54), (22, 33 + by), (34, 24 + by), (46, 30 + by), (50, 54)], fill=PAL["iron_2"])
+        # Warm crimson scarf / satchel strap
+        nd.polygon([(23, 21 + by), (47, 21 + by), (50, 29 + by), (36, 33 + by), (20, 28 + by)],
+                   fill=PAL["cloak_1"], outline=PAL["ink"])
+        nd.line((25, 23 + by, 45, 23 + by), fill=PAL["cloak_3"])
+        nd.line((26, 30 + by, 42, 47 + by), fill=PAL["brass_2"], width=2)
+        # Hood & glowing amber-gold eyes
+        nd.polygon([(24 + hx, 22 + by), (27 + hx, 9 + by), (36 + hx, 4 + by),
+                    (46 + hx, 8 + by), (49 + hx, 20 + by), (41 + hx, 26 + by), (30 + hx, 25 + by)],
+                   fill=PAL["iron_2"], outline=PAL["ink"])
+        nd.polygon([(29 + hx, 20 + by), (33 + hx, 11 + by), (43 + hx, 12 + by),
+                    (45 + hx, 20 + by), (37 + hx, 24 + by)],
+                   fill=PAL["abyss_0"], outline=PAL["ink"])
+        nd.line((29 + hx, 9 + by, 44 + hx, 8 + by), fill=PAL["iron_4"])
+        eye_col = (255, 246, 175, 255) if bright_eyes else PAL["gold_hi"]
+        nd.line((33 + hx, 17 + by, 36 + hx, 18 + by), fill=eye_col, width=2)
+        nd.line((40 + hx, 18 + by, 43 + hx, 17 + by), fill=eye_col, width=2)
+        ned.point((34 + hx, 17 + by), fill=eye_col)
+        ned.point((41 + hx, 17 + by), fill=eye_col)
+
+        # Expressive hands / props above counter line (y~46..54)
+        if pose == "idle":
+            nd.rectangle((26, 48 + by, 32, 54), fill=PAL["wood_2"], outline=PAL["ink"])
+            nd.rectangle((42, 49 + by, 48, 54), fill=PAL["wood_2"], outline=PAL["ink"])
+        elif pose == "idle_tap":
+            nd.rectangle((26, 46 + by, 32, 52), fill=PAL["wood_2"], outline=PAL["ink"])
+            nd.rectangle((42, 49 + by, 48, 54), fill=PAL["wood_2"], outline=PAL["ink"])
+        elif pose == "inspect_vial":
+            nd.line((42, 34 + by, 51, 29 + by), fill=PAL["iron_2"], width=4)
+            nd.polygon([(50, 22), (55, 22), (57, 31), (48, 31)], fill=PAL["teal_3"], outline=PAL["ink"])
+            nd.point((52, 26), fill=PAL["teal_core"])
+            ned.rectangle((51, 24, 54, 29), fill=PAL["teal_3"])
+        elif pose == "inspect_coin":
+            nd.line((25, 36 + by, 18, 30 + by), fill=PAL["iron_2"], width=4)
+            nd.ellipse((14, 21 + by, 21, 28 + by), fill=PAL["gold_hi"], outline=PAL["brass_1"])
+            ned.ellipse((15, 22 + by, 19, 26 + by), fill=PAL["gold_hi"])
+        elif pose == "greet":
+            nd.line((44, 34 + by, 56, 26 + by), fill=PAL["iron_3"], width=4)
+            nd.ellipse((54, 22 + by, 60, 28 + by), fill=PAL["brass_3"], outline=PAL["ink"])
+        elif pose == "celebrate":
+            nd.line((25, 32 + by, 15, 20 + by), fill=PAL["iron_3"], width=4)
+            nd.line((46, 32 + by, 57, 20 + by), fill=PAL["iron_3"], width=4)
+            for cx, cy in ((15, 13 + by), (57, 13 + by), (36, 2 + by)):
+                nd.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=PAL["gold_hi"], outline=PAL["brass_1"])
+                ned.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=PAL["gold_hi"])
+
+        npc = outline_rgba(npc, PAL["ink_deep"])
+        return npc, norm_from_alpha(npc, 2.3), npc_e
+
+    npc_tags = {
+        "idle": [
+            (*draw_merchant_npc(bob=0, head_dx=0, pose="idle"), 260),
+            (*draw_merchant_npc(bob=1, head_dx=0, pose="idle_tap"), 240),
+            (*draw_merchant_npc(bob=1, head_dx=1, pose="idle"), 260),
+            (*draw_merchant_npc(bob=0, head_dx=0, pose="idle"), 240),
+        ],
+        "inspect": [
+            (*draw_merchant_npc(bob=0, head_dx=1, pose="inspect_vial"), 210),
+            (*draw_merchant_npc(bob=-1, head_dx=1, pose="inspect_vial", bright_eyes=True), 220),
+            (*draw_merchant_npc(bob=0, head_dx=-1, pose="inspect_coin"), 210),
+            (*draw_merchant_npc(bob=1, head_dx=-1, pose="inspect_coin", bright_eyes=True), 220),
+        ],
+        "greet": [
+            (*draw_merchant_npc(bob=-1, head_dx=1, pose="greet", bright_eyes=True), 150),
+            (*draw_merchant_npc(bob=0, head_dx=1, pose="greet", bright_eyes=True), 180),
+            (*draw_merchant_npc(bob=0, head_dx=0, pose="idle", bright_eyes=True), 160),
+        ],
+        "celebrate": [
+            (*draw_merchant_npc(bob=-2, head_dx=0, pose="celebrate", bright_eyes=True), 140),
+            (*draw_merchant_npc(bob=0, head_dx=1, pose="celebrate", bright_eyes=True), 150),
+            (*draw_merchant_npc(bob=-1, head_dx=-1, pose="greet", bright_eyes=True), 150),
+        ],
+    }
+    npc_export = {
+        tag: [f"merchant_npc_{tag}_{i}" for i in range(len(frames))]
+        for tag, frames in npc_tags.items()
+    }
+    save_aseprite_animation("Progression", "merchant_npc", npc_tags, export_individual_frames=npc_export)
 
     # 2. Relic Forge (134x116) — horned anvil under glowing violet rune arch
     for exhausted in (False, True):

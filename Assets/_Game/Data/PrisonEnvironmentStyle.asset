@@ -17,7 +17,10 @@ MonoBehaviour:
   emissiveSpriteMaterial: {fileID: 2100000, guid: 5f94325d156b5fb44b77763c80e75f37, type: 2}
   particleAdditiveMaterial: {fileID: 2100000, guid: a28506efb8439ec4da31f5412f202bb4, type: 2}
   particleAlphaMaterial: {fileID: 2100000, guid: b973e6be664b5364dbd43e3aa4b27eff, type: 2}
+  fogMaterial: {fileID: 2100000, guid: 909c70026d1906b49a8bbcc1d85f2fa6, type: 2}
+  lightShaftMaterial: {fileID: 2100000, guid: b7fdcb94bc391d240bca4232a20f797e, type: 2}
   volumeProfile: {fileID: 11400000, guid: 316e66ede2e4d284397067f307e10bea, type: 2}
+  qualitySettings: {fileID: 11400000, guid: 33925bb9639d3a04588fe809ae9f502b, type: 2}
   topTiles:
   - {fileID: 11400000, guid: 9a74c9b1958a98d4ab4648fd37f0e525, type: 2}
   - {fileID: 11400000, guid: f62eeca2752da5442be2618644b10164, type: 2}
@@ -43,6 +46,11 @@ MonoBehaviour:
   slabSprite: {fileID: 21300000, guid: fd2a967868231cd44b6ce09bc29e5a84, type: 3}
   parallaxFar: {fileID: 21300000, guid: a8da31d2940891b479841945bc5e73ec, type: 3}
   parallaxMid: {fileID: 21300000, guid: f193b20fa0764b949aa7029c3a393c15, type: 3}
+  parallaxLayers:
+  - {fileID: 21300000, guid: c8d6fc86a4645cf43b07e37b682f5046, type: 3}
+  - {fileID: 21300000, guid: 2f824fea7e54cbb4e8a507e06f1e8511, type: 3}
+  - {fileID: 21300000, guid: 1f7c2f7039e6a2d4c8055c32ddf40d27, type: 3}
+  - {fileID: 21300000, guid: a8f2204acb345c140b4301b84e19c48f, type: 3}
   pillarColumn: {fileID: 21300000, guid: 7eec60bb8dbdef146ac63c720396a07c, type: 3}
   cellDoorBg: {fileID: 21300000, guid: beb87c66f5590f842b98072c4be8dabe, type: 3}
   chainLong: {fileID: 21300000, guid: fdb0a5365374a7b4faf428bcd73ffb1a, type: 3}
@@ -61,3 +69,81 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bcd13939da50bdf4fa84bd805449729f, type: 3}
   - {fileID: 21300000, guid: c6a3309011995234fa785082a9971be2, type: 3}
   - {fileID: 21300000, guid: 4f0f69d5bcd19ae43807b78d54fbde6d, type: 3}
+  contactShadow: {fileID: 21300000, guid: 7c8e532894e7e91468548e8a7e76b96d, type: 3}
+  lightShaftSprite: {fileID: 21300000, guid: d89d085cb22803d499a8b33fdc4bb20b, type: 3}
+  fogStripSprite: {fileID: 21300000, guid: 79977e3f39b041a4d8acfaee5e352c4e, type: 3}
+  fogWispSprite: {fileID: 21300000, guid: e10ac31df81e9eb45b0571d1a50ba8d9, type: 3}
+  heavyChains:
+  - {fileID: 21300000, guid: a694ebba9bd09a04baaa5c9a7f44fef0, type: 3}
+  - {fileID: 21300000, guid: 0c2effad2b9dfb14a8b6ef0f93bb747a, type: 3}
+  - {fileID: 21300000, guid: 3189a21123838974981856d59163c673, type: 3}
+  - {fileID: 21300000, guid: 0c4485d0f257c7640a35ff8118ad8502, type: 3}
+  - {fileID: 21300000, guid: 3032f5220ebcdac44aa007d74ec4bfb5, type: 3}
+  - {fileID: 21300000, guid: 40be80e081c1443429e2627f78293a15, type: 3}
+  hangingProps:
+  - {fileID: 21300000, guid: d4143311f01535e41a3f490f6cb943c8, type: 3}
+  - {fileID: 21300000, guid: 29e33b542acd75843ab3343ba70cbc5f, type: 3}
+  - {fileID: 21300000, guid: 0f530c6913077d5449f3552a5215f11e, type: 3}
+  - {fileID: 21300000, guid: 333e1748c6358c04cb33d72e6378903d, type: 3}
+  wallStructures:
+  - {fileID: 21300000, guid: 6c4e30470cf5dbf459a78775c1e85fa5, type: 3}
+  - {fileID: 21300000, guid: 0fe6e156bca1b38458e847c63975b601, type: 3}
+  - {fileID: 21300000, guid: e8c9a14e597e22f4cb28c39dc0a325ac, type: 3}
+  - {fileID: 21300000, guid: 90926cc6fbfd0f84db22ee617f9682fe, type: 3}
+  - {fileID: 21300000, guid: f3ad098cf6a86624cb714a6518178191, type: 3}
+  - {fileID: 21300000, guid: da1fe726a5cf076449856e76fa5442e9, type: 3}
+  - {fileID: 21300000, guid: c215ba53191e1d8408f0630192da5ab6, type: 3}
+  - {fileID: 21300000, guid: 4e3d453069d116d49943aff18886d050, type: 3}
+  - {fileID: 21300000, guid: a8f2204acb345c140b4301b84e19c48f, type: 3}
+  wallDecals:
+  - {fileID: 21300000, guid: b1d9434b3312af1459bd70735f036ca4, type: 3}
+  - {fileID: 21300000, guid: 4b7b007b387fab0408a4725258b5b5e3, type: 3}
+  - {fileID: 21300000, guid: b6c50085d03179a40a18f63c10e8955e, type: 3}
+  - {fileID: 21300000, guid: 0f8815507a38a50459fbd36f2094a6de, type: 3}
+  - {fileID: 21300000, guid: 317dc40d0058da141962df0a120b5f9f, type: 3}
+  - {fileID: 21300000, guid: 31cab1bbe6f68a24c82910f651cda1cd, type: 3}
+  - {fileID: 21300000, guid: 7fa0ba647f0876d44af0660aaaf8dd59, type: 3}
+  - {fileID: 21300000, guid: 75ec5bbbff9d3044fbafb2b4d2c103d4, type: 3}
+  - {fileID: 21300000, guid: 4709247345180a4499f01c9d5099ad71, type: 3}
+  - {fileID: 21300000, guid: 4045b1c698b223147a1a4388737f3236, type: 3}
+  - {fileID: 21300000, guid: da2b5a49b294e7b45aefdbef317c299d, type: 3}
+  - {fileID: 21300000, guid: ed5a9057544fdba4f84055bfdd364fdb, type: 3}
+  clutterProps:
+  - {fileID: 21300000, guid: d4ca863e6ebd4194c9851ece32fa9e62, type: 3}
+  - {fileID: 21300000, guid: 9d7a877030074a44fa308291f598d036, type: 3}
+  - {fileID: 21300000, guid: 551621d7d064dfd4988b6dcbc0451be1, type: 3}
+  - {fileID: 21300000, guid: ccc3319673900dc4281b9696cdd2e7d6, type: 3}
+  - {fileID: 21300000, guid: 7cd215a821b9bf14b8eb248632685af5, type: 3}
+  - {fileID: 21300000, guid: 50ee7417c908c6049ab0d7b4a5b85a1d, type: 3}
+  - {fileID: 21300000, guid: 00808b4ed7a9f2f45a6e5de3250f768a, type: 3}
+  - {fileID: 21300000, guid: 48ed3275f713a6d478c500a3200aec6d, type: 3}
+  - {fileID: 21300000, guid: a90ce25c1652e0e4b8bff9e362ab3996, type: 3}
+  - {fileID: 21300000, guid: 2cc978e0c13f66c4cb3b2ed26f57da4c, type: 3}
+  doorGateFrames: []
+  merchantNpcFrames:
+  - {fileID: 21300000, guid: e4fb51f3308a98c4e9204e92c327253a, type: 3}
+  - {fileID: 21300000, guid: e8a265fed47727744b8382d7a558c486, type: 3}
+  - {fileID: 21300000, guid: ae04faa44a31b8e48ae1cf632276c80a, type: 3}
+  - {fileID: 21300000, guid: 84412a5e2a7f59741895f0c6b6bf21e1, type: 3}
+  - {fileID: 21300000, guid: eef7494cdaef74e4080cb12f9d7afa39, type: 3}
+  - {fileID: 21300000, guid: f423553dbcf3f9748b467b40f5c71da1, type: 3}
+  - {fileID: 21300000, guid: 8621eb81c4d38334d8172b0a22912d44, type: 3}
+  - {fileID: 21300000, guid: be91485c75155154e87968d0722023ee, type: 3}
+  - {fileID: 21300000, guid: e9bffbe21793885419b9e6da3d379ad3, type: 3}
+  - {fileID: 21300000, guid: f54425379e26df347899c6aa16cec2ae, type: 3}
+  - {fileID: 21300000, guid: 6e7e6d64011d3dc43ba5b0f4f3167bea, type: 3}
+  - {fileID: 21300000, guid: 7a2f23f48394188489e956bbc4bf8130, type: 3}
+  - {fileID: 21300000, guid: a1580e707c9647e4687546a706d146aa, type: 3}
+  - {fileID: 21300000, guid: 86498d1d4565eb745ad2a29a6a7e4ae1, type: 3}
+  vfxCombatExtra:
+  - {fileID: 21300000, guid: ab02992fabc79e640ac91d9d06be51df, type: 3}
+  - {fileID: 21300000, guid: a43476adfada222458b0c5abf42f8abd, type: 3}
+  - {fileID: 21300000, guid: 87646c5c19d83b7448389a1dce84775f, type: 3}
+  - {fileID: 21300000, guid: 5b3b3a48a00c71b4fbeaa534f9a34c8e, type: 3}
+  - {fileID: 21300000, guid: 7bcda650c0cda3e46b442b0779ca88fe, type: 3}
+  relicVfxSprites:
+  - {fileID: 21300000, guid: ac7f785d519494943af669eef698acd9, type: 3}
+  - {fileID: 21300000, guid: a649384fa8cafe94485be93b1c9a2066, type: 3}
+  - {fileID: 21300000, guid: e701610a97f08ee49a2e743bf910547d, type: 3}
+  - {fileID: 21300000, guid: f2088681f6d729d479e77f5105c4db79, type: 3}
+  - {fileID: 21300000, guid: 7595a687e5fa41241b8fe7b2872860f2, type: 3}
