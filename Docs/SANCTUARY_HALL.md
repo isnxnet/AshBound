@@ -1,6 +1,6 @@
 # Sanctuary Hall
 
-Sanctuary Hall is the launch scene. The character pedestal and weapon rack sit to the left of the spawn point. The open floor supports movement and sword practice. The brass gate on the right begins a run. The hall has its own health and loadout HUD.
+**New Game** on the title screen opens Sanctuary Hall. The character pedestal and weapon rack sit to the left of the spawn point. The open floor supports movement and sword practice. The brass gate on the right begins a run. The hall has its own health and loadout HUD and remembers the selected starting equipment. [Menus, settings, and saves](APPLICATION.md)
 
 In Unity, choose **Ashbound → Open Sanctuary Hall** to return to the main scene. On Editor initialization, the project's unmodified sample scene opens the Hall. Enemy configuration restores the scenes that were open before it generated the test arena.
 
