@@ -49,8 +49,14 @@
 ## Dungeon prototype
 
 - Room and reward state lasts for the current run. Seed replay reconstructs the layout and starts with a fresh player and encounters. Mid-run save and resume are pending.
-- The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it. The art uses provisional dungeon props and the existing prison backdrop.
+- The current gates use a proximity interaction. The minimap shows a newly discovered room and its exits as the player visits it.
 - Scripted traversal exercises gates, stairs, encounters, and end states. Run duration, route balance, audio, and physical controller input still need hands-on playtesting across several floors.
+
+## Milestone 9 visual notes
+
+- **Relic icons & developer scene backdrops**: The eight 32 × 32 relic icons (`Assets/_Game/Art/Relics/`) retain their existing pixel silhouettes alongside the updated `pickup_halo.png` and emissive FX material. `EnemyLab.unity` and `CombatArena.unity` retain their simpler standalone floor/backdrop sprites for isolated developer testing, while `SanctuaryHall.unity`, `DungeonRun.unity` (all five levels and special rooms), and `WardenLab.unity` use the modular `Tilemap`, parallax layers, procedural decorations, and full URP 2D lighting.
+- **Standalone & lower-spec profiling**: Frame-time measurements (3.49 ms average / 286.2 FPS) were captured in the Unity Editor on development hardware; standalone player frame pacing across diverse GPUs remains to be profiled.
+- **Provisional HUD framework**: HUD panels use unified `AshboundUiChrome` metallic borders over Unity `OnGUI`; full UI Toolkit/uGUI menu rewrite, settings screen, and audio cues remain scheduled for the upcoming Audio, UI, and Progression milestone.
 
 ## Version 0.1 acceptance gaps
 
@@ -61,5 +67,5 @@
 | Dungeon and rewards | Tune Forgotten Prison layouts, relic frequency, and chest rewards through complete playtests. |
 | Enemies and end states | Assess mixed encounters and the Warden in unassisted runs, including the victory and defeat screens. |
 | Persistence | Persist settings and progression, including invalid-save recovery. |
-| Presentation | Produce final production pixel art tiles/parallax, menus, music, and audio settings. |
+| Presentation | Complete main/pause menus, music, and audio settings (Milestone 9 completed production pixel art, parallax, VFX, and 2D lighting). |
 | Validation and records | Test the full release and maintain the documentation and asset records as features and assets are added. |

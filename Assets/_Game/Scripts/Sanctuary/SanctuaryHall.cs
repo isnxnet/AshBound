@@ -56,6 +56,7 @@ namespace Ashbound.Sanctuary
             var weapon = Array.IndexOf(weapons, previous.Weapon) >= 0 ? previous.Weapon : PreferredWeapon(character);
             SetLoadout(new StartingLoadout(character, weapon));
             Motor.ResetAt(spawn.position);
+            Visuals.AshboundAtmosphere.EnsurePlayerVisibilityLight(player.transform);
             cameraRig.SetRoomBounds(roomBounds);
             cameraRig.Snap();
             SuspendPlayer();

@@ -1,3 +1,4 @@
+using Ashbound.UI;
 using UnityEngine;
 
 namespace Ashbound.Combat
@@ -45,9 +46,7 @@ namespace Ashbound.Combat
         }
         private static void Panel(Rect rect)
         {
-            GUI.color = new Color(0.06f, 0.07f, 0.11f, 0.94f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            AshboundUiChrome.DrawFramedPanel(rect, true, false);
         }
     }
 }

@@ -1,0 +1,193 @@
+{ "frames": [
+   {
+    "filename": "warden_boss 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 1.aseprite",
+    "frame": { "x": 268, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 2.aseprite",
+    "frame": { "x": 536, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 3.aseprite",
+    "frame": { "x": 804, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 4.aseprite",
+    "frame": { "x": 1072, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 5.aseprite",
+    "frame": { "x": 1340, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 6.aseprite",
+    "frame": { "x": 1608, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 7.aseprite",
+    "frame": { "x": 1876, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 8.aseprite",
+    "frame": { "x": 2144, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 9.aseprite",
+    "frame": { "x": 2412, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 10.aseprite",
+    "frame": { "x": 2680, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 11.aseprite",
+    "frame": { "x": 2948, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 12.aseprite",
+    "frame": { "x": 3216, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 13.aseprite",
+    "frame": { "x": 3484, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 14.aseprite",
+    "frame": { "x": 3752, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 15.aseprite",
+    "frame": { "x": 4020, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 16.aseprite",
+    "frame": { "x": 4288, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   },
+   {
+    "filename": "warden_boss 17.aseprite",
+    "frame": { "x": 4556, "y": 0, "w": 268, "h": 168 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 168 },
+    "sourceSize": { "w": 268, "h": 168 },
+    "duration": 140
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-dev",
+  "image": "warden_boss_sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 4824, "h": 168 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "idle", "from": 0, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "stride", "from": 1, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "brace", "from": 2, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "awakening", "from": 3, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "hammer_prepare", "from": 4, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "hammer_strike", "from": 5, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "rupture_prepare", "from": 6, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "rupture_strike", "from": 7, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "charge_prepare", "from": 8, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "charge_strike", "from": 9, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "leap_prepare", "from": 10, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "leap_strike", "from": 11, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "leap_landing", "from": 12, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "chain_prepare", "from": 13, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "chain_strike", "from": 14, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "collapse_prepare", "from": 15, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "collapse_strike", "from": 16, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "defeated", "from": 17, "to": 17, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

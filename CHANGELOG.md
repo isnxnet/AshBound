@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Milestone 9 · Art direction, detailed pixel art, and 2D lighting overhaul
+
+- Verified Aseprite CLI (`1.3.18.6-dev`) batch/Lua processing and built the reusable `Tools/ashbound_art/` pipeline producing editable multi-layer `.aseprite` sources in `ArtSource/` alongside runtime RGBA PNGs, `_n.png` tangent-space normal maps, and `_e.png` HDR emission masks.
+- Authored `Ashbound/URP/SpriteLitFlash` and `Ashbound/URP/SpriteEmissiveUnlit` shaders, configured `AshboundVolumeProfile.asset` (selective HDR Bloom, Vignette, Neutral Tonemapping), and enabled pixel-snapped HDR camera rendering across all scenes.
+- Built a modular `32 × 32` Forgotten Prison `Tilemap` tileset (`ModularTerrainBuilder`), two-layer horizontal parallax (`parallax_far`, `parallax_mid`), deterministic clearance-aware room props (columns, cell grates, hanging chains, banners, rubble, flickering wall torches, braziers, pixel embers, dust motes), and per-level (1-1–1-5) and per-special-room 2D lighting (`RoomAtmosphereBuilder`, `AshboundAtmosphere`).
+- Overhauled Sanctuary Hall, Merchant/Vault/Forge/Refuge/Descent stations, The Exile player sprites and animations (4-frame idle, heavy/cast poses), Straight Sword/Greatsword/Magic Staff/Dummy art, all six enemy archetypes (including grounded collapse death poses and clear Guard telegraph layering), all 18 Warden poses + boss ember aura, combat slashes/sparks/impacts, and unified dark-fantasy HUD panel framing (`AshboundUiChrome`).
+
 ### Gameplay balance and reference cleanup
 
 - Reduced Blood Bloom from 20% to 10% and Blood Bloom+ from 32% to 18%. Both heal 1 HP per eligible activation.

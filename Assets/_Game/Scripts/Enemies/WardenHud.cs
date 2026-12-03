@@ -1,3 +1,4 @@
+using Ashbound.UI;
 using UnityEngine;
 
 namespace Ashbound.Enemies
@@ -18,8 +19,7 @@ namespace Ashbound.Enemies
             if (boss.State is WardenState.Introduction or WardenState.Defeated)
             {
                 var banner = new Rect(width * 0.5f - 265f, height * 0.30f, 530f, 68f);
-                Fill(banner, Panel);
-                Fill(new Rect(banner.x, banner.y, banner.width, 2f), Brass);
+                AshboundUiChrome.DrawFramedPanel(banner, false, true);
                 GUI.Label(new Rect(banner.x, banner.y + 10f, banner.width, 28f),
                     boss.State == WardenState.Defeated ? "The Warden has fallen" : boss.definition.title, name);
                 GUI.Label(new Rect(banner.x, banner.y + 39f, banner.width, 21f),
@@ -29,7 +29,7 @@ namespace Ashbound.Enemies
 
             float barWidth = Mathf.Min(440f, width - 810f);
             var box = new Rect(width * 0.5f - barWidth * 0.5f, 20f, barWidth, 65f);
-            Fill(box, Panel);
+            AshboundUiChrome.DrawFramedPanel(box, false, true);
             GUI.Label(new Rect(box.x, box.y + 3f, box.width, 21f), boss.definition.title, name);
             string label = $"{WardenDefinition.PhaseTitle(boss.Phase)}   ·   {boss.Health.Current} / {boss.Health.maximum}";
             GUI.Label(new Rect(box.x, box.y + 24f, box.width, 19f), label, phase);

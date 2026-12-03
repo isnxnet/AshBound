@@ -146,7 +146,11 @@ TextureImporter:
     indices: 
     edges: []
     weights: []
-    secondaryTextures: []
+    secondaryTextures:
+    - texture: {fileID: 2800000, guid: cd822eea8c34ef94bb4e82619743d283, type: 3}
+      name: _NormalMap
+    - texture: {fileID: 2800000, guid: 1ba48622e8959624db7f485f9a01c077, type: 3}
+      name: _EmissionMap
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:

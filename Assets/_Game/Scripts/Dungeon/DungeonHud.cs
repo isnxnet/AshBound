@@ -50,8 +50,7 @@ namespace Ashbound.Dungeon
             float width = Screen.width / scale;
             float height = Screen.height / scale;
 
-            Fill(new Rect(22, 20, 355, 96), Panel);
-            Fill(new Rect(22, 20, 2, 96), Brass);
+            AshboundUiChrome.DrawFramedPanel(new Rect(22, 20, 355, 96), true, false);
             GUI.Label(new Rect(36, 26, 325, 29), run.Current.Template.title, title);
             GUI.Label(new Rect(36, 56, 105, 24), $"Health  {run.player.Current} / {run.player.maximum}", text);
             if (run.World?.coin != null) SpritePreview.Draw(run.World.coin, new Rect(151, 60, 16, 16));
@@ -118,8 +117,7 @@ namespace Ashbound.Dungeon
             {
                 Fill(new Rect(0, 0, width, height), new Color(0.04f, 0.037f, 0.062f, 0.70f));
                 var box = new Rect(width / 2 - 254, height / 2 - 159, 508, 318);
-                Fill(box, Panel);
-                Fill(new Rect(box.x, box.y, box.width, 2), Brass);
+                AshboundUiChrome.DrawFramedPanel(box, false, true);
                 GUI.Label(new Rect(box.x + 28, box.y + 24, 410, 44),
                     run.Completed ? "Victory  ·  The Warden defeated" : "You died", title);
                 string duration = TimeSpan.FromSeconds(run.Elapsed).ToString(@"mm\:ss");

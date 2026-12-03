@@ -15,7 +15,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, thirteen room 
 | 6. Enemies and encounters | Integrate the six enemy types, readable attack patterns, and seeded mixed encounters. |
 | 7. The Warden | Fight a three-phase Warden in the terminal chamber, claim its cache, and complete the floor through the descent seal. |
 | 8. World progression | Descend through five Forgotten Prison levels, trade for supplies, upgrade relics, and face the Warden at the end. |
-| Detailed pixel art | Build the Forgotten Prison tiles, props, backgrounds, original character and enemy sprites, animation, VFX, and 2D lighting. |
+| Detailed pixel art | **Completed (Milestone 9)** — Built the Aseprite + Pillow/NumPy pipeline (`ArtSource/` + `Tools/ashbound_art/`), URP 2D `SpriteLitFlash` + `SpriteEmissiveUnlit` shaders, normal-mapped modular Forgotten Prison tileset, multi-layer parallax, procedural room decorations & flickering 2D lighting, Sanctuary Hall & special-room overhauls, original pixel art for The Exile, weapons, all six enemy archetypes, The Warden, combat VFX, and unified HUD chrome. |
 | Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
 | First playable release | Verify the standalone Windows build and all §54 criteria in the [game design](GAME_DESIGN.md). Record known limitations and ship playtest instructions. |

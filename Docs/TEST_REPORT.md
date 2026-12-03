@@ -1,5 +1,25 @@
 # Test report
 
+## Milestone 9 · Art direction, pixel art, and 2D lighting overhaul
+
+### Unity regression & console verification
+
+Unity 6000.6.11f1 compiled with zero compilation errors (`compilationFailed: false`) and zero runtime console errors across Sanctuary Hall, DungeonRun, EnemyLab, and WardenLab Play Mode inspections. All **17 Edit Mode and 72 Play Mode tests (89/89) passed** (`duration: 220.76 s`, 0 failed, 0 skipped).
+
+### Aseprite CLI verification
+
+Verified `D:\Program Files\Aseprite\Aseprite.exe` (`Aseprite v1.3.18.6-dev`) in batch mode (`-b`): PNG → `.aseprite` conversion, Lua multi-layer/multi-tag `.aseprite` assembly, `.aseprite` → RGBA PNG export preserving native dimensions and alpha, and `--list-tags --sheet --data --format json-array` sprite-sheet metadata export. Generated editable `.aseprite` sources under `ArtSource/` across `Environment`, `Sanctuary`, `Dungeon`, `Progression`, `Movement`, `Combat`, `Weapons`, `Enemies`, `Warden`, `Relics`, and `VFX`.
+
+### Live Editor visual inspection & performance
+
+Captured and visually inspected before-and-after Game View frames (`1280 × 720`, `PixelPerfectCamera` `640 × 360` at `32 PPU` with `PixelSnapping`, `allowHDR = true`, `allowMSAA = false`) across Sanctuary Hall, DungeonRun (Intake Chamber, Chainwell, Wandering Trader, Lockbox Vault, Relic Forge, Lantern Refuge, Iron Descent, Level 1-5 Cellblock), Enemy Lab (all 6 archetypes), and Warden Lab.
+
+Over 300 measured Editor frames in Level 1-5 (`Cellblock`, 5 active enemies, normal-mapped `Tilemap`, two parallax layers, flickering torches, dust motes, player visibility light, and HDR selective Bloom + Vignette), frame times averaged **3.49 ms** (**286.2 FPS**), with a median of **3.34 ms**, p95 of **4.39 ms**, and max of **16.19 ms** (all frames within the 16.67 ms 60 FPS target). Standalone Windows performance on lower-spec hardware remains unmeasured.
+
+### Windows build
+
+Unity built `Builds/Sanctuary/Ashbound.exe` for Windows x64 (667,136-byte launcher executable with companion data) cleanly with zero compilation or console errors (`SanctuaryHall` entry scene first, `DungeonRun` second).
+
 ## Post-Milestone 8 balance pass
 
 ### Unity regression results

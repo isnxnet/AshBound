@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a22b91b574b63b43baa99be046fae71, type: 3}
+  m_Name: PrisonEnvironmentStyle
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Visuals.PrisonEnvironmentStyle
+  litTerrainMaterial: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
+  litSpriteMaterial: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
+  emissiveSpriteMaterial: {fileID: 2100000, guid: 5f94325d156b5fb44b77763c80e75f37, type: 2}
+  particleAdditiveMaterial: {fileID: 2100000, guid: a28506efb8439ec4da31f5412f202bb4, type: 2}
+  particleAlphaMaterial: {fileID: 2100000, guid: b973e6be664b5364dbd43e3aa4b27eff, type: 2}
+  volumeProfile: {fileID: 11400000, guid: 316e66ede2e4d284397067f307e10bea, type: 2}
+  topTiles:
+  - {fileID: 11400000, guid: 9a74c9b1958a98d4ab4648fd37f0e525, type: 2}
+  - {fileID: 11400000, guid: f62eeca2752da5442be2618644b10164, type: 2}
+  - {fileID: 11400000, guid: 4a236848597df9b43b7f18f27352c98e, type: 2}
+  - {fileID: 11400000, guid: 4b101267e464d5a458157a05811c881a, type: 2}
+  topLeftTile: {fileID: 11400000, guid: 7d8fdc8c35feccb46a0fb162042c1277, type: 2}
+  topRightTile: {fileID: 11400000, guid: 7e6757c750b5fe041bb7ee16bc97091b, type: 2}
+  bodyTiles:
+  - {fileID: 11400000, guid: 3b17c75a4e51a934f99fbce14e1de748, type: 2}
+  - {fileID: 11400000, guid: 8d1c789e30606d14091dd625c22e4492, type: 2}
+  - {fileID: 11400000, guid: b99b2ee6bf2fc804e9f910b384c5b4f2, type: 2}
+  - {fileID: 11400000, guid: ac86812be7cf8214a91442068bafa5ec, type: 2}
+  - {fileID: 11400000, guid: 8579ff13b74199c4394606827b12752d, type: 2}
+  - {fileID: 11400000, guid: a3cc70a88f6656343baf5f2a87b772ab, type: 2}
+  coreTiles:
+  - {fileID: 11400000, guid: 50149071dd765c449bcc1929f804f7f4, type: 2}
+  - {fileID: 11400000, guid: d92c73b05f8c1b6418f80620a2d63b28, type: 2}
+  underTiles:
+  - {fileID: 11400000, guid: 798870b13e6655c4bb61bdfd8161b763, type: 2}
+  - {fileID: 11400000, guid: 0f30d9e7aed6b9245be35f0024fc35f1, type: 2}
+  wallLeftTile: {fileID: 11400000, guid: 689993daea85e994693bc876923fee18, type: 2}
+  wallRightTile: {fileID: 11400000, guid: 0783ebf863502404ab6ac361e5c82ad4, type: 2}
+  slabSprite: {fileID: 21300000, guid: fd2a967868231cd44b6ce09bc29e5a84, type: 3}
+  parallaxFar: {fileID: 21300000, guid: a8da31d2940891b479841945bc5e73ec, type: 3}
+  parallaxMid: {fileID: 21300000, guid: f193b20fa0764b949aa7029c3a393c15, type: 3}
+  pillarColumn: {fileID: 21300000, guid: 7eec60bb8dbdef146ac63c720396a07c, type: 3}
+  cellDoorBg: {fileID: 21300000, guid: beb87c66f5590f842b98072c4be8dabe, type: 3}
+  chainLong: {fileID: 21300000, guid: fdb0a5365374a7b4faf428bcd73ffb1a, type: 3}
+  chainShort: {fileID: 21300000, guid: 36c5edde47f0cc9409a75b065f34e69a, type: 3}
+  fgChain: {fileID: 21300000, guid: f535e3bd964627f4489de8d1a60c86a0, type: 3}
+  torchSconce: {fileID: 21300000, guid: 4039594d85c589a4ebc05fb42206c61a, type: 3}
+  torchFlames:
+  - {fileID: 21300000, guid: f50e10171d6612d4ab681de624f5d855, type: 3}
+  - {fileID: 21300000, guid: 49f239fc88c106949b2b76059d2b3ede, type: 3}
+  - {fileID: 21300000, guid: f3320da35ca31ae48bc83c7c8ab445d4, type: 3}
+  - {fileID: 21300000, guid: b60c4d8ef09078a4fbd5a2f5f485597f, type: 3}
+  brazier: {fileID: 21300000, guid: 8cd446064e016e14f8ade774c871596b, type: 3}
+  bannerTattered: {fileID: 21300000, guid: 49c4f8a22ef82234f801f06f186ea96c, type: 3}
+  bannerWarden: {fileID: 21300000, guid: 30ad14a602074434b90e7d433dd6ca34, type: 3}
+  rubble:
+  - {fileID: 21300000, guid: bcd13939da50bdf4fa84bd805449729f, type: 3}
+  - {fileID: 21300000, guid: c6a3309011995234fa785082a9971be2, type: 3}
+  - {fileID: 21300000, guid: 4f0f69d5bcd19ae43807b78d54fbde6d, type: 3}

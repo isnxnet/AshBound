@@ -1,0 +1,208 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Ashbound.Visuals
+{
+    /// <summary>
+    /// Centralized helpers for URP 2D lighting, player rim visibility, dust motes, and pixel-art emitters.
+    /// </summary>
+    public static class AshboundAtmosphere
+    {
+        public static Light2D EnsureGlobalLight(Transform parent, Color color, float intensity)
+        {
+            var existing = Object.FindAnyObjectByType<Light2D>();
+            foreach (var light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+            {
+                if (light.lightType == Light2D.LightType.Global)
+                {
+                    light.color = color;
+                    light.intensity = intensity;
+                    return light;
+                }
+            }
+
+            var go = new GameObject("Global Light 2D");
+            if (parent != null) go.transform.SetParent(parent, false);
+            var global = go.AddComponent<Light2D>();
+            global.lightType = Light2D.LightType.Global;
+            global.color = color;
+            global.intensity = intensity;
+            return global;
+        }
+
+        public static Light2D CreatePointLight(
+            Transform parent,
+            string name,
+            Vector2 localPos,
+            Color color,
+            float intensity,
+            float innerRadius,
+            float outerRadius,
+            float falloff = 0.55f,
+            bool shadows = false,
+            float shadowIntensity = 0.5f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightInnerRadius = innerRadius;
+            light.pointLightOuterRadius = outerRadius;
+            light.falloffIntensity = falloff;
+            light.shadowsEnabled = shadows;
+            light.shadowIntensity = shadowIntensity;
+            return light;
+        }
+
+        public static Light2D EnsurePlayerVisibilityLight(Transform playerRoot)
+        {
+            if (playerRoot == null) return null;
+            var existing = playerRoot.Find("Player Visibility Light");
+            if (existing != null && existing.TryGetComponent<Light2D>(out var light))
+                return light;
+
+            return CreatePointLight(
+                playerRoot,
+                "Player Visibility Light",
+                new Vector2(0f, 0.95f),
+                new Color(1f, 0.87f, 0.72f),
+                0.42f,
+                0.45f,
+                3.8f,
+                0.65f);
+        }
+
+        public static void ConfigureCameraPostProcessing(Camera camera, VolumeProfile profile = null)
+        {
+            if (camera == null) return;
+            camera.allowHDR = true;
+            camera.allowMSAA = false;
+            camera.allowDynamicResolution = false;
+
+            if (camera.TryGetComponent<UniversalAdditionalCameraData>(out var urpCam))
+                urpCam.renderPostProcessing = true;
+
+            if (profile != null && Object.FindAnyObjectByType<Volume>() == null)
+            {
+                var volGo = new GameObject("Atmosphere Volume");
+                volGo.transform.SetParent(camera.transform, false);
+                var vol = volGo.AddComponent<Volume>();
+                vol.isGlobal = true;
+                vol.priority = 1f;
+                vol.sharedProfile = profile;
+            }
+        }
+
+        public static ParticleSystem CreateEmberEmitter(
+            Transform parent,
+            Vector2 localPos,
+            Color startColor,
+            Color endColor,
+            Material particleMaterial,
+            int maxParticles = 14,
+            float rate = 4.5f,
+            int sortingOrder = 9)
+        {
+            var go = new GameObject("Embers");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.duration = 2f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.95f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.0625f);
+            main.startColor = startColor;
+            main.maxParticles = maxParticles;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = -0.18f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = rate;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.14f;
+
+            var colorOverLifetime = ps.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(startColor, 0f), new GradientColorKey(endColor, 1f) },
+                new[] { new GradientAlphaKey(0.95f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            colorOverLifetime.color = grad;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.35f;
+            noise.frequency = 1.6f;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
+            renderer.sortingOrder = sortingOrder;
+            ps.Play();
+            return ps;
+        }
+
+        public static ParticleSystem CreateAmbientDustEmitter(
+            Transform parent,
+            Rect roomArea,
+            Color tint,
+            Material particleMaterial,
+            int maxParticles = 28,
+            int sortingOrder = 14)
+        {
+            var go = new GameObject("Atmospheric Dust");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(roomArea.center.x, roomArea.center.y, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.duration = 4f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(3.5f, 6.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.25f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03125f, 0.0625f);
+            main.startColor = tint;
+            main.maxParticles = maxParticles;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = -0.02f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 5.5f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(Mathf.Max(4f, roomArea.width - 2f), Mathf.Max(4f, roomArea.height - 2f), 0.1f);
+
+            var colorOverLifetime = ps.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(tint, 0f), new GradientColorKey(tint, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.42f, 0.35f), new GradientAlphaKey(0.35f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            colorOverLifetime.color = grad;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.18f;
+            noise.frequency = 0.45f;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
+            renderer.sortingOrder = sortingOrder;
+            ps.Play();
+            return ps;
+        }
+    }
+}

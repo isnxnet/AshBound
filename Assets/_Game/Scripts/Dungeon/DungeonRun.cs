@@ -88,6 +88,7 @@ namespace Ashbound.Dungeon
             body = player.GetComponent<Rigidbody2D>();
             Equipment = player.GetComponent<PlayerEquipment>();
             Relics = player.GetComponent<RelicInventory>();
+            Visuals.AshboundAtmosphere.EnsurePlayerVisibilityLight(player.transform);
             var loadout = StartingLoadout.Selected;
             if (loadout.Valid) loadout.Apply(player);
             else Equipment.Initialize(sword.weapon);

@@ -43,11 +43,20 @@ Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chain
 
 ## Scale and import
 
-- Use a 640 × 360 camera reference at 32 pixels per unit. Review framing at 1280 × 720 and 1920 × 1080. Standard tiles are 32 × 32. The prototype character uses a 48 × 56 frame with a consistent ground anchor.
-- Use point filtering, uncompressed sprite imports, no mipmaps, and pixel-snapped URP rendering. Keep sprite pivots consistent between animation frames.
-- Build rooms with distant architecture, mid-distance walls and bars, near props, clear solid terrain edges, and restrained foreground detail. The course uses a single painted-in-pixels backdrop. Parallax and dynamic lighting belong to the production art pass.
+- Use a 640 × 360 camera reference at 32 pixels per unit (`PixelPerfectCamera` with `GridSnapping.PixelSnapping`, `allowHDR = true`, `allowMSAA = false`, `upscaleRT = false`). Review framing at 1280 × 720 and 1920 × 1080. Standard tiles are 32 × 32. The Exile character uses 48 × 56 frames with a consistent ground anchor, enemies use 76 × 80 (Guard 54 × 64), and The Warden uses 268 × 168.
+- Use point filtering, uncompressed RGBA sprite imports, no mipmaps, and `FullRect` mesh mode. Bind matching `_NormalMap` (`*_n.png`, imported as uncompressed Point NormalMap) and `_EmissionMap` (`*_e.png`, imported as uncompressed Point RGBA) secondary sprite textures via `VisualPipelineUtility`. Keep sprite pivots consistent between animation frames.
+- **2D Lighting & Atmosphere**: All world masonry, architecture, characters, enemies, and props render with `Ashbound/URP/SpriteLitFlash` (`MovementSprites.mat` / `SpriteHitFlash.mat`) under URP `Renderer2D` (`Global Light 2D` per level 1-1 through 1-5 and per special room kind + flickering point `Light2D` sources on wall torches, standing braziers, stations, and boss aura + a restrained personal visibility light on the player).
+- **Selective HDR Bloom & Emissive VFX**: Combat slashes, magic bolts, sparks, telegraphs, and emissive pixel masks (`_e.png`) use `Ashbound/URP/SpriteEmissiveUnlit` (`SpriteEmissiveUnlit.mat`) paired with `AshboundVolumeProfile.asset` (Bloom threshold `1.02`, intensity `0.42`, scatter `0.55`; Vignette `0.24`; Neutral Tonemapping) so glowing cores bloom cleanly without blurring pixel-art edges.
+- **Multi-Layer Parallax & Modular Masonry**: Rooms render distant cavern towers & cold volumetric shafts (`parallax_far`, sorting `-55`), midground Gothic prison bays (`parallax_mid`, sorting `-35`), deterministic clearance-aware room props (columns, barred cell doors, hanging chains, tattered banners, rubble, flickering torches, braziers), a modular `32 × 32` `Tilemap` (beveled ash-stone walkable top caps, outer corners, underside corbels, weathered stone masonry, iron bands, and recessed dark cores), and restrained foreground edge chains (`+16`).
 - Keep attack wind-ups, hit areas, and recovery visually identifiable. Review animations at native scale, during movement, and against both light and dark backgrounds. Let gameplay timing drive cosmetic poses.
-- Production passes cover idle, run, jump, fall, landing, dash, directional attacks, weapon-specific attacks, damage, and death. The prototype contains idle, six run poses, rise, fall, and dash.
+- Production passes cover idle (4-frame cloak breath), 8-frame run, rise, fall, landing, dash, directional attacks, heavy/cast poses, hurt, and death.
+
+## Aseprite Asset Pipeline
+
+- Editable `.aseprite` multi-layer sources (`diffuse`, `normal`, `emission`) and tagged animation sheets reside in `ArtSource/` (separate from runtime exports in `Assets/_Game/Art/`).
+- `Tools/ashbound_art/pipeline.py` drives Aseprite CLI (`ASEPRITE_EXE` or `D:\Program Files\Aseprite\Aseprite.exe`, v1.3.18.6-dev) via batch/Lua scripting to assemble `.aseprite` sources, validate RGBA/dimensions, export sprite sheets + JSON metadata, and export runtime PNGs.
+- Generator scripts: `Tools/generate_environment_art.py`, `Tools/generate_sanctuary_and_special_art.py`, `Tools/generate_player_and_weapons_art.py`, `Tools/generate_enemies_and_warden_art.py`, `Tools/generate_vfx_and_items_art.py`.
+- Unity integration: **Ashbound → Visual Pipeline → Configure Environment & Lighting** (`EnvironmentVisualSetup.cs`) imports all sprites, binds `_NormalMap`/`_EmissionMap` secondary textures, updates materials/volume, updates player clips, and wires prefabs and scenes.
 
 Record every imported asset in the [asset manifest](ASSET_MANIFEST.md). Confirm export and usage terms before introducing third-party materials.
 

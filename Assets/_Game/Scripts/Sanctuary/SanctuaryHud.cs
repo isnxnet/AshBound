@@ -56,8 +56,7 @@ namespace Ashbound.Sanctuary
 
         private void DrawHeader()
         {
-            Fill(new Rect(24, 20, 302, 111), Surface);
-            Fill(new Rect(24, 20, 2, 111), Brass);
+            AshboundUiChrome.DrawFramedPanel(new Rect(24, 20, 302, 111), true, false);
             GUI.Label(new Rect(41, 23, 265, 36), "Sanctuary Hall", heading);
             GUI.Label(new Rect(41, 61, 265, 25), $"{hall.Loadout.Character.displayName}   ·   {hall.Loadout.Weapon.DisplayName}", body);
             GUI.Label(new Rect(41, 91, 102, 22), $"Health  {hall.player.Current} / {hall.player.maximum}", hint);
@@ -76,8 +75,7 @@ namespace Ashbound.Sanctuary
 
             var card = new Rect(width * 0.5f - 262, height * 0.5f - 145, 524, 290);
             Fill(new Rect(0, 0, width, height), new Color(0.032f, 0.025f, 0.045f, 0.54f));
-            Fill(card, Surface);
-            Fill(new Rect(card.x, card.y, card.width, 2), Brass);
+            AshboundUiChrome.DrawFramedPanel(card, false, true);
             GUI.Label(new Rect(card.x + 24, card.y + 14, 360, 27), isCharacter ? "Choose character" : "Choose starting weapon", hint);
             if (selected)
                 GUI.Label(new Rect(card.x + 394, card.y + 14, 114, 27), isCharacter ? "SELECTED" : "EQUIPPED", hint);

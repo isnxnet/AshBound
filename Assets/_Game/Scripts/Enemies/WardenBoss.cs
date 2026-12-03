@@ -2,6 +2,7 @@ using System;
 using Ashbound.Combat;
 using Ashbound.Relics;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Ashbound.Enemies
 {
@@ -28,6 +29,7 @@ namespace Ashbound.Enemies
         private CombatHealth player;
         private CombatFeedback effects;
         private Collider2D hurtbox;
+        private Light2D auraLight;
         private System.Random random;
         private float[] cooldowns;
         private float deadline, fightStarted, flashUntil, minX, maxX, facing = -1f;
@@ -55,6 +57,7 @@ namespace Ashbound.Enemies
         {
             Health = GetComponent<CombatHealth>();
             hurtbox = GetComponent<Collider2D>();
+            auraLight = GetComponentInChildren<Light2D>();
             hurtbox.enabled = false;
             Health.Damaged += OnDamaged;
             Health.Died += OnDeath;
@@ -260,6 +263,7 @@ namespace Ashbound.Enemies
             Pose(definition.defeated);
             art.color = Color.white;
             art.transform.localPosition = Vector3.zero;
+            if (auraLight != null) auraLight.enabled = false;
             effects.Play(definition.defeatCue, 1f, 0.9f);
             effects.RewardBurst((Vector2)transform.position + Vector2.up * 1.5f, new Color(1f, 0.68f, 0.36f));
             deadline = Time.time + definition.defeatPause;
@@ -289,6 +293,11 @@ namespace Ashbound.Enemies
                 3 => new Color(1f, 0.77f, 0.63f),
                 _ => Color.white
             };
+            if (auraLight != null && auraLight.enabled)
+            {
+                auraLight.intensity = Phase == 3 ? 1.75f + Mathf.Sin(Time.time * 7f) * 0.25f : Phase == 2 ? 1.35f : 1.0f;
+                auraLight.color = Phase == 3 ? new Color(1f, 0.38f, 0.22f) : new Color(1f, 0.58f, 0.30f);
+            }
         }
 
         public bool ForceMove(WardenMove move)

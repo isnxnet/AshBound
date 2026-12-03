@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Ashbound.Combat;
 using Ashbound.Player;
 using Ashbound.Relics;
+using Ashbound.Visuals;
 using UnityEngine;
 
 namespace Ashbound.Dungeon
@@ -29,6 +30,7 @@ namespace Ashbound.Dungeon
         public PhysicsMaterial2D stonePhysics;
         public WeaponPickup pickupPrefab;
         public RelicPickup relicPrefab;
+        public PrisonEnvironmentStyle environmentStyle;
         public Vector2 PickupPosition => Node.Template.reward + Vector2.right * 1.75f;
         public Vector2 RelicPosition => Node.Template.reward + Vector2.left * 1.75f;
         public DungeonNode Node { get; private set; }
@@ -37,6 +39,7 @@ namespace Ashbound.Dungeon
         private readonly List<Door> doors = new();
         private SpriteRenderer rewardArt, finalSeal, background, stationArt;
         private readonly List<SpriteRenderer> torchGlows = new();
+        private readonly List<ModularTerrainBuilder.BlockRect> terrainBlocks = new();
         private CourseCamera cameraRig;
         private Vector3 rewardRestingPlace;
         private float openedAt = -10f;
@@ -49,37 +52,51 @@ namespace Ashbound.Dungeon
             Node = node;
             cameraRig = camera;
             terrainLayer = LayerMask.NameToLayer("AshboundTerrain");
+            terrainBlocks.Clear();
             var template = node.Template;
             float edge = template.size.x * 0.5f;
-            background = Paint("Prison bays", template.warden != null ? template.warden.chamber : backdrop, new Vector2(0, 5.5f), -25);
-            background.color = node.Kind switch
+            bool useModular = environmentStyle != null;
+
+            if (!useModular)
             {
-                RoomKind.Treasure => new Color(1f, 0.87f, 0.75f),
-                RoomKind.Rest => new Color(0.83f, 0.99f, 0.94f),
-                RoomKind.Merchant => new Color(1f, 0.83f, 0.68f),
-                RoomKind.Forge => new Color(0.81f, 0.78f, 1f),
-                RoomKind.Exit => new Color(0.76f, 0.85f, 0.97f),
-                RoomKind.Final => new Color(0.79f, 0.72f, 0.85f),
-                _ => Color.white
-            };
+                background = Paint("Prison bays", template.warden != null ? template.warden.chamber : backdrop, new Vector2(0, 5.5f), -25);
+                background.color = node.Kind switch
+                {
+                    RoomKind.Treasure => new Color(1f, 0.87f, 0.75f),
+                    RoomKind.Rest => new Color(0.83f, 0.99f, 0.94f),
+                    RoomKind.Merchant => new Color(1f, 0.83f, 0.68f),
+                    RoomKind.Forge => new Color(0.81f, 0.78f, 1f),
+                    RoomKind.Exit => new Color(0.76f, 0.85f, 0.97f),
+                    RoomKind.Final => new Color(0.79f, 0.72f, 0.85f),
+                    _ => Color.white
+                };
 
-            if (template.warden == null && node.Level != null) background.color *= node.Level.atmosphere;
+                if (template.warden == null && node.Level != null) background.color *= node.Level.atmosphere;
+            }
 
-            Terrain("Floor", new Vector2(0, -1), new Vector2(template.size.x, 2), true);
-            Terrain("Left wall", new Vector2(-edge - 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
-            Terrain("Right wall", new Vector2(edge + 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false);
-            Terrain("Vault", new Vector2(0, template.size.y + 0.5f), new Vector2(template.size.x, 1), false);
+            Terrain("Floor", new Vector2(0, -1), new Vector2(template.size.x, 2), true, false);
+            Terrain("Left wall", new Vector2(-edge - 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false, true);
+            Terrain("Right wall", new Vector2(edge + 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false, true);
+            Terrain("Vault", new Vector2(0, template.size.y + 0.5f), new Vector2(template.size.x, 1), false, true);
 
             foreach (var platform in template.platforms)
-                Terrain("Platform", platform.center, platform.size, true);
+                Terrain("Platform", platform.center, platform.size, true, false);
             if (node.Neighbors.ContainsKey(DoorSide.Up) || template.upperRoute.Length > 2)
                 foreach (var platform in template.upperRoute)
-                    Terrain("Stair to upper gate", platform.center, platform.size, true);
-            foreach (var point in template.lanterns)
+                    Terrain("Stair to upper gate", platform.center, platform.size, true, false);
+
+            if (useModular)
             {
-                Paint("Iron lantern", lantern, point, -3);
-                if (lanternGlow != null)
-                    torchGlows.Add(Paint("Lantern glow", lanternGlow, point + Vector2.up * 0.25f, -4));
+                RoomAtmosphereBuilder.BuildRoomVisuals(this, node, cameraRig, environmentStyle, terrainBlocks);
+            }
+            else
+            {
+                foreach (var point in template.lanterns)
+                {
+                    Paint("Iron lantern", lantern, point, -3);
+                    if (lanternGlow != null)
+                        torchGlows.Add(Paint("Lantern glow", lanternGlow, point + Vector2.up * 0.25f, -4));
+                }
             }
 
             foreach (var socket in template.sockets)
@@ -182,8 +199,21 @@ namespace Ashbound.Dungeon
             if (phase >= 1f) openedAt = -10f;
         }
 
-        private void Terrain(string title, Vector2 center, Vector2 size, bool trim)
+        private void Terrain(string title, Vector2 center, Vector2 size, bool trim, bool isBoundaryWall)
         {
+            if (environmentStyle != null)
+            {
+                terrainBlocks.Add(new ModularTerrainBuilder.BlockRect(center, size, trim, isBoundaryWall));
+                var colliderNode = new GameObject(title);
+                colliderNode.transform.SetParent(transform, false);
+                colliderNode.transform.localPosition = center;
+                colliderNode.layer = terrainLayer;
+                var box = colliderNode.AddComponent<BoxCollider2D>();
+                box.size = size;
+                box.sharedMaterial = stonePhysics;
+                return;
+            }
+
             var tile = Paint(title, stone, center, 0);
             tile.gameObject.layer = terrainLayer;
             tile.drawMode = SpriteDrawMode.Tiled;

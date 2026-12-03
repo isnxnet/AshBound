@@ -1,0 +1,600 @@
+fileFormatVersion: 2
+guid: 38cea3b1fd3d35448bd7d7f36d773f1c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2052137130427721546
+    second: warden_boss_sheet_0
+  - first:
+      213: -6715451379518087245
+    second: warden_boss_sheet_1
+  - first:
+      213: 7357291817807624742
+    second: warden_boss_sheet_2
+  - first:
+      213: 4134190572848141310
+    second: warden_boss_sheet_3
+  - first:
+      213: 1048088384029853911
+    second: warden_boss_sheet_4
+  - first:
+      213: -4674573436117845785
+    second: warden_boss_sheet_5
+  - first:
+      213: -3488289304894597270
+    second: warden_boss_sheet_6
+  - first:
+      213: 8081845118865161600
+    second: warden_boss_sheet_7
+  - first:
+      213: 5359435659936562457
+    second: warden_boss_sheet_8
+  - first:
+      213: -6004051397511819988
+    second: warden_boss_sheet_9
+  - first:
+      213: -2010892563350436609
+    second: warden_boss_sheet_10
+  - first:
+      213: 2848895309161632065
+    second: warden_boss_sheet_11
+  - first:
+      213: 21055838970802601
+    second: warden_boss_sheet_12
+  - first:
+      213: 4009120434229369542
+    second: warden_boss_sheet_13
+  - first:
+      213: 1974429637599257231
+    second: warden_boss_sheet_14
+  - first:
+      213: -7246800200070902252
+    second: warden_boss_sheet_15
+  - first:
+      213: 1832285040782355732
+    second: warden_boss_sheet_16
+  - first:
+      213: -435761618318508609
+    second: warden_boss_sheet_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warden_boss_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 5
+        width: 119
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b8577e07285583e0800000000000000
+      internalID: -2052137130427721546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_1
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 5
+        width: 127
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bfda61ec8cedc2a0800000000000000
+      internalID: -6715451379518087245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_2
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 5
+        width: 115
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62abf4d7de95a1660800000000000000
+      internalID: 7357291817807624742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_3
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 5
+        width: 124
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3d1601c689f5930800000000000000
+      internalID: 4134190572848141310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 5
+        width: 98
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d8005f05de8b8e00800000000000000
+      internalID: 1048088384029853911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1413
+        y: 5
+        width: 175
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e8f7bf0a34902fb0800000000000000
+      internalID: -4674573436117845785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_6
+      rect:
+        serializedVersion: 2
+        x: 1681
+        y: 5
+        width: 111
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6796f3eb5b179fc0800000000000000
+      internalID: -3488289304894597270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_7
+      rect:
+        serializedVersion: 2
+        x: 1949
+        y: 0
+        width: 136
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08dbeafe05b782070800000000000000
+      internalID: 8081845118865161600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_8
+      rect:
+        serializedVersion: 2
+        x: 2217
+        y: 5
+        width: 112
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d7413565a806a40800000000000000
+      internalID: 5359435659936562457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_9
+      rect:
+        serializedVersion: 2
+        x: 2485
+        y: 5
+        width: 125
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2dce1690135daca0800000000000000
+      internalID: -6004051397511819988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 2753
+        y: 5
+        width: 112
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff4c5082edfd714e0800000000000000
+      internalID: -2010892563350436609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 3021
+        y: 5
+        width: 139
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1411bd8803f498720800000000000000
+      internalID: 2848895309161632065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 3289
+        y: 0
+        width: 138
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a17d4a8c2eca4000800000000000000
+      internalID: 21055838970802601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 3557
+        y: 5
+        width: 114
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ca50003bc143a730800000000000000
+      internalID: 4009120434229369542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 3825
+        y: 5
+        width: 189
+        height: 119
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f826b1f5b45966b10800000000000000
+      internalID: 1974429637599257231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_15
+      rect:
+        serializedVersion: 2
+        x: 4093
+        y: 5
+        width: 98
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41e4b8cfc913e6b90800000000000000
+      internalID: -7246800200070902252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_16
+      rect:
+        serializedVersion: 2
+        x: 4361
+        y: 0
+        width: 127
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41d281769859d6910800000000000000
+      internalID: 1832285040782355732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_boss_sheet_17
+      rect:
+        serializedVersion: 2
+        x: 4629
+        y: 0
+        width: 146
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbd306ded1dd3f9f0800000000000000
+      internalID: -435761618318508609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      warden_boss_sheet_0: -2052137130427721546
+      warden_boss_sheet_1: -6715451379518087245
+      warden_boss_sheet_10: -2010892563350436609
+      warden_boss_sheet_11: 2848895309161632065
+      warden_boss_sheet_12: 21055838970802601
+      warden_boss_sheet_13: 4009120434229369542
+      warden_boss_sheet_14: 1974429637599257231
+      warden_boss_sheet_15: -7246800200070902252
+      warden_boss_sheet_16: 1832285040782355732
+      warden_boss_sheet_17: -435761618318508609
+      warden_boss_sheet_2: 7357291817807624742
+      warden_boss_sheet_3: 4134190572848141310
+      warden_boss_sheet_4: 1048088384029853911
+      warden_boss_sheet_5: -4674573436117845785
+      warden_boss_sheet_6: -3488289304894597270
+      warden_boss_sheet_7: 8081845118865161600
+      warden_boss_sheet_8: 5359435659936562457
+      warden_boss_sheet_9: -6004051397511819988
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

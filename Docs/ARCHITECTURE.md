@@ -11,6 +11,10 @@
 | `CourseCamera` | Track interpolated player movement with look-ahead in `LateUpdate`, clamp to room bounds, apply directional hit impulse and Perlin shake, and snap immediately on respawn. URP `PixelPerfectCamera` handles `PixelSnapping` at render time. |
 | `MovementCourse` | Track the test course checkpoint and exit, reset fallen players, and update the small course HUD. |
 | `MovementPrototypeSetup` | Import 32 PPU sprites, generate the player `AnimatorController`, clips, and `SpriteHitFlash` material, save the player prefab and course, and produce the Windows test build. Runs only in the Editor. |
+| `AshboundAtmosphere` | Configure URP 2D Global/Point lights, camera HDR + post-processing `Volume`, player visibility light, and pixel ember/dust emitters across scenes and procedural rooms. |
+| `ModularTerrainBuilder` | Render pixel-snapped `32 × 32` `Tilemap` stone masonry, walkable bevel lips, underside corbels, and deep cores over exact `BoxCollider2D` bounds, plus parallax layers, wall torches, and braziers. |
+| `RoomAtmosphereBuilder` | Apply per-level (1-1 through 1-5) and per-room-kind (Merchant, Treasure, Forge, Rest, Exit, Final) lighting, parallax backdrops, and deterministic clearance-aware decorations in `DungeonRoomView`. |
+| `EnvironmentVisualSetup` | Editor automation importing normal maps (`_n.png`) and emission masks (`_e.png`) as `SecondarySpriteTexture`s, configuring `SpriteLitFlash` / `SpriteEmissiveUnlit` materials, `AshboundVolumeProfile`, `PrisonEnvironmentStyle`, prefabs, and scenes. |
 
 Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can be placed in further test scenes. Its optional course reference is assigned on the scene instance. Keep gameplay authority in physics and carry frame-based input edges into the fixed-step update.
 

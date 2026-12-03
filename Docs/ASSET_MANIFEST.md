@@ -1,5 +1,18 @@
 # Asset manifest
 
+## Milestone 9 · Detailed pixel art, Aseprite sources, normal maps, and 2D lighting
+
+Original Ashbound dark-fantasy pixel art authored and exported through the reusable Aseprite CLI + Pillow/NumPy pipeline (`Tools/ashbound_art/pipeline.py`, Aseprite `1.3.18.6-dev`). Editable `.aseprite` source files (multi-layer diffuse/normal/emission and tagged animation sheets) live in `ArtSource/` outside `Assets/`. Runtime RGBA PNGs, `_n.png` tangent-space normal maps, and `_e.png` HDR emission masks live in `Assets/_Game/Art/` with point filtering and 32 PPU. No third-party art or paid external generation credits were used.
+
+| Category | Generator and source | Runtime output & key assets |
+| --- | --- | --- |
+| Modular Environment & VFX | `Tools/generate_environment_art.py` → `ArtSource/Environment/*.aseprite`, `ArtSource/VFX/pixel_particle.aseprite` | `Assets/_Game/Art/Environment/` (`tile_top_0..3`, `tile_top_left/right`, `tile_body_0..3`, `tile_cracked`, `tile_iron`, `tile_core_0..1`, `tile_under_0..1`, `tile_wall_left/right`, `tile_slab`, `parallax_far`, `parallax_mid`, `pillar_column`, `cell_door_bg`, `chain_long/short`, `fg_chain`, `torch_sconce`, `torch_flame_0..3`, `brazier`, `banner_tattered/warden`, `rubble_0..2` + `_n`/`_e` maps) and `Assets/_Game/Art/VFX/pixel_particle.png`. |
+| Sanctuary & Special Rooms | `Tools/generate_sanctuary_and_special_art.py` → `ArtSource/{Sanctuary,Dungeon,Progression}/*.aseprite` | `Assets/_Game/Art/Sanctuary/{hall,pedestal,rack,entry}`, `Dungeon/{gate,hatch,seal,chest,chest_open}`, `Progression/{trader,forge,forge_cold,shrine,shrine_dry,treasure,treasure_open,descent}` + `_n`/`_e` maps. |
+| Player, Weapons & Guard | `Tools/generate_player_and_weapons_art.py` → `ArtSource/{Movement,Combat,Weapons}/*.aseprite` | `Assets/_Game/Art/Movement/` (4-frame `idle`, 8-frame `run`, `rise`, `fall`, `land`, `dash`, directional attacks, `heavy_prep/strike`, `cast_prep/release`, `hurt`, `death_0..1`), `Weapons/{greatsword,staff,bolt,training_target}`, `Combat/{sword,guard,guard_walk_0..3,guard_telegraph,guard_attack,guard_recover,guard_hurt,guard_death_0..1}` + `_n`/`_e` maps. |
+| Enemies & The Warden | `Tools/generate_enemies_and_warden_art.py` → `ArtSource/{Enemies,Warden}/*.aseprite` | `Assets/_Game/Art/Enemies/` (all 5 archetypes: `archer`, `sentinel`, `bomber`, `bat`, `acolyte` across all poses including grounded collapse death poses) & `Assets/_Game/Art/Warden/` (all 18 Warden poses) + `_n`/`_e` maps. |
+| Combat VFX & Boss Props | `Tools/generate_vfx_and_items_art.py` → `ArtSource/{Combat,Weapons,Warden,Relics}/*.aseprite` | `Combat/{slash,slash_horiz_0..3,slash_dome_0..3,guard_slash_0..2,spark,hit_cross}`, `Weapons/{heavy_slash_0..3,heavy_impact,magic_impact}`, `Warden/{warden_gate,cache_closed,cache_open,debris}`, `Relics/pickup_halo`. |
+| Shaders & Profiles | Project-authored URP 2D HLSL shaders and Volume profile | `Assets/_Game/Shaders/SpriteLitFlash.shader`, `Assets/_Game/Shaders/SpriteEmissiveUnlit.shader`, `Assets/_Game/Data/{MovementSprites,SpriteHitFlash,SpriteEmissiveUnlit,PixelParticleAdditive,PixelParticleAlpha}.mat`, `Assets/_Game/Data/AshboundVolumeProfile.asset`, `Assets/_Game/Data/PrisonEnvironmentStyle.asset`, `Assets/_Game/Data/Tiles/*.asset`. |
+
 ## Progression and special rooms
 
 `Tools/generate_progression_art.py` generates original 32-PPU trader, forge, shrine, vault, descent, and icon sprites in `Assets/_Game/Art/Progression` using Pillow. It includes open or exhausted variants where applicable. Dungeon, relic, combat, and Warden audio assets supply interaction feedback. Existing stone, lanterns, and prison backdrop remain the shared environment. No third-party art or paid asset generation was used.

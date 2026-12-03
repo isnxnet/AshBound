@@ -119,6 +119,55 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &319686240
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 319686242}
+  - component: {fileID: 319686241}
+  m_Layer: 0
+  m_Name: Atmosphere Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &319686241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 319686240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 1
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 316e66ede2e4d284397067f307e10bea, type: 2}
+--- !u!4 &319686242
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 319686240}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &453836833
 GameObject:
   m_ObjectHideFlags: 0
@@ -406,8 +455,8 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.99947834
-    height: 1
+    width: 1
+    height: 0.9996094
   near clip plane: 0.1
   far clip plane: 50
   field of view: 60
@@ -421,7 +470,7 @@ Camera:
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
   m_TargetEye: 3
-  m_HDR: 0
+  m_HDR: 1
   m_AllowMSAA: 0
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
@@ -490,7 +539,7 @@ MonoBehaviour:
   landing: {fileID: 8300000, guid: b7cd1f8f5a51456448504be6369c4ed4, type: 3}
   spark: {fileID: 21300000, guid: 7e1f185161bd9544eaeff0e83858d82e, type: 3}
   hitCross: {fileID: 21300000, guid: 557a0e4e202412945814e4ab47b762ca, type: 3}
-  spriteMaterial: {fileID: 2100000, guid: 929ae139043eff0499f3959a28e492f4, type: 2}
+  spriteMaterial: {fileID: 2100000, guid: 5f94325d156b5fb44b77763c80e75f37, type: 2}
   tracker: {fileID: 1079677532}
   hitStop: 0.038
   killHitStop: 0.075
@@ -852,3 +901,4 @@ SceneRoots:
   - {fileID: 1810967849}
   - {fileID: 1079677536}
   - {fileID: 1550072549}
+  - {fileID: 319686242}
