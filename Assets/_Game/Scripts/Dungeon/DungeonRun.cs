@@ -239,7 +239,9 @@ namespace Ashbound.Dungeon
             State.RewardCollected = true;
             int previous = player.Current;
             int healingUnits = (World == null ? Current.Template.healing : 0) + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
-            int markUnits = Current.Template.marks + (Warden != null && State.GeneratedRelic == null ? 4 : 0) + (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
+            int baseMarks = World == null || Warden != null ? Current.Template.marks : 0;
+            int markUnits = baseMarks + (Warden != null && State.GeneratedRelic == null ? 4 : 0) +
+                (State.Bonus.Kind == LootKind.Marks ? State.Bonus.Units : 0);
             player.Heal(healingUnits);
             Credit(markUnits);
             if (State.Bonus.Kind == LootKind.Weapon) State.DroppedWeapon = State.Bonus.Weapon;

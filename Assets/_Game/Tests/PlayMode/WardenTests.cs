@@ -35,6 +35,7 @@ namespace Ashbound.Tests
             foreach (WardenMove move in Enum.GetValues(typeof(WardenMove)))
             {
                 var boss = ResetAt(move == WardenMove.Hammer ? 3f : 5f);
+                lab.player.GetComponent<PlayerSword>().enabled = false;
                 int start = lab.player.Current;
                 Assert.That(boss.ForceMove(move), Is.True);
                 var attack = boss.CurrentAttack;

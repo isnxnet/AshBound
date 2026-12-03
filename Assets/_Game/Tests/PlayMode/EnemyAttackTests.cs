@@ -185,11 +185,112 @@ namespace Ashbound.Tests
             }
         }
 
-        private static IEnumerator Until(Func<bool> condition)
+        [UnityTest]
+        public IEnumerator ContactUsesBodyGeometryKnockbackAndSharedImmunity()
+        {
+            yield return Load();
+            foreach (var kind in new[] { EnemyKind.Guard, EnemyKind.Sentinel, EnemyKind.Bat })
+            {
+                lab.Clear();
+                lab.RestorePlayer();
+                lab.player.GetComponent<PlayerControls>().enabled = false;
+                var point = new Vector2(-4.5f, 0.055f);
+                var attacker = lab.Spawn(kind, point);
+                attacker.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
+                var player = lab.player;
+                Strike contact = default;
+                void Record(Strike hit) => contact = hit;
+                player.Damaged += Record;
+                movement.ResetAt(point - Vector2.right * 0.25f);
+                Physics2D.SyncTransforms();
+                yield return Until(() => contact.Kind == DamageKind.Contact);
+                player.Damaged -= Record;
+                Assert.That(player.Current, Is.EqualTo(4), kind.ToString());
+                Assert.That(movement.Velocity.x, Is.LessThan(0));
+                Assert.That(player.Receive(new Strike(attacker, 1, Vector2.zero)), Is.False);
+                float deadline = Time.realtimeSinceStartup + 2.5f;
+                while (player.Current == 4 && Time.realtimeSinceStartup < deadline)
+                {
+                    movement.ResetAt(point - Vector2.right * 0.25f);
+                    Physics2D.SyncTransforms();
+                    yield return new WaitForFixedUpdate();
+                }
+                Assert.That(player.Current, Is.EqualTo(3));
+                Assert.That(attacker.Receive(new Strike(player, 100, Vector2.zero)), Is.True);
+                player.InitializeStartingHealth(5);
+                movement.ResetAt(point);
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForFixedUpdate();
+                Assert.That(player.Current, Is.EqualTo(5));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DashProtectionAndPogoKeepContactFromTakingHealth()
+        {
+            yield return Load();
+            var point = new Vector2(-7.25f, 0.055f);
+            movement.ResetAt(point - Vector2.right * 1.05f);
+            var guard = lab.Spawn(EnemyKind.Guard, point);
+            guard.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
+            yield return new WaitForFixedUpdate();
+            movement.SetInput(1, false, false, true);
+            yield return Until(() => movement.IsDashing, "The dash did not begin.");
+            var body = lab.player.GetComponent<Rigidbody2D>();
+            body.position = point;
+            lab.player.transform.position = point;
+            Physics2D.SyncTransforms();
+            yield return new WaitForFixedUpdate();
+            Assert.That(lab.player.GetComponent<Collider2D>().Distance(guard.GetComponent<Collider2D>()).isOverlapped, Is.True);
+            Assert.That(lab.player.IsImmune, Is.True);
+            Assert.That(lab.player.Current, Is.EqualTo(5));
+
+            lab.player.InitializeStartingHealth(5);
+            movement.ResetAt(point + Vector2.up * 2f);
+            yield return new WaitForFixedUpdate();
+            lab.player.GetComponent<PlayerSword>().QueueAttack(-1);
+            yield return Until(() => guard.Current < guard.maximum, "The downward strike missed.");
+            Assert.That(movement.Velocity.y, Is.GreaterThan(5));
+            Assert.That(lab.player.Current, Is.EqualTo(5));
+        }
+
+        [UnityTest]
+        public IEnumerator BloomUpgradeReplacesTheRollAndFullHealthDoesNotConsumeIt()
+        {
+            yield return Load();
+            var inventory = lab.player.GetComponent<RelicInventory>();
+            var relic = lab.player.GetComponent<RelicDebug>().catalog.entries.Single(item => item.id == "blood-bloom");
+            int seed = Enumerable.Range(0, 5000).First(value =>
+            {
+                var random = new System.Random(unchecked(value * 12289 + 7561));
+                double first = random.NextDouble();
+                return first >= 0.10 && first < 0.18 && random.NextDouble() >= 0.18;
+            });
+            foreach (bool upgrade in new[] { false, true })
+            {
+                lab.Clear();
+                lab.RestorePlayer();
+                inventory.BeginRun(seed);
+                Assert.That(inventory.Acquire(relic), Is.True);
+                if (upgrade) Assert.That(inventory.TryUpgrade(relic), Is.True);
+                var source = lab.Spawn(EnemyKind.Guard, new Vector2(6f, 0.055f));
+                Kill(source);
+                var second = lab.Spawn(EnemyKind.Guard, new Vector2(7f, 0.055f));
+                Assert.That(lab.player.Receive(new Strike(second, 2, Vector2.zero)), Is.True);
+                Kill(second);
+                Assert.That(lab.player.Current, Is.EqualTo(upgrade ? 4 : 3));
+                yield return Until(() => Time.timeScale > 0);
+            }
+
+            void Kill(CombatHealth enemy) => Assert.That(enemy.Receive(new Strike(lab.player, 100, Vector2.zero,
+                Vector2.right, 0, enemy.transform.position, kind: DamageKind.Melee)), Is.True);
+        }
+
+        private static IEnumerator Until(Func<bool> condition, string message = "Timed out waiting for enemy gameplay.")
         {
             float until = Time.realtimeSinceStartup + 8f;
             while (!condition() && Time.realtimeSinceStartup < until) yield return null;
-            Assert.That(condition(), Is.True, "Timed out waiting for enemy gameplay.");
+            Assert.That(condition(), Is.True, message);
         }
     }
 }

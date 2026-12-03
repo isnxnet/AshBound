@@ -201,7 +201,8 @@ namespace Ashbound.Tests
             int marks = run.Marks;
             PositionAt(treasure.Template.reward);
             Assert.That(run.Interact(), Is.True);
-            Assert.That(run.Marks - marks, Is.EqualTo(treasure.Template.marks));
+            Assert.That(run.Marks, Is.EqualTo(marks));
+            Assert.That(run.State.AvailableRelic != null ^ run.State.DroppedWeapon != null, Is.True);
             Assert.That(run.Interact(), Is.False);
             while (run.Graph.Destination.Kind == RoomKind.Exit)
             {

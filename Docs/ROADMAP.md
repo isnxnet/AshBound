@@ -22,6 +22,8 @@ Version 0.1 targets one playable character, the Forgotten Prison, thirteen room 
 
 ## Next playtest
 
+The current balance pass is part of the five-level milestone. It tunes the existing sword, healing relic, chest rewards, and selected enemy bodies. See the [documentation index](README.md).
+
 Play complete five-level runs and record how route choice, shop spending, healing, and early equipment affect the Warden fight. The Enemy Lab and Warden Lab support isolated combat tuning.
 
 ## After Version 0.1

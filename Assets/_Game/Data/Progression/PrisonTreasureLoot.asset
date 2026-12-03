@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 282e2aa5d424f4342add1754b9a13fbd, type: 3}
+  m_Name: PrisonTreasureLoot
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.LootTable
+  entries:
+  - kind: 1
+    weight: 30
+    units: 0
+    weapon: {fileID: 11400000, guid: 14493dc456bda9140864c9d0f24605ad, type: 2}
+  - kind: 1
+    weight: 60
+    units: 0
+    weapon: {fileID: 11400000, guid: 41fcfe5d8b2b90f49a525270cd203261, type: 2}
+  - kind: 1
+    weight: 90
+    units: 0
+    weapon: {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}
+  categories:
+  - kind: 4
+    weight: 50
+    units: 0
+    weapon: {fileID: 0}
+  - kind: 1
+    weight: 50
+    units: 0
+    weapon: {fileID: 0}
+  guaranteesRelic: 0

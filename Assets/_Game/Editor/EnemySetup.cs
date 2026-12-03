@@ -191,6 +191,7 @@ namespace Ashbound.Editor
                     node.AddComponent<Hurtbox>();
                     var actor = node.AddComponent<EnemyActor>();
                     actor.definition = definition;
+                    if (kind is EnemyKind.Sentinel or EnemyKind.Bat) node.AddComponent<EnemyContactDamage>();
                     actor.model = Renderer(node.transform, "Enemy", 4);
                     actor.model.sprite = definition.idle;
                 });

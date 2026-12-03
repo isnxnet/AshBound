@@ -29,6 +29,19 @@ Timing is in seconds. Recovery is the Phase I/II value. Phase III multiplies rec
 
 Hammer, chain, and landing sprites and their damage boxes use the same authored field dimensions. Charge uses a painted travel corridor followed by a smaller moving impact field. Rupture's floor stripe signals launch and the two visible waves carry the damage. The Warden deals damage through these fields.
 
+## Attack selection weights
+
+| Attack | Base weight | Horizontal distance | Highest target offset | Cooldown | Knockback impulse |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Hammer Sweep | 2.20 | 0–4.65 | 2.0 | 0.55 s | 7.75 |
+| Ground Rupture | 1.15 | 0–12 | 5.6 | 2.20 s | 5.50 |
+| Executioner’s Charge | 1.15 | 4.8–17 | 3.1 | 2.70 s | 7.75 |
+| Leaping Execution | 1.20 | 0–17 | 9.0 | 2.70 s | 7.75 |
+| Chain Lash | 1.25 | 2.2–7.1 | 2.6 | 1.60 s | 5.50 |
+| Prison Collapse | 1.60 | 0–40 | 12.0 | 4.60 s | 7.75 |
+
+Eligible attacks use normalized relative weights. Hammer doubles within 4 units, leap doubles beyond 7 units or above a 1.8-unit target offset, charge multiplies by 1.6 beyond 8 units, and chain multiplies by 1.5 beyond 4.5 units. A repeat uses 24% of its weight. Charge needs at least 4 units of travel space. After Collapse, at least two other choices must pass before Collapse can enter the roll. It takes priority after three when eligible. The Warden’s body remains harmless on contact.
+
 ## Lifecycle and relics
 
 `WardenBoss` handles phases, selection, movement, hit feedback, and lifecycle. `WardenMoves` commits each attack and uses shared `EnemyHazard` for warning, active shape, terrain checks, damage ownership, and immunity. A boss-owned effects root lets transitions, death, or scene unloading remove boss hazards while the corresponding player effects can finish. Arena and run state stay in `RoomTemplate` and `DungeonRun`.

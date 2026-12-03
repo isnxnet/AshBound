@@ -17,7 +17,7 @@ Later combat rooms can select room-specific formations with floor, perch, and ai
 | Sluice Passage | A tight floor lane beneath two offset platforms |
 | Jailers’ Court | A wide room with three guards at two heights |
 | Split Gallery | Multiple approaches to an elevated guard and a floor patrol |
-| Lockbox Vault | Optional dead end with a premium relic, marks, and possible weapon loot |
+| Lockbox Vault | Optional dead end with one premium relic or weapon |
 | Lantern Refuge | Optional safe room with a one-time heal |
 | Iron Descent | A safe one-way exit from levels 1-1 through 1-4 |
 | The Wandering Trader | Optional merchant with persisted stock and pickups |
@@ -31,7 +31,7 @@ Create a Room Template asset in `Assets/_Game/Data/Rooms`. Choose the room kind,
 - Give each supported side one socket. Its position is the interaction point at feet height. Its arrival is a separate supported feet position. Floor markers sit about 0.055 units above the surface.
 - Use the platform rectangles for authored terrain. Add a staircase to elevated upward sockets in Upper Route. Prepare each step for the default 12 u/s jump and 11 u/s air jump. The current stairs rise about 1.6 to 1.84 units per step. Leave extra headroom when a taller stair doubles back over itself.
 - Place guards and supply points on walkable surfaces. Leave 1.8 units of clearance for a guard and 1.5 units for the player. Guard spawns need at least 3.5 units of separation from all supported arrivals. Keep adjacent interaction points separated by more than twice the default 1.32-unit interaction radius.
-- Set the base marks supplied by the room. Combat supplies appear on clear and use the world’s bonus table. The treasure chest, merchant stall, forge, shrine, and ordinary descent use the room’s reward marker. The Warden cache uses that marker and its descent seal has a separate marker.
+- Set the base marks supplied by the room. Combat supplies appear on clear and use the world’s single-reward category table. The treasure chest, merchant stall, forge, shrine, and ordinary descent use the room’s reward marker. The Warden cache uses that marker and its descent seal has a separate marker.
 - Run **Ashbound → Configure World Progression** to update the serialized world catalog, and use `WorldGenerationTests` for production graph checks. Open Play Mode and walk every new route and doorway.
 
 The scene exposes interaction radius and fade duration. The default fade takes 0.12 seconds in each direction. Floor rewards, combat spawn counts, and guard positions live on each template. Base fighter balance stays in the polished combat assets. Press **F2** in the Editor or a Development Build to show the full floor plan and enter a signed 32-bit seed.

@@ -109,7 +109,7 @@ namespace Ashbound.Tests
             const int samples = 140;
             int[] earned = new int[5], relicsByLevel = new int[5], upgrades = new int[5], affordable = new int[5];
             int[] counts = new int[8];
-            int shops = 0, priceSum = 0, offerCount = 0, emptyVaults = 0, unaffordableEarly = 0, buyoutEarly = 0;
+            int shops = 0, priceSum = 0, offerCount = 0, weaponVaults = 0, unaffordableEarly = 0, buyoutEarly = 0;
             for (int seed = 0; seed < samples; seed++)
             {
                 var owned = new HashSet<string>();
@@ -126,13 +126,13 @@ namespace Ashbound.Tests
                     {
                         var state = states[node.Id];
                         income += state.PlannedSpawns?.Sum(spawn => spawn.enemy.Heavy ? 3 : 1) ?? 0;
-                        income += node.Template.marks + (state.Bonus.Kind == LootKind.Marks ? state.Bonus.Units : 0);
+                        income += state.Bonus.Kind == LootKind.Marks ? state.Bonus.Units : 0;
                         if (state.GeneratedRelic != null) Assert.That(owned.Add(state.GeneratedRelic.id), Is.True);
                         else if (node.Kind == RoomKind.Treasure)
                         {
-                            Assert.That(state.Bonus.Kind, Is.EqualTo(LootKind.Marks));
-                            Assert.That(state.Bonus.Units, Is.Positive);
-                            emptyVaults++;
+                            Assert.That(state.Bonus.Kind, Is.EqualTo(LootKind.Weapon));
+                            Assert.That(state.Bonus.Weapon, Is.Not.Null);
+                            weaponVaults++;
                         }
                     }
                     earned[level] += income;
@@ -164,18 +164,19 @@ namespace Ashbound.Tests
             Assert.That(unaffordableEarly, Is.LessThan(samples / 8));
             Assert.That(buyoutEarly, Is.LessThan(samples / 8));
             Assert.That(upgrades.Sum(), Is.Positive);
-            Assert.That(emptyVaults, Is.Positive);
+            Assert.That(weaponVaults, Is.Positive);
             var exhausted = new HashSet<string>(relics.entries.Select(item => item.id));
             var guaranteed = Enumerable.Range(0, 30).Select(seed => world.Generate(seed, 0))
                 .First(graph => graph.Rooms.Any(node => node.Kind == RoomKind.Treasure));
             var fallback = RunRewards.Prepare(guaranteed, world.merchandise[0], relics, world, exhausted)
                 [guaranteed.Rooms.Single(node => node.Kind == RoomKind.Treasure).Id];
             Assert.That(fallback.GeneratedRelic, Is.Null);
-            Assert.That(fallback.Bonus.Units, Is.EqualTo(10));
+            Assert.That(fallback.Bonus.Kind, Is.EqualTo(LootKind.Weapon));
+            Assert.That(fallback.Bonus.Weapon, Is.Not.Null);
             string Averages(int[] values) => string.Join(", ", values.Select(amount => ((double)amount / samples).ToString("0.00")));
             TestContext.Out.WriteLine($"{samples} exploratory runs. Income by level: {Averages(earned)}, total {earned.Sum() / (float)samples:0.0}. " +
                 $"Relics by level: {Averages(relicsByLevel)}. Affordable offers: {Averages(affordable)}. Purchasable forge upgrades: {string.Join(", ", upgrades)}. " +
-                $"Offers in {shops} shops averaged {priceSum / (float)offerCount:0.0} marks, {emptyVaults} vault fallbacks. " +
+                $"Offers in {shops} shops averaged {priceSum / (float)offerCount:0.0} marks, {weaponVaults} weapon vaults. " +
                 $"Merchant {counts[(int)RoomKind.Merchant]}, treasure {counts[(int)RoomKind.Treasure]}, forge {counts[(int)RoomKind.Forge]}, rest {counts[(int)RoomKind.Rest]}.");
         }
 

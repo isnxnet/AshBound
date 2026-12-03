@@ -1,5 +1,7 @@
 # Ashbound
 
+[Documentation index](Docs/README.md)
+
 Ashbound is an offline 2D action roguelite for Windows. The player descends through an underground kingdom, exploring linked platforming rooms and building a loadout before facing the world boss. The first playable release will focus on the Forgotten Prison.
 
 ## Sanctuary Hall
@@ -12,7 +14,7 @@ Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try the
 
 Watch for weapon poses and warning shapes in mixed encounters. Jump over the Sentinel's ground waves, leave the Bomber's dashed fuse circle, and step clear of the Acolyte's diamond rune. Open `Assets/_Game/Scenes/EnemyLab.unity` in Unity to test the roster with **F4** and relics with **F3**. [Enemy guide](Docs/ENEMIES.md)
 
-Bind discovered relics with **E**. Press **I** to inspect your bound relics. The optional Vault contains a relic and a weapon. [Relic guide](Docs/RELICS.md)
+Bind discovered relics with **E**. Press **I** to inspect your bound relics. The optional Vault contains one relic or weapon. [Relic guide](Docs/RELICS.md)
 
 Explore levels **1-1 through 1-5**. Press **E** at each Iron Descent to advance, keeping your health, weapons, relics, and marks. Spend marks with the Wandering Trader or at a Relic Forge, and use the Lantern Refuge for limited healing. The Warden is on 1-5. Defeat it, claim the cache, and use the descent seal to finish. Press **Tab** to expand the minimap or **R** to restart. In Unity, **Ashbound → Open Warden Lab** opens the dedicated test scene. [Warden guide](Docs/WARDEN.md)
 

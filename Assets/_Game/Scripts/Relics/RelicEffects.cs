@@ -85,7 +85,7 @@ namespace Ashbound.Relics
     [Serializable]
     public sealed class BloodBloomEffect : RelicEffect
     {
-        [Range(0f, 1f)] public float chance = 0.20f;
+        [Range(0f, 1f)] public float chance = 0.10f;
         [Min(1)] public int healing = 1;
 
         internal override void Hit(RelicInventory inventory, RelicSlot slot, DamageReceipt receipt)

@@ -41,7 +41,7 @@ namespace Ashbound.Editor
                 {
                     Rule(RoomKind.Merchant, 35), Rule(RoomKind.Treasure, 30), Rule(RoomKind.Forge, 20, 2), Rule(RoomKind.Rest, 15)
                 };
-                world.combatLoot = CombatLoot(world.merchandise);
+                ConfigureChestLoot(world);
                 world.prices.relic = 27;
                 world.coin = Sprite("icon_coin");
                 world.entranceIcon = Sprite("icon_start");
@@ -135,20 +135,32 @@ namespace Ashbound.Editor
             return item;
         }
 
-        private static LootTable CombatLoot(WeaponDefinition[] weapons)
+        internal static void ConfigureChestLoot(WorldDefinition world)
         {
             var loot = Asset<LootTable>(Folder + "/PrisonCombatLoot.asset");
-            loot.entries = weapons.Select((weapon, index) => new LootTable.Entry
-                { kind = LootKind.Weapon, weight = (1 + (int)weapon.rarity) * (index == 0 ? 16 : 24), weapon = weapon })
-                .Concat(new[]
-                {
-                    new LootTable.Entry { kind = LootKind.Marks, weight = 30, units = 3 },
-                    new LootTable.Entry { kind = LootKind.Healing, weight = 23, units = 1 },
-                    new LootTable.Entry { kind = LootKind.Relic, weight = 10 },
-                    new LootTable.Entry { kind = LootKind.None, weight = 64 }
-                }).ToArray();
+            loot.entries = world.merchandise.Select((weapon, index) => new LootTable.Entry
+                { kind = LootKind.Weapon, weight = (1 + (int)weapon.rarity) * (index == 0 ? 16 : 24), weapon = weapon }).ToArray();
+            loot.categories = new[]
+            {
+                new LootTable.Entry { kind = LootKind.Marks, weight = 70, units = 3 },
+                new LootTable.Entry { kind = LootKind.Healing, weight = 10, units = 1 },
+                new LootTable.Entry { kind = LootKind.Relic, weight = 5 },
+                new LootTable.Entry { kind = LootKind.Weapon, weight = 10 },
+                new LootTable.Entry { kind = LootKind.Healing, weight = 5, units = 2 }
+            };
+            world.combatLoot = loot;
             EditorUtility.SetDirty(loot);
-            return loot;
+
+            var vault = Asset<LootTable>(Folder + "/PrisonTreasureLoot.asset");
+            vault.entries = Load<LootTable>(Root + "Data/VaultChestLoot.asset").entries;
+            vault.categories = new[]
+            {
+                new LootTable.Entry { kind = LootKind.Relic, weight = 50 },
+                new LootTable.Entry { kind = LootKind.Weapon, weight = 50 }
+            };
+            world.treasureLoot = vault;
+            EditorUtility.SetDirty(vault);
+            EditorUtility.SetDirty(world);
         }
 
         private static void MakeRoom(string name, RoomKind kind, string title, float width, float x, string art, string icon,
@@ -233,8 +245,9 @@ namespace Ashbound.Editor
                         relic.upgradeDescription = "Weapon hits have a 36% chance to call a delayed spectral blade. Each attack qualifies once.";
                         break;
                     case BloodBloomEffect blood:
-                        blood.chance = 0.32f;
-                        relic.upgradeDescription = "A legitimate kill has a 32% chance to heal one health, up to maximum health.";
+                        blood.chance = 0.18f;
+                        blood.healing = 1;
+                        relic.upgradeDescription = "An eligible kill has an 18% chance to restore 1 health while injured.";
                         break;
                     case GravityStoneEffect gravity:
                         gravity.size.x *= 1.35f;

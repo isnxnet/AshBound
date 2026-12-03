@@ -14,6 +14,7 @@ namespace Ashbound.Enemies
         public SpriteRenderer model;
         public Phase State { get; private set; }
         public EnemyAttack CurrentAttack { get; private set; }
+        internal CombatHealth Target => target;
         public Vector2 CommittedPoint { get; private set; }
         public float MovementScale => Status == null ? 1f :
             Mathf.Lerp(Status.MovementScale, 1f, definition.slowResistance);

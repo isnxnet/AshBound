@@ -493,7 +493,7 @@ Relics should interact with combat, movement, weapons, status effects, and other
 
 These eight relics are the initial target for Version 0.1.
 
-Milestone 5 implements these relics as unique run passives. Combat chests can reveal one, the optional Vault guarantees one alongside its weapon, and the HUD supports inspection. See [relics and synergies](RELICS.md) for shipped tuning, acquisition rules, and the compatibility matrix.
+Milestone 5 implemented these relics as unique run passives and added HUD inspection. The current Vault selects either a relic or a weapon. Combat chests use their own relic chance and pool fallback. See [relics and synergies](RELICS.md) for shipped tuning, acquisition rules, and the compatibility matrix.
 
 Adjust implementation details when necessary for balance and mechanical compatibility, but preserve their identities.
 

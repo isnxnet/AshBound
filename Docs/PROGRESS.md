@@ -69,3 +69,7 @@ The terminal chamber retains its template identity and contains a three-phase Wa
 ## Milestone 8 · Forgotten Prison progression
 
 The game now uses the existing Sanctuary entry for a five-level run. Each generated level has a fresh minimap, a larger combat budget, and two or three optional special rooms as configured. The player keeps health, both weapons, relics, upgrades, and currency across descents. The Warden only appears on 1-5. The optional stations add persistent merchant stock, a premium vault, one relic upgrade per forge, and one healing use per shrine. See [world progression](WORLD_PROGRESSION.md) and [test evidence](TEST_REPORT.md).
+
+## Post-Milestone 8 gameplay balance
+
+Blood Bloom and Blood Bloom+ now heal 1 HP at 10% and 18%. Both Straight Sword horizontal swings reach 1.95 units. Ordinary chests and Vaults award one category per opening. Prison Guard, Iron Sentinel, and Hollow Bat use shared 1-HP contact damage. The [documentation index](README.md) links the current system references and historical records.

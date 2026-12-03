@@ -1,5 +1,10 @@
 # Known issues and release gaps
 
+## Current balance observations
+
+- The full-exploration simulation earns an average of 221.03 marks before the Warden and can afford about 3.5 offers at later traders. Ordinary routes, skipped rooms, and earlier healing purchases affect purchasing power.
+- Body contact raises the cost of overcommitting at close range. Hands-on runs still need to judge whether the 15% combined chest healing probability and the revised Blood Bloom are enough for players learning later floors.
+
 ## Five-level progression
 
 - Test runs use scripted positioning and may protect the player or clear intermediate encounters directly. Unassisted playtests still need to measure the 25–45-minute run target, late-floor pressure, store pricing, drop frequency, controller usability, and the audio mix.

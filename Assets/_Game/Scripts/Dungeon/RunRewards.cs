@@ -10,15 +10,14 @@ namespace Ashbound.Dungeon
         public static RoomRuntimeState[] Prepare(DungeonGraph graph, WeaponDefinition starter, RelicCatalog catalog,
             WorldDefinition world = null, IEnumerable<string> owned = null, WeaponDefinition secondary = null)
         {
+            if (world != null) return PrepareWorld(graph, starter, catalog, world, owned, secondary);
             var states = new RoomRuntimeState[graph.Rooms.Count];
             var reserved = owned == null ? new HashSet<string>(StringComparer.Ordinal) : new HashSet<string>(owned, StringComparer.Ordinal);
             foreach (var room in graph.Rooms)
             {
                 states[room.Id] = new RoomRuntimeState();
-                if (room.Template.bonusLoot?.guaranteesRelic == true || (world != null && room.Kind == RoomKind.Treasure))
+                if (room.Template.bonusLoot?.guaranteesRelic == true)
                     states[room.Id].GeneratedRelic = Reserve(Candidate(room.Id));
-                if (world != null && room.Kind == RoomKind.Combat)
-                    states[room.Id].PlannedSpawns = EncounterPlanner.Plan(room, graph.Seed, world.enemies);
             }
 
             WeaponDefinition previousDrop = null;
@@ -28,7 +27,7 @@ namespace Ashbound.Dungeon
             foreach (var room in graph.Rooms)
             {
                 if (room.Kind == RoomKind.Final) finalId = room.Id;
-                var table = world != null && room.Kind == RoomKind.Combat ? world.combatLoot : room.Template.bonusLoot;
+                var table = room.Template.bonusLoot;
                 if (table == null) continue;
                 var state = states[room.Id];
                 var bonus = table.Roll(graph.Seed, room.Id, starter, Candidate(room.Id));
@@ -53,7 +52,7 @@ namespace Ashbound.Dungeon
 
             // The optional vault stays special, while unlucky straight-line runs still see a relic.
             fallback ??= weaponFallback;
-            if (spineRelics == 0 && fallback != null && (world == null || (owned != null && reserved.Count == 0)))
+            if (spineRelics == 0 && fallback != null)
             {
                 var item = Reserve(Candidate(fallback.Id));
                 if (item != null)
@@ -63,15 +62,6 @@ namespace Ashbound.Dungeon
                         states[fallback.Id].Bonus = new ChestReward(LootKind.Relic, relic: item);
                 }
             }
-            if (world != null)
-                foreach (var room in graph.Rooms)
-                {
-                    var state = states[room.Id];
-                    if (room.Kind == RoomKind.Merchant)
-                        state.Stock = MerchantOffer.Generate(world, graph.Seed, room.Id, starter, secondary, catalog, reserved);
-                    if (room.Kind == RoomKind.Treasure && state.GeneratedRelic == null)
-                        state.Bonus = new ChestReward(LootKind.Marks, 10);
-                }
             return states;
 
             RelicDefinition Candidate(int id) => catalog?.Choose(
@@ -81,6 +71,41 @@ namespace Ashbound.Dungeon
             {
                 if (item != null) reserved.Add(item.id);
                 return item;
+            }
+        }
+        private static RoomRuntimeState[] PrepareWorld(DungeonGraph graph, WeaponDefinition starter, RelicCatalog catalog,
+            WorldDefinition world, IEnumerable<string> owned, WeaponDefinition secondary)
+        {
+            var states = new RoomRuntimeState[graph.Rooms.Count];
+            var reserved = new HashSet<string>(owned ?? Array.Empty<string>(), StringComparer.Ordinal);
+            foreach (var room in graph.Rooms) states[room.Id] = new RoomRuntimeState();
+            foreach (var room in graph.Rooms)
+                if (room.Kind == RoomKind.Treasure)
+                    Save(room, world.treasureLoot.RollSingle(graph.Seed, room.Id, 0, null, null, Candidate(room.Id)));
+
+            WeaponDefinition previous = null;
+            foreach (var room in graph.Rooms)
+            {
+                if (room.Kind != RoomKind.Combat) continue;
+                var reward = world.combatLoot.RollSingle(graph.Seed, room.Id, room.Template.marks, starter, previous, Candidate(room.Id));
+                Save(room, reward);
+                if (reward.Weapon != null) previous = reward.Weapon;
+                states[room.Id].PlannedSpawns = EncounterPlanner.Plan(room, graph.Seed, world.enemies);
+            }
+
+            foreach (var room in graph.Rooms)
+                if (room.Kind == RoomKind.Merchant)
+                    states[room.Id].Stock = MerchantOffer.Generate(world, graph.Seed, room.Id, starter, secondary, catalog, reserved);
+            return states;
+
+            RelicDefinition Candidate(int id) => catalog?.Choose(new Random(DungeonSeed.Mix(graph.Seed, id, 0x43D3)), starter, reserved);
+
+            void Save(DungeonNode room, ChestReward reward)
+            {
+                var state = states[room.Id];
+                state.Bonus = reward;
+                state.GeneratedRelic = reward.Relic;
+                if (reward.Relic != null) reserved.Add(reward.Relic.id);
             }
         }
     }

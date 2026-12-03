@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Gameplay balance and reference cleanup
+
+- Reduced Blood Bloom from 20% to 10% and Blood Bloom+ from 32% to 18%. Both heal 1 HP per eligible activation.
+- Reduced Straight Sword horizontal reach from 2.05 units plus a 0.15-unit finisher bonus to a 1.95-unit footprint on both swings. Vertical range and pogo retain their previous tuning.
+- Replaced ordinary combat chest bonuses with one roll at 70% marks, 10% heal 1 HP, 5% relic, 10% weapon, and 5% heal 2 HP. The previous five-level bonus weights were 64 no bonus, 30 extra marks, 23 heal, 10 relic, and weapon entries adjusted by rarity. Cleared rooms also paid an authored base mark under that rule.
+- Replaced the Vault’s previous relic, base marks, and possible weapon with an exclusive 50/50 relic or weapon roll. Its previous exhausted-relic fallback paid 10 additional marks. The new fallback is a weapon.
+- Added 1 HP of configurable body contact to the Prison Guard, Iron Sentinel, and Hollow Bat. Reorganized the subject guides and added a documentation index.
+
+### Earlier milestone changes
+
 - Added five seeded Forgotten Prison levels with increasingly larger combat groups, persistent player builds, one-way descents, and the Warden on Level 1-5.
 - Added the Wandering Trader, premium Lockbox Vault, Relic Forge and healing shrine, eight relic upgrades, and spending with prison marks.
 - Added level introductions, special-room minimap icons, accumulated run statistics, and debug floor and economy controls.

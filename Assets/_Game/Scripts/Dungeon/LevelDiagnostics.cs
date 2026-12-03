@@ -23,8 +23,7 @@ namespace Ashbound.Dungeon
                     $"{plan.Sum(spawn => spawn.enemy.difficulty)}/{graph.Level.Budget(room.EncounterDepth)}: " +
                     string.Join(", ", plan.Select(spawn => spawn.enemy.kind));
             }));
-            string loot = run.World == null ? "" : string.Join(", ", run.World.combatLoot.entries.GroupBy(entry => entry.kind)
-                .Select(group => $"{group.Key} {group.Sum(entry => entry.weight)}"));
+            string loot = run.World == null ? "" : string.Join(", ", run.World.combatLoot.categories.Select(entry => $"{entry.kind}/{entry.units} {entry.weight}"));
             return $"Level {run.LevelCode} run {run.RunSeed} floor seed {graph.Seed}, {graph.Rooms.Count} rooms. " +
                 $"From {graph.Start.Template.title} to {graph.Destination.Template.title} in {path[graph.Destination]} links. " +
                 $"Special rooms: {string.Join(", ", specials)}. Encounters: {encounters}. Combat loot weights: {loot}. Validation passed.";

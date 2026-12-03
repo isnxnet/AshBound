@@ -1,5 +1,37 @@
 # Test report
 
+## Post-Milestone 8 balance pass
+
+### Unity regression results
+
+Unity 6000.6.11f1 compiled with zero script errors or warnings. All **17 Edit Mode and 72 Play Mode tests passed**. The tests verify the exact Blood Bloom and Blood Bloom+ settings, replacement of the base roll, and full-health roll skipping. Both horizontal sword swings used a 1.95-unit visual footprint, with a hit at 1.90 units and a miss at 2.00. Contact tests covered the three selected enemies, knockback, shared immunity, sustained overlap, dash invulnerability, enemy death, and pogo. Earlier weapons, relic synergies, merchants, room and floor transitions, Sanctuary Hall, and all Warden patterns also passed. The documentation check resolved 112 local links across 20 Markdown files.
+
+### Deterministic reward tests
+
+The 50,000 ordinary rolls produced 35,012 marks, 5,012 heals of 1 HP, 2,454 relics, 4,978 weapons, and 2,544 heals of 2 HP. The 50,000 Vault rolls produced 24,875 relics and 25,125 weapons, including 8,374 copies of the starting weapon. The tests also exercised the exhausted-pool fallbacks. The tested raw category chances assume eligible items. Room-level acquisition may differ when pools are exhausted or the player skips a room.
+
+| 140-run exploratory simulation | 1-1 | 1-2 | 1-3 | 1-4 | 1-5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mean marks earned | 20.28 | 29.92 | 40.58 | 57.06 | 73.19 |
+| Mean chest healing capacity in HP | 0.68 | 0.97 | 1.29 | 1.27 | 1.60 |
+| Mean enemies per floor | 8.62 | 15.95 | 22.32 | 32.60 | 43.65 |
+| Mean relics held | 0.59 | 1.99 | 3.13 | 4.69 | 6.05 |
+| Mean affordable offers per merchant | 1.54 | 3.42 | 3.50 | 3.49 | 3.51 |
+
+The model visits every combat room and Vault before shopping and prioritizes affordable relic purchases. It measures chest healing on offer, independent of missing health, and excludes shrine healing and kill procs. One early merchant had zero affordable offers. Average income before the Warden rose from 193.97 to 221.03 marks under the exhaustive route assumption, making late stock broadly affordable.
+
+### Live Editor run
+
+The scripted seed 52 route entered through Sanctuary Hall, tested a real overlap and Straight Sword hit on each of the five levels, visited the available merchants, and completed the Warden reward and return flow. Each overlap dealt 1 HP and each tested sword hit dealt 2 HP. The script assisted positioning, protected the player between samples, and resolved the remaining combat and boss health directly to exercise transitions. These are verification observations rather than unassisted difficulty measurements.
+
+| Level | Marks earned | Chest healing used | Merchant check |
+| --- | ---: | ---: | --- |
+| 1-1 | 21 | 0 HP | 0 of 4 affordable with 7 marks at visit |
+| 1-2 | 20 | 1 HP | No merchant on this seed |
+| 1-3 | 34 | 1 HP | No merchant on this seed |
+| 1-4 | 56 | 0 HP | 4 of 4 affordable with 120 marks. Bought a tonic. |
+| 1-5 | 75 | 0 HP | 3 of 3 affordable with 174 marks. Bought a tonic. |
+
 ## Milestone 8 · Five-level Forgotten Prison
 
 ### Unity verification

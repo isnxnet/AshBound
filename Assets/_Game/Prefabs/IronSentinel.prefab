@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 4335116354503637835}
   - component: {fileID: 8415756474285217390}
   - component: {fileID: 5350900046964550558}
+  - component: {fileID: 5279155188180659515}
   m_Layer: 0
   m_Name: IronSentinel
   m_TagString: Untagged
@@ -243,3 +244,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyActor
   definition: {fileID: 11400000, guid: 6ee792f1483ed6748b48d7523df2eeee, type: 2}
   model: {fileID: 7316757001091949880}
+--- !u!114 &5279155188180659515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6878553929792795232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b60d8ed95cbeb5a4285d4b47f1a37fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyContactDamage
+  damage: 1
+  knockback: 5.2

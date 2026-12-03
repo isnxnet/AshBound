@@ -103,6 +103,31 @@ namespace Ashbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator StraightSwordAndFinisherShareTheOnePointNineFiveFootprint()
+        {
+            yield return OpenHall();
+            yield return Choose(WeaponStyle.FastMelee);
+            var attacks = hall.player.GetComponent<PlayerSword>();
+            var hitbox = hall.player.GetComponent<MeleeHitbox>();
+            var target = hall.dummy.GetComponent<CombatHealth>();
+            float edge = target.GetComponent<Collider2D>().bounds.min.x;
+            int health = target.Current;
+            hall.Motor.ResetAt(new Vector2(edge - 2.00f, 0.055f));
+            attacks.QueueAttack(0);
+            yield return Until(() => hitbox.Active);
+            Assert.That(hitbox.slash.bounds.size.x, Is.EqualTo(1.95f).Within(0.02f));
+            Assert.That(hitbox.slash.bounds.max.x - hitbox.Origin.x, Is.EqualTo(1.95f).Within(0.02f));
+            yield return Until(() => !attacks.IsSwinging && attacks.RecoveryRemaining <= 0f);
+            Assert.That(target.Current, Is.EqualTo(health));
+
+            hall.Motor.ResetAt(new Vector2(edge - 1.90f, 0.055f));
+            attacks.QueueAttack(0);
+            yield return Until(() => target.Current < health);
+            Assert.That(attacks.Finisher, Is.True);
+            Assert.That(hitbox.slash.bounds.size.x, Is.EqualTo(1.95f).Within(0.02f));
+        }
+
+        [UnityTest]
         public IEnumerator HorizontalSwordDamageStopsAtSolidTerrain()
         {
             yield return OpenHall();
@@ -242,7 +267,14 @@ namespace Ashbound.Tests
             yield return OpenHall();
             yield return Choose(WeaponStyle.FastMelee);
             yield return Enter();
-            int seed = Enumerable.Range(0, 100).First(candidate => run.Preview(candidate).Rooms.Any(room => room.Kind == RoomKind.Treasure));
+            int seed = Enumerable.Range(0, 100).First(candidate =>
+            {
+                var graph = run.Preview(candidate);
+                var room = graph.Rooms.FirstOrDefault(node => node.Kind == RoomKind.Treasure);
+                return room != null && room.Neighbors.Values.Single().EncounterDepth < 4 &&
+                    RunRewards.Prepare(graph, run.EquippedWeapon, run.relicCatalog, run.World)[room.Id]
+                    .Bonus.Kind == LootKind.Relic;
+            });
             var previous = run;
             run.Restart(seed);
             yield return Until(() => previous == null);
@@ -252,7 +284,7 @@ namespace Ashbound.Tests
             TakeChest();
             var item = run.State.AvailableRelic;
             Assert.That(item, Is.Not.Null);
-            Assert.That(run.State.DroppedWeapon, Is.Not.Null);
+            Assert.That(run.State.DroppedWeapon, Is.Null);
             Assert.That(run.Relics.Items, Is.Empty);
             var junction = vault.Neighbors.Values.Single();
             yield return Move(junction);
@@ -270,10 +302,7 @@ namespace Ashbound.Tests
             Assert.That(run.Equipment.GetSlot(1), Is.Null);
             Assert.That(run.State.RelicClaimed, Is.True);
 
-            motor.ResetAt(run.View.PickupPosition);
-            Assert.That(run.Interact(), Is.True);
-            Assert.That(run.Equipment.Switch(1), Is.True);
-            Assert.That(run.Relics.Contains(item), Is.True);
+            Assert.That(run.Equipment.GetSlot(1), Is.Null);
             yield return Move(junction);
             yield return Move(vault);
             Assert.That(run.State.AvailableRelic, Is.Null);

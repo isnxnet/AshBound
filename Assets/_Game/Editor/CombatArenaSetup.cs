@@ -194,6 +194,7 @@ namespace Ashbound.Editor
             node.GetComponent<MeleeHitbox>().originHeight = 0.95f;
 
             var guard = node.AddComponent<PrisonGuard>();
+            node.AddComponent<Ashbound.Enemies.EnemyContactDamage>();
             guard.model = SpriteChild(node, "Jailer", "guard", hitFlashMaterial, 3);
             guard.model.transform.localPosition = Vector3.up;
             guard.weapon = SpriteChild(node, "Guard blade", "sword", material, 4);

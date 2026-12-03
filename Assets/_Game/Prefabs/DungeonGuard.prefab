@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: 5382346366942754611}
   - component: {fileID: 3036855823933483541}
   - component: {fileID: 7938030911368637143}
+  - component: {fileID: 237049017088201397}
   m_Layer: 0
   m_Name: DungeonGuard
   m_TagString: Untagged
@@ -293,6 +294,20 @@ MonoBehaviour:
   knockbackResistance: 1
   knockbackDeceleration: 30
   poiseHitsBeforeCounter: 3
+--- !u!114 &237049017088201397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5052591118106858270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b60d8ed95cbeb5a4285d4b47f1a37fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyContactDamage
+  damage: 1
+  knockback: 5.2
 --- !u!1 &7326605598903605710
 GameObject:
   m_ObjectHideFlags: 0

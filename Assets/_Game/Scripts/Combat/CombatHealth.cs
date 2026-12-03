@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Ashbound.Combat
 {
     public enum Allegiance { Player, Prison }
-    public enum DamageKind { Other, Melee, Projectile, Split, Phantom, Lightning, Shockwave, Burn }
+    public enum DamageKind { Other, Melee, Projectile, Split, Phantom, Lightning, Shockwave, Burn, Contact }
 
     [Flags]
     public enum AttackProc { Phantom = 1, Gravity = 2 }

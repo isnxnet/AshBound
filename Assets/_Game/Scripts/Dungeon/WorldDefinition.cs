@@ -25,7 +25,7 @@ namespace Ashbound.Dungeon
         public EnemyDefinition[] enemies;
         public WeaponDefinition[] merchandise;
         public SpecialRule[] specialRooms;
-        public LootTable combatLoot;
+        public LootTable combatLoot, treasureLoot;
         public MerchantPrices prices = new();
         public WorldDefinition nextWorld;
         public Sprite coin, entranceIcon, combatIcon, exitIcon, bossIcon;

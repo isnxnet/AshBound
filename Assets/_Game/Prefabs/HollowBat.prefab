@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6299890188976270701}
   - component: {fileID: 4187506222312598134}
   - component: {fileID: 3592940048695521763}
+  - component: {fileID: 8479923266030290640}
   m_Layer: 0
   m_Name: HollowBat
   m_TagString: Untagged
@@ -151,6 +152,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyActor
   definition: {fileID: 11400000, guid: 67a0563bc4c36254faa7ab0b68cf29a8, type: 2}
   model: {fileID: 6739391473397343415}
+--- !u!114 &8479923266030290640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657183262739709356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b60d8ed95cbeb5a4285d4b47f1a37fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Enemies.EnemyContactDamage
+  damage: 1
+  knockback: 5.2
 --- !u!1 &8583780799593631271
 GameObject:
   m_ObjectHideFlags: 0

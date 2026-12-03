@@ -12,6 +12,8 @@ The user is the creative director. Own implementation, editor setup, asset prepa
 | Document | Use |
 | --- | --- |
 | [README](README.md) | Open, play, test, and build |
+| [Documentation index](Docs/README.md) | Find the current reference for each system |
+| [Player movement and combat](Docs/PLAYER_COMBAT.md) | Controls, movement tuning, damage, and combat timing |
 | [Game design](Docs/GAME_DESIGN.md) | Full creative specification and acceptance criteria |
 | [Roadmap](Docs/ROADMAP.md) | Milestone sequence and current scope |
 | [Art bible](Docs/ART_BIBLE.md) | Visual standards and asset review |

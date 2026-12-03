@@ -59,6 +59,7 @@ MonoBehaviour:
     weight: 15
     firstLevel: 1
   combatLoot: {fileID: 11400000, guid: 8203041933cb0ff4c98c053a848872e1, type: 2}
+  treasureLoot: {fileID: 11400000, guid: 3fb5fcc4d57ca5a43a2fdeff616e53de, type: 2}
   prices:
     weapon: 22
     relic: 27
