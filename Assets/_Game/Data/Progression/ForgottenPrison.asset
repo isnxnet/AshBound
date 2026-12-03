@@ -34,6 +34,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 55bbc623b31305043bc16a8cc73d5fbb, type: 2}
   - {fileID: 11400000, guid: 1eec72b0e1453c846a5abcacb457ad92, type: 2}
   - {fileID: 11400000, guid: 74acac07fed831a499c3007b1bf14717, type: 2}
+  - {fileID: 11400000, guid: d9567a6ed6029064298f7ccb841fc9f5, type: 2}
+  - {fileID: 11400000, guid: 20412ed2ae5ee61409571bbc5efd0f3a, type: 2}
+  - {fileID: 11400000, guid: e7eecc3216c38c64187c67e616e7f84a, type: 2}
+  - {fileID: 11400000, guid: a954e0ca28de63f46a5c889616cb4381, type: 2}
+  - {fileID: 11400000, guid: 58af094942355d144b302f39a629a6eb, type: 2}
+  - {fileID: 11400000, guid: 92f140dfafb8e2745b3a3436c9388055, type: 2}
+  - {fileID: 11400000, guid: dda7d73ee8e15ff4cbf957b08cc1997a, type: 2}
+  - {fileID: 11400000, guid: 6ea48fe6a5f4cb845abc6b7a6a67b7ad, type: 2}
+  - {fileID: 11400000, guid: 4b5034922e21d2f429cc853591c611a7, type: 2}
+  - {fileID: 11400000, guid: 6193e9e36ae9ceb46b3f564ea1e55ef1, type: 2}
+  - {fileID: 11400000, guid: 104751e19e244d14a84c19d0cf6bdbca, type: 2}
+  - {fileID: 11400000, guid: 2b4f72eb5f94e434a8d4725db002e1ab, type: 2}
+  - {fileID: 11400000, guid: a4c5860bbf015a342b700035418ec1cf, type: 2}
+  - {fileID: 11400000, guid: 3de3841c8a1ca84458f8c220e4b20095, type: 2}
+  - {fileID: 11400000, guid: 47ae6645f15e8f049bbbe62d7fc547dd, type: 2}
+  - {fileID: 11400000, guid: 29e93125dfa15fe4d81691c9aa8d8e01, type: 2}
+  - {fileID: 11400000, guid: fdceb80735f35df43a8e12f6268235e9, type: 2}
   enemies:
   - {fileID: 11400000, guid: cd139e4cc68cf95448edbf919a1ec7da, type: 2}
   - {fileID: 11400000, guid: f911576d26d60f747bcc6e89d0d24d50, type: 2}

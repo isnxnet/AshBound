@@ -290,7 +290,7 @@ namespace Ashbound.Dungeon
             return nearest;
         }
 
-        private IEnumerator Travel(DungeonNode destination, DoorSide arrival)
+        private IEnumerator Travel(DungeonNode destination, DoorSide arrival, System.Action prepareFloor = null)
         {
             Transitioning = true;
             FreezePlayer();
@@ -299,6 +299,7 @@ namespace Ashbound.Dungeon
             yield return Curtain(1f);
             view.gameObject.SetActive(false);
             Destroy(view.gameObject);
+            prepareFloor?.Invoke();
             Load(destination, arrival);
             if (Warden != null)
             {
@@ -367,7 +368,7 @@ namespace Ashbound.Dungeon
             Vector2 spawn = arrival.HasValue ? node.Template.Entrance(arrival.Value).arrival : node.Template.startingPosition;
             motor.ResetAt(spawn);
             player.GetComponent<MovementVisual>().ResetVisual();
-            cameraRig.SetRoomBounds(new Rect(-node.Template.size.x * 0.5f, -2, node.Template.size.x, node.Template.size.y + 2));
+            cameraRig.SetRoomBounds(node.Template.CameraBounds, node.Template.advanced && node.Template.size.y >= 15f);
             cameraRig.Snap();
             if (node.Kind == RoomKind.Combat && !State.EncounterStarted)
             {

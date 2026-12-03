@@ -6,7 +6,7 @@ Ashbound is an offline 2D action roguelite for Windows. The player descends thro
 
 ## Sanctuary Hall
 
-Launch `Builds/Sanctuary/Ashbound.exe` with its companion files, or choose **Ashbound → Open Sanctuary Hall** in Unity 6000.6.11f1 and press Play. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
+Launch the Milestone 9.5 Windows test build at `Builds/Milestone9.5/Ashbound.exe` with its companion files, or choose **Ashbound → Open Sanctuary Hall** in Unity 6000.6.11f1 and press Play. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
 
 Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try them on the practice target. Press **E** at the gate to enter the Forgotten Prison. In a run, press **E** to open a chest and again near a weapon to collect it. **Q** switches between the two carried weapons. Choose **Return to Hall** after death or completion. [Weapons and loot guide](Docs/WEAPONS_AND_LOOT.md)
 
@@ -18,11 +18,11 @@ Bind discovered relics with **E**. Press **I** to inspect your bound relics. The
 
 Explore levels **1-1 through 1-5**. Press **E** at each Iron Descent to advance, keeping your health, weapons, relics, and marks. Spend marks with the Wandering Trader or at a Relic Forge, and use the Lantern Refuge for limited healing. The Warden is on 1-5. Defeat it, claim the cache, and use the descent seal to finish. Press **Tab** to expand the minimap or **R** to restart. In Unity, **Ashbound → Open Warden Lab** opens the dedicated test scene. [Warden guide](Docs/WARDEN.md)
 
-Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit.
+Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit. Jump through thin iron, timber, and chain-supported walkways. Hold **S** or **↓** and press **Space** to drop through the deck beneath you.
 
 Use **New run**, **Replay seed**, or the signed seed field on either end screen. To start a standalone run at a specific seed, pass `--seed 12345` to the executable. In Unity Play Mode, **F2** opens the seed and full-map tools.
 
-Use **Ashbound → Build Windows Dungeon Prototype** to build it and **Ashbound → Validate Dungeon Templates** to validate the catalog and 1,000 seeds. See the [room authoring guide](Docs/DUNGEON_ROOMS.md) for template setup.
+Use **Ashbound → Build Windows Sanctuary Prototype** for the normal hall-to-dungeon loop. **Ashbound → Rooms → Preview Prison Room** opens the editor room tester. **Ashbound → Validate Dungeon Templates** checks the catalog and 1,000 five-level seeds. See the [room authoring guide](Docs/DUNGEON_ROOMS.md) for template setup.
 
 ## Combat prototype
 

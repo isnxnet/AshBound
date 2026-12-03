@@ -21,6 +21,7 @@ namespace Ashbound.Dungeon
             var template = node.Template;
             int levelIdx = node.Level != null ? Mathf.Clamp(node.Level.combatCount - 4, 0, 4) : 0;
             int seed = unchecked(node.Id * 4999 ^ ((int)node.Kind + 1) * 977 ^ (levelIdx + 1) * 31337);
+            if (template.advanced) seed = node.CosmeticSeed;
             var rng = new System.Random(seed);
 
             if (cameraRig != null && style.volumeProfile != null)
@@ -34,6 +35,8 @@ namespace Ashbound.Dungeon
 
             // 2. Multi-layer parallax backdrops (up to 5 depth bands with atmospheric perspective)
             float spanWidth = Mathf.Max(52f, template.size.x * 1.55f);
+            float backdropHeight = template.advanced ? template.size.y + 7f : 0f;
+            float backdropLift = template.advanced ? template.size.y * 0.5f - 5.5f : 0f;
             Color levelTint = node.Level != null ? node.Level.atmosphere : Color.white;
             Color farTint = ResolveBackdropTint(node.Kind, levelTint, true);
             Color midTint = ResolveBackdropTint(node.Kind, levelTint, false);
@@ -54,10 +57,10 @@ namespace Ashbound.Dungeon
                     style.litSpriteMaterial,
                     cameraRig,
                     new Vector2(0.024f, 0.012f),
-                    new Vector2(0f, 6.1f),
+                    new Vector2(0f, 6.1f + backdropLift),
                     spanWidth,
                     -68,
-                    farTint * 0.85f);
+                    farTint * 0.85f, backdropHeight);
             }
 
             ModularTerrainBuilder.SpawnParallaxBackdrop(
@@ -67,10 +70,10 @@ namespace Ashbound.Dungeon
                 style.litSpriteMaterial,
                 cameraRig,
                 new Vector2(0.055f, 0.025f),
-                new Vector2(0f, 5.8f),
+                new Vector2(0f, 5.8f + backdropLift),
                 spanWidth,
                 -55,
-                farTint);
+                farTint, backdropHeight);
 
             if (quality.parallaxLayers >= 4 && layerArches != null)
             {
@@ -81,10 +84,10 @@ namespace Ashbound.Dungeon
                     style.litSpriteMaterial,
                     cameraRig,
                     new Vector2(0.095f, 0.040f),
-                    new Vector2(0f, 5.6f),
+                    new Vector2(0f, 5.6f + backdropLift),
                     spanWidth,
                     -45,
-                    Color.Lerp(farTint, midTint, 0.55f));
+                    Color.Lerp(farTint, midTint, 0.55f), backdropHeight);
             }
 
             ModularTerrainBuilder.SpawnParallaxBackdrop(
@@ -94,10 +97,10 @@ namespace Ashbound.Dungeon
                 style.litSpriteMaterial,
                 cameraRig,
                 new Vector2(0.135f, 0.055f),
-                new Vector2(0f, 5.5f),
+                new Vector2(0f, 5.5f + backdropLift),
                 spanWidth,
                 -35,
-                midTint);
+                midTint, backdropHeight);
 
             if (quality.parallaxLayers >= 5 && layerNear != null)
             {
@@ -108,10 +111,10 @@ namespace Ashbound.Dungeon
                     style.litSpriteMaterial,
                     cameraRig,
                     new Vector2(0.215f, 0.085f),
-                    new Vector2(0f, 5.4f),
+                    new Vector2(0f, 5.4f + backdropLift),
                     spanWidth,
                     -24,
-                    midTint * 0.94f);
+                    midTint * 0.94f, backdropHeight);
             }
 
             // Scrolling layered atmospheric fog (background abyss mist + subtle low floor mist)
@@ -123,9 +126,9 @@ namespace Ashbound.Dungeon
                     "Background Fog Band",
                     style.fogStripSprite,
                     style.fogMaterial,
-                    new Vector2(0f, 3.1f),
+                    new Vector2(0f, 3.1f + backdropLift * 0.45f),
                     spanWidth,
-                    4.2f,
+                    4.2f + backdropLift * 0.55f,
                     -29,
                     bgFog);
 
@@ -170,7 +173,7 @@ namespace Ashbound.Dungeon
             for (int i = 0; i < template.lanterns.Length; i++)
             {
                 Vector2 pt = template.lanterns[i];
-                if (OverlapsPlatform(template, pt, 0.35f)) pt.y += 1.45f;
+                if (!template.advanced && OverlapsPlatform(template, pt, 0.35f)) pt.y += 1.45f;
                 ModularTerrainBuilder.SpawnTorch(
                     decorRoot, style, pt, torchCol, torchInt, torchRadius, i + node.Id * 3);
             }
@@ -218,7 +221,8 @@ namespace Ashbound.Dungeon
                     new Rect(-halfW, 0f, template.size.x, template.size.y),
                     dustColor,
                     style.particleAlphaMaterial,
-                    node.Kind == RoomKind.Final ? 40 : 28);
+                    node.Kind == RoomKind.Final ? 40 : template.advanced ?
+                        Mathf.Clamp(Mathf.RoundToInt(template.size.x * template.size.y / 15f), 28, 48) : 28);
             }
         }
 
@@ -389,16 +393,19 @@ namespace Ashbound.Dungeon
             {
                 float step = beamH.bounds.size.x;
                 for (float x = -halfW + step * 0.5f; x < halfW - 0.5f; x += step)
-                    PlaceSprite(root, "Ceiling Beam", beamH, style.litSpriteMaterial, new Vector2(x, beamCeilY), -9,
+                    PlaceSprite(root, "Ceiling Beam", beamH, style.litSpriteMaterial,
+                        new Vector2(x, template.advanced ? CeilingAt(template, x) - 0.28f : beamCeilY), -9,
                         new Color(0.84f, 0.85f, 0.92f));
             }
 
             if (beamBrace != null)
             {
                 float y = beamCeilY - 0.65f;
-                var l = PlaceSprite(root, "Brace L", beamBrace, style.litSpriteMaterial, new Vector2(-halfW + 1.15f, y), -9);
+                var l = PlaceSprite(root, "Brace L", beamBrace, style.litSpriteMaterial,
+                    new Vector2(-halfW + 1.15f, template.advanced ? CeilingAt(template, -halfW + 1.15f) - 0.9f : y), -9);
                 if (l != null) l.flipX = true;
-                PlaceSprite(root, "Brace R", beamBrace, style.litSpriteMaterial, new Vector2(halfW - 1.15f, y), -9);
+                PlaceSprite(root, "Brace R", beamBrace, style.litSpriteMaterial,
+                    new Vector2(halfW - 1.15f, template.advanced ? CeilingAt(template, halfW - 1.15f) - 0.9f : y), -9);
             }
 
             Sprite archSprite = kind == RoomKind.Final || levelIdx >= 3 ? (archRib ?? archBroken) : (archBroken ?? archRib);
@@ -408,7 +415,7 @@ namespace Ashbound.Dungeon
                 {
                     if (rng.NextDouble() > 0.72 * quality.propDensityScale) continue;
                     PlaceSprite(root, "Ceiling Vault Arch", archSprite, style.litSpriteMaterial,
-                        new Vector2(x, beamCeilY - archSprite.bounds.extents.y + 0.15f), -13,
+                        new Vector2(x, (template.advanced ? CeilingAt(template, x) - 0.28f : beamCeilY) - archSprite.bounds.extents.y + 0.15f), -13,
                         new Color(0.76f, 0.78f, 0.88f));
                 }
             }
@@ -431,13 +438,14 @@ namespace Ashbound.Dungeon
                 {
                     float frac = shaftCount == 1 ? 0.5f : (i + 0.5f) / shaftCount;
                     float sx = Mathf.Lerp(-span * 0.5f, span * 0.5f, frac) + ((float)rng.NextDouble() - 0.5f) * 2.2f;
-                    float height = Mathf.Min(roomTopY - 0.5f, 7.6f);
+                    float ceiling = template.advanced ? CeilingAt(template, sx) : roomTopY;
+                    float height = Mathf.Min(ceiling - FloorAt(template, sx) - 0.5f, template.advanced ? 10.5f : 7.6f);
                     ModularTerrainBuilder.SpawnLightShaft(
                         root,
                         $"Light Shaft {i}",
                         style.lightShaftSprite,
                         style.lightShaftMaterial,
-                        new Vector2(sx, roomTopY - 0.2f),
+                        new Vector2(sx, ceiling - 0.2f),
                         2.5f + (float)rng.NextDouble() * 0.9f,
                         height,
                         -11f,
@@ -447,7 +455,7 @@ namespace Ashbound.Dungeon
                     if (style.particleAdditiveMaterial != null)
                         AshboundAtmosphere.CreateShaftDustEmitter(
                             root,
-                            new Vector2(sx, roomTopY - 0.4f),
+                            new Vector2(sx, ceiling - 0.4f),
                             2.2f,
                             height * 0.85f,
                             shaftCol,
@@ -636,12 +644,13 @@ namespace Ashbound.Dungeon
                     if (rng.NextDouble() > (levelIdx >= 3 ? 0.78 : 0.62) * quality.propDensityScale) continue;
                     Sprite chain = chainPool[rng.Next(chainPool.Count)];
                     float yShift = (float)rng.NextDouble() * 0.25f;
+                    float ceiling = template.advanced ? CeilingAt(template, x) : anchorY;
                     ModularTerrainBuilder.SpawnHangingProp(
                         root,
                         "Ceiling Chain",
                         chain,
                         style.litSpriteMaterial,
-                        new Vector2(x, anchorY - yShift),
+                        new Vector2(x, ceiling - yShift),
                         -8,
                         1.6f + (float)rng.NextDouble() * 1.4f,
                         0.85f + (float)rng.NextDouble() * 0.45f,
@@ -657,8 +666,10 @@ namespace Ashbound.Dungeon
 
                 for (float x = -halfW + 4.2f; x <= halfW - 4.2f; x += 6.2f)
                 {
-                    Vector2 checkPos = new(x, anchorY - 1.7f);
-                    if (OverlapsPlatform(template, checkPos, 1.0f)) continue;
+                    float ceiling = template.advanced ? CeilingAt(template, x) : anchorY;
+                    Vector2 checkPos = new(x, ceiling - 1.7f);
+                    if (OverlapsPlatform(template, checkPos, 1.0f) || (template.advanced &&
+                        !RoomGeometry.Clear(template, new Rect(x - 0.5f, ceiling - 2.8f, 1f, 2.35f)))) continue;
                     double r = rng.NextDouble();
                     if (r < 0.40 && (cage0 != null || cage1 != null))
                     {
@@ -668,7 +679,7 @@ namespace Ashbound.Dungeon
                             "Hanging Cage",
                             cage,
                             style.litSpriteMaterial,
-                            new Vector2(x, anchorY - 0.1f),
+                            new Vector2(x, ceiling - 0.1f),
                             -6,
                             1.35f,
                             0.72f,
@@ -681,7 +692,7 @@ namespace Ashbound.Dungeon
                             "Hanging Lantern",
                             lantern0,
                             style.litSpriteMaterial,
-                            new Vector2(x, anchorY - 0.15f),
+                            new Vector2(x, ceiling - 0.15f),
                             -6,
                             2.1f,
                             1.15f,
@@ -778,7 +789,7 @@ namespace Ashbound.Dungeon
                     if (IsNearReserved(x, reservedX, 1.7f) || rng.NextDouble() > 0.58 * quality.propDensityScale) continue;
                     Sprite r = style.rubble[rng.Next(style.rubble.Length)];
                     PlaceSprite(root, "Stone Rubble", r, style.litSpriteMaterial,
-                        new Vector2(x, r.bounds.extents.y - 0.02f), -3);
+                        new Vector2(x, FloorAt(template, x) + r.bounds.extents.y - 0.02f), -3);
                 }
             }
 
@@ -811,12 +822,12 @@ namespace Ashbound.Dungeon
 
                 if (prop == null) continue;
                 var sr = PlaceSprite(root, prop.name, prop, style.litSpriteMaterial,
-                    new Vector2(x, prop.bounds.extents.y - 0.02f), -4);
+                    new Vector2(x, FloorAt(template, x) + prop.bounds.extents.y - 0.02f), -4);
                 if (sr == null) continue;
 
                 if (style.contactShadow != null && prop != wood && prop != bones)
                     PlaceSprite(root, "Prop Shadow", style.contactShadow, style.litSpriteMaterial,
-                        new Vector2(x, 0.03f), -5, new Color(1f, 1f, 1f, 0.45f));
+                        new Vector2(x, FloorAt(template, x) + 0.03f), -5, new Color(1f, 1f, 1f, 0.45f));
 
                 if (prop == c0 && candleFrames != null)
                 {
@@ -849,6 +860,24 @@ namespace Ashbound.Dungeon
             foreach (float rx in reserved)
                 if (Mathf.Abs(x - rx) < minDistance) return true;
             return false;
+        }
+
+        private static float FloorAt(RoomTemplate template, float x)
+        {
+            float height = 0f;
+            foreach (var mass in template.masonry)
+                if (x > mass.Bounds.xMin && x < mass.Bounds.xMax && mass.Bounds.yMin <= 0f)
+                    height = Mathf.Max(height, mass.Bounds.yMax);
+            return height;
+        }
+
+        private static float CeilingAt(RoomTemplate template, float x)
+        {
+            float height = template.size.y;
+            foreach (var mass in template.masonry)
+                if (x > mass.Bounds.xMin && x < mass.Bounds.xMax && mass.Bounds.yMin > 0.01f)
+                    height = Mathf.Min(height, mass.Bounds.yMin);
+            return height;
         }
 
         private static bool OverlapsPlatform(RoomTemplate template, Vector2 pos, float margin)

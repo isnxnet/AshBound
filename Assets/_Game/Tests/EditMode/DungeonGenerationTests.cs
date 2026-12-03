@@ -15,7 +15,7 @@ namespace Ashbound.Tests
         {
             catalog = AssetDatabase.FindAssets("t:RoomTemplate", new[] { "Assets/_Game/Data/Rooms" })
                 .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path, StringComparer.Ordinal)
-                .Select(AssetDatabase.LoadAssetAtPath<RoomTemplate>).ToArray();
+                .Select(AssetDatabase.LoadAssetAtPath<RoomTemplate>).Where(room => !room.advanced).ToArray();
         }
 
         [Test]

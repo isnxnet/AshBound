@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ashbound.Player;
 using UnityEngine;
 
 namespace Ashbound.Combat
@@ -16,6 +17,7 @@ namespace Ashbound.Combat
             foreach (var hit in contacts)
             {
                 bool terrain = hit.collider.gameObject.layer == terrainLayer;
+                if (terrain && OneWaySurface.IsOneWay(hit.collider)) continue;
                 CombatHealth candidate = null;
                 if (!terrain)
                 {

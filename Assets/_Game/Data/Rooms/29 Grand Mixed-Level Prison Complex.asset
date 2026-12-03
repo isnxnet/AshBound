@@ -1,0 +1,311 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 29 Grand Mixed-Level Prison Complex
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 1
+  title: Grand Mixed-Level Prison Complex
+  size: {x: 42, y: 20}
+  advanced: 1
+  shape: 10
+  firstLevel: 4
+  preferredLevel: 5
+  encounterCapacity: 7
+  restricted: 0
+  primary: {fileID: 0}
+  variants:
+  - {fileID: 11400000, guid: 6ac0158a22149c04c98c482b5ff28e72, type: 2}
+  masonry:
+  - center: {x: -18.5, y: 15.5}
+    size: {x: 5, y: 9}
+    kind: 0
+  - center: {x: 18.5, y: 16}
+    size: {x: 5, y: 8}
+    kind: 0
+  - center: {x: -6.5, y: 18}
+    size: {x: 5, y: 4}
+    kind: 0
+  startingPosition: {x: 4.1, y: 0.055}
+  sockets:
+  - side: 0
+    position: {x: -19, y: 1.9}
+    arrival: {x: -18.1, y: 1.9549999}
+  - side: 1
+    position: {x: 19, y: 4}
+    arrival: {x: 18.1, y: 4.055}
+  - side: 2
+    position: {x: 0, y: 9.9}
+    arrival: {x: 0.9, y: 9.955}
+  - side: 3
+    position: {x: 5, y: 0}
+    arrival: {x: 4.1, y: 0.055}
+  platforms:
+  - center: {x: -16.5, y: 1.81}
+    size: {x: 9, y: 0.18}
+    kind: 2
+  - center: {x: -12.5, y: 3.8100002}
+    size: {x: 11, y: 0.18}
+    kind: 3
+  - center: {x: -10, y: 5.81}
+    size: {x: 10, y: 0.18}
+    kind: 1
+  - center: {x: -3.5, y: 7.81}
+    size: {x: 13, y: 0.18}
+    kind: 3
+  - center: {x: 0.5, y: 9.575}
+    size: {x: 7, y: 0.65}
+    kind: 0
+  - center: {x: 8, y: 7.81}
+    size: {x: 10, y: 0.18}
+    kind: 3
+  - center: {x: 14, y: 5.91}
+    size: {x: 10, y: 0.18}
+    kind: 1
+  - center: {x: 17, y: 3.91}
+    size: {x: 8, y: 0.18}
+    kind: 2
+  - center: {x: 13, y: 1.625}
+    size: {x: 6, y: 0.65}
+    kind: 0
+  - center: {x: 1, y: 1.9599999}
+    size: {x: 10, y: 0.18}
+    kind: 1
+  - center: {x: -15, y: 7.7599998}
+    size: {x: 6, y: 0.18}
+    kind: 3
+  - center: {x: 16, y: 9.809999}
+    size: {x: 6, y: 0.18}
+    kind: 2
+  - center: {x: 2.5, y: 11.76}
+    size: {x: 9, y: 0.18}
+    kind: 1
+  upperRoute: []
+  guards:
+  - {x: -5.0875, y: 0.045}
+  - {x: -7.6312504, y: 0.045}
+  - {x: -10.175, y: 0.045}
+  - {x: 17.80625, y: 0.045}
+  - {x: 20.35, y: 0.045}
+  - {x: 10.65, y: 1.9949999}
+  - {x: 1, y: 2.095}
+  - {x: -1.175, y: 2.095}
+  - {x: -3.35, y: 2.095}
+  - {x: 14, y: 6.0449996}
+  - {x: -12.65, y: 7.8949995}
+  - {x: -15, y: 7.8949995}
+  - {x: -17.35, y: 7.8949995}
+  - {x: -4.67, y: 7.9449997}
+  - {x: 5.8250003, y: 7.9449997}
+  - {x: -7.01, y: 7.9449997}
+  - {x: 8, y: 7.9449997}
+  - {x: -9.35, y: 7.9449997}
+  - {x: 10.175, y: 7.9449997}
+  - {x: 12.35, y: 7.9449997}
+  - {x: 13.65, y: 9.945}
+  - {x: 16, y: 9.945}
+  - {x: 18.35, y: 9.945}
+  - {x: 6.35, y: 11.895}
+  encounters: []
+  reward: {x: -2, y: 0}
+  lanterns:
+  - {x: -9.6, y: 2.45}
+  - {x: -1.6000004, y: 2.45}
+  - {x: 14.4, y: 2.45}
+  - {x: -16.1, y: 6.7}
+  - {x: -8.1, y: 6.7}
+  - {x: -0.10000038, y: 6.7}
+  - {x: 7.8999996, y: 6.7}
+  - {x: 15.9, y: 6.7}
+  - {x: -9.6, y: 10.95}
+  - {x: 6.3999996, y: 10.95}
+  - {x: 14.4, y: 10.95}
+  - {x: -8.1, y: 15.2}
+  - {x: -0.10000038, y: 15.2}
+  - {x: 7.8999996, y: 15.2}
+  healing: 0
+  marks: 4
+  bonusLoot: {fileID: 0}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers:
+  - position: {x: -10.175, y: 0.045}
+    role: 0
+    surfaceWidth: 42
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: -7.6312504, y: 0.045}
+    role: 0
+    surfaceWidth: 42
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: -5.0875, y: 0.045}
+    role: 0
+    surfaceWidth: 42
+    clearance: 4.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: 17.80625, y: 0.045}
+    role: 0
+    surfaceWidth: 42
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: 20.35, y: 0.045}
+    role: 0
+    surfaceWidth: 42
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: -9.35, y: 7.9449997}
+    role: 1
+    surfaceWidth: 13
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -7.01, y: 7.9449997}
+    role: 1
+    surfaceWidth: 13
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -4.67, y: 7.9449997}
+    role: 1
+    surfaceWidth: 13
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 5.8250003, y: 7.9449997}
+    role: 1
+    surfaceWidth: 10
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 8, y: 7.9449997}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 10.175, y: 7.9449997}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 12.35, y: 7.9449997}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 14, y: 6.0449996}
+    role: 1
+    surfaceWidth: 10
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 10.65, y: 1.9949999}
+    role: 1
+    surfaceWidth: 6
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -3.35, y: 2.095}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -1.175, y: 2.095}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 1, y: 2.095}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -17.35, y: 7.8949995}
+    role: 1
+    surfaceWidth: 6
+    clearance: 2.9
+    firingLane: 1
+    heavy: 0
+  - position: {x: -15, y: 7.8949995}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -12.65, y: 7.8949995}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 13.65, y: 9.945}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 16, y: 9.945}
+    role: 1
+    surfaceWidth: 6
+    clearance: 1.9
+    firingLane: 1
+    heavy: 0
+  - position: {x: 18.35, y: 9.945}
+    role: 1
+    surfaceWidth: 6
+    clearance: 1.9
+    firingLane: 1
+    heavy: 0
+  - position: {x: 6.35, y: 11.895}
+    role: 1
+    surfaceWidth: 9
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -14, y: 9.75}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  - position: {x: 3, y: 13.5}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  - position: {x: 15, y: 12}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  - position: {x: 8, y: 4}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

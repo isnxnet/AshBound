@@ -144,7 +144,8 @@ namespace Ashbound.Visuals
             Vector2 anchor,
             float width,
             int sortingOrder,
-            Color tint)
+            Color tint,
+            float height = 0f)
         {
             if (sprite == null) return null;
             var go = new GameObject(name);
@@ -153,7 +154,7 @@ namespace Ashbound.Visuals
             sr.sprite = sprite;
             sr.sharedMaterial = material;
             sr.drawMode = SpriteDrawMode.Tiled;
-            sr.size = new Vector2(Mathf.Max(width, sprite.bounds.size.x), sprite.bounds.size.y);
+            sr.size = new Vector2(Mathf.Max(width, sprite.bounds.size.x), Mathf.Max(height, sprite.bounds.size.y));
             sr.sortingOrder = sortingOrder;
             sr.color = tint;
             if (cameraRig != null)

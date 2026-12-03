@@ -1,5 +1,11 @@
 # Known issues and release gaps
 
+## Advanced rooms and walkways
+
+- The automated route model verifies conservative single-jump and drop paths between sampled standing positions. It does not exercise every route with real inputs. The live room check used one selected arrival per geometry asset and scripted enemy defeats.
+- The three starting weapons were exercised against the Tower encounter with assisted positioning. Full hands-on runs with all three weapons, vertical encounter difficulty on multiple seeds, and dedicated controller testing remain open.
+- Frame timings cover four representative rooms in the local Editor Game View. Standalone frame pacing, memory over long sessions and low-end hardware remain unmeasured.
+
 ## Current balance observations
 
 - The full-exploration simulation earns an average of 221.03 marks before the Warden and can afford about 3.5 offers at later traders. Ordinary routes, skipped rooms, and earlier healing purchases affect purchasing power.

@@ -13,6 +13,10 @@ Original Ashbound dark-fantasy pixel art authored and exported through the reusa
 | Combat VFX & Boss Props | `Tools/generate_vfx_and_items_art.py` → `ArtSource/{Combat,Weapons,Warden,Relics}/*.aseprite` | `Combat/{slash,slash_horiz_0..3,slash_dome_0..3,guard_slash_0..2,spark,hit_cross}`, `Weapons/{heavy_slash_0..3,heavy_impact,magic_impact}`, `Warden/{warden_gate,cache_closed,cache_open,debris}`, `Relics/pickup_halo`. |
 | Shaders & Profiles | Project-authored URP 2D HLSL shaders and Volume profile | `Assets/_Game/Shaders/SpriteLitFlash.shader`, `Assets/_Game/Shaders/SpriteEmissiveUnlit.shader`, `Assets/_Game/Data/{MovementSprites,SpriteHitFlash,SpriteEmissiveUnlit,PixelParticleAdditive,PixelParticleAlpha}.mat`, `Assets/_Game/Data/AshboundVolumeProfile.asset`, `Assets/_Game/Data/PrisonEnvironmentStyle.asset`, `Assets/_Game/Data/Tiles/*.asset`. |
 
+## Milestone 9.5 · Structural room artwork
+
+The new designs reuse the original Forgotten Prison stone tiles, parallax, fog, chains, pillars, `catwalk_bg`, `beam_horizontal`, and `iron_pole` sprites described above. The walkway variants use authored sprite dimensions and support placement with the same URP-lit materials. The room assets and their mirrored variants were authored for Ashbound. No third-party sprites were added for the expansion.
+
 ## Progression and special rooms
 
 `Tools/generate_progression_art.py` generates original 32-PPU trader, forge, shrine, vault, descent, and icon sprites in `Assets/_Game/Art/Progression` using Pillow. It includes open or exhausted variants where applicable. Dungeon, relic, combat, and Warden audio assets supply interaction feedback. Existing stone, lanterns, and prison backdrop remain the shared environment. No third-party art or paid asset generation was used.

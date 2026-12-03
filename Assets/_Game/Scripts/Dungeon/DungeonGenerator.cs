@@ -36,7 +36,7 @@ namespace Ashbound.Dungeon
             var occupied = new HashSet<Vector2Int>();
             DungeonNode Add(Vector2Int cell, RoomKind kind)
             {
-                var node = new DungeonNode(rooms.Count, cell, kind) { Level = level };
+                var node = new DungeonNode(rooms.Count, cell, kind) { Level = level, CosmeticSeed = DungeonSeed.Mix(seed, rooms.Count, 510) };
                 rooms.Add(node);
                 occupied.Add(cell);
                 return node;
@@ -91,7 +91,7 @@ namespace Ashbound.Dungeon
                 }
             }
 
-            SelectTemplates(rooms, catalog, level == null ? random : new Random(DungeonSeed.Mix(layoutSeed, 0, 101)));
+            SelectTemplates(rooms, catalog, level == null ? random : new Random(DungeonSeed.Mix(layoutSeed, 0, 101)), seed);
             return new DungeonGraph(seed, rooms);
 
             void AddBranch(RoomKind kind)
@@ -122,28 +122,66 @@ namespace Ashbound.Dungeon
             }
         }
 
-        private static void SelectTemplates(List<DungeonNode> rooms, IReadOnlyList<RoomTemplate> catalog, Random random)
+        private static void SelectTemplates(List<DungeonNode> rooms, IReadOnlyList<RoomTemplate> catalog, Random random, int seed)
         {
             var used = new HashSet<RoomTemplate>();
             RoomTemplate previousCombat = null;
+            int advancedCount = 0;
+            int levelNumber = rooms[0].Level == null ? 0 : rooms[0].Level.combatCount - 3;
+            int combatIndex = 0;
             foreach (var room in rooms)
             {
                 var compatible = catalog.Where(template =>
-                    template.kind == room.Kind && room.Neighbors.Keys.All(template.Supports)).ToList();
+                    template.kind == room.Kind && template.primary == null &&
+                    (!template.advanced || levelNumber >= template.firstLevel) &&
+                    room.Neighbors.Keys.All(template.Supports)).ToList();
                 if (compatible.Count == 0)
                     throw new InvalidOperationException($"No template fits {room.Kind} at {room.Cell}.");
                 var fresh = compatible.Where(template => !used.Contains(template)).ToList();
                 var pool = fresh.Count > 0 ? fresh : compatible;
                 if (room.Level != null && room.Kind == RoomKind.Combat && pool.Count > 1) pool.Remove(previousCombat);
                 // Favor a smaller opening fight while leaving every compatible template possible.
-                if (room.Id == 1 && random.Next(3) != 0)
+                if (room.Id == 1 && levelNumber == 0 && random.Next(3) != 0)
                 {
                     int lightest = pool.Min(template => template.guards.Length);
                     pool = pool.Where(template => template.guards.Length <= lightest + 1).ToList();
                 }
-                room.Template = pool[random.Next(pool.Count)];
-                used.Add(room.Template);
-                if (room.Kind == RoomKind.Combat) previousCombat = room.Template;
+                var selected = room.Kind == RoomKind.Combat && levelNumber != 0 ? ChooseCombat(pool) : pool[random.Next(pool.Count)];
+                used.Add(selected);
+                room.Template = selected;
+                if (room.Kind != RoomKind.Combat) continue;
+                combatIndex++;
+                previousCombat = selected;
+                if (!selected.advanced) continue;
+                advancedCount++;
+                var variation = new Random(DungeonSeed.Mix(seed, room.Id, 102));
+                var variants = selected.variants.Where(candidate => room.Neighbors.Keys.All(candidate.Supports)).ToArray();
+                if (variants.Length > 0 && variation.Next(3) == 0) room.Template = variants[variation.Next(variants.Length)];
+            }
+
+            RoomTemplate ChooseCombat(List<RoomTemplate> pool)
+            {
+                // Leave an ordinary grounded room in the mix and introduce a catwalk early in the run.
+                if (combatIndex == 1 && advancedCount == 0 && pool.Any(template => template.advanced))
+                    pool = pool.Where(template => template.advanced).ToList();
+                if (combatIndex >= 3 && combatIndex == advancedCount && pool.Any(template => !template.advanced))
+                    pool = pool.Where(template => !template.advanced).ToList();
+                int roll = random.Next(pool.Sum(Weight));
+                foreach (var candidate in pool)
+                {
+                    roll -= Weight(candidate);
+                    if (roll < 0) return candidate;
+                }
+                return pool[^1];
+            }
+
+            int Weight(RoomTemplate template)
+            {
+                if (!template.advanced) return previousCombat?.advanced == false ? 3 : 6;
+                int weight = Mathf.Max(4, 18 - Mathf.Abs(levelNumber - template.preferredLevel) * 4);
+                if (previousCombat?.shape == template.shape) weight = Mathf.Max(1, weight / 5);
+                if (combatIndex == 0 && levelNumber == 1 && template.shape == RoomShape.Tall) weight /= 3;
+                return Mathf.Max(1, weight);
             }
         }
 

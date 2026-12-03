@@ -104,9 +104,18 @@ namespace Ashbound.Combat
         private MeleeHitbox hitbox;
         private MaterialPropertyBlock propertyBlock;
         private int terrainMask;
+        private Rect? roomBounds;
+        private Vector2 spawn;
+        private readonly List<RaycastHit2D> navigationHits = new(8);
         private readonly ContactPoint2D[] contacts = new ContactPoint2D[8];
         private readonly List<RaycastHit2D> losHits = new(8);
         private ContactFilter2D terrainFilter;
+
+        public void ConfigureRoom(Rect bounds)
+        {
+            roomBounds = bounds;
+            spawn = transform.position;
+        }
 
         public void ConfigureVariation(float speedScale, float anticipationOffset, float preferredOffset, int initialPatrolDir)
         {
@@ -290,6 +299,18 @@ namespace Ashbound.Combat
         {
             if (Phase == State.Dead)
                 return;
+
+            if (roomBounds is Rect room && !room.Contains(body.position) &&
+                (body.position.y < room.yMin - 0.5f || body.position.y > room.yMax + 0.5f ||
+                    body.position.x < room.xMin - 0.5f || body.position.x > room.xMax + 0.5f))
+            {
+                body.position = spawn;
+                body.linearVelocity = Vector2.zero;
+                Phase = State.Recovery;
+                timer = 0.4f;
+                if (Debug.isDebugBuild) Debug.Log("Guard recovered to its authored spawn.", this);
+                return;
+            }
 
             float dt = Time.fixedDeltaTime;
             timer -= dt;
@@ -535,11 +556,24 @@ namespace Ashbound.Combat
             bool floor = HasFloorAhead(moveDir);
             if (!floor && !allowLedgeDrop)
             {
+                if (isGrounded && jumpCooldown <= 0f && roomBounds.HasValue && TryHopGap(moveDir, moveSpeed)) return;
                 StopHorizontal();
                 return;
             }
 
             body.linearVelocityX = moveDir * moveSpeed;
+        }
+
+        private bool TryHopGap(int direction, float moveSpeed)
+        {
+            Vector2 origin = body.position;
+            Vector2 landingProbe = origin + new Vector2(direction * 1.7f, 1.3f);
+            var floor = Physics2D.Raycast(landingProbe, Vector2.down, 1.85f, terrainMask);
+            if (!floor || Ashbound.Player.OneWaySurface.Blocks(origin + Vector2.up * 1.8f,
+                landingProbe + Vector2.up * 1.65f, terrainMask, navigationHits)) return false;
+            body.linearVelocity = new Vector2(direction * moveSpeed, jumpSpeed * 0.84f);
+            jumpCooldown = 1f;
+            return true;
         }
 
         private bool TryJumpTowardElevatedTarget(Vector2 delta)
@@ -548,7 +582,8 @@ namespace Ashbound.Combat
                 return false;
 
             int jumpDir = Mathf.Abs(delta.x) > 0.25f ? (delta.x > 0f ? 1 : -1) : facing;
-            if (HasWallAhead(jumpDir))
+            if (HasWallAhead(jumpDir) || Ashbound.Player.OneWaySurface.Blocks(body.position + Vector2.up * 1.79f,
+                body.position + new Vector2(jumpDir * 0.8f, 3.75f), terrainMask, navigationHits))
                 return false;
 
             // Check if a platform exists above and slightly ahead within jump arc (~2.8 units).
@@ -627,7 +662,7 @@ namespace Ashbound.Combat
             for (int i = 0; i < count; i++)
             {
                 Collider2D col = losHits[i].collider;
-                if (col == null) continue;
+                if (col == null || Ashbound.Player.OneWaySurface.IsOneWay(col)) continue;
                 // Allow looking downward across thin ledge platforms directly beneath the guard's own feet.
                 if (targetPos.y < body.position.y - 0.4f &&
                     col.bounds.max.y <= body.position.y + 0.12f &&
@@ -646,17 +681,19 @@ namespace Ashbound.Combat
 
         private bool HasWallAhead(int dir)
         {
-            return Physics2D.Raycast(body.position + Vector2.up * 0.72f, Vector2.right * dir, 0.65f, terrainMask);
+            Vector2 start = body.position + Vector2.up * 0.72f;
+            return Ashbound.Player.OneWaySurface.Blocks(start, start + Vector2.right * dir * 0.65f, terrainMask, navigationHits);
         }
 
         private bool CanHopObstacle(int dir)
         {
-            return !Physics2D.Raycast(body.position + Vector2.up * 1.9f, Vector2.right * dir, 0.85f, terrainMask);
+            Vector2 start = body.position + Vector2.up * 1.9f;
+            return !Ashbound.Player.OneWaySurface.Blocks(start, start + Vector2.right * dir * 0.85f, terrainMask, navigationHits);
         }
 
         private void UpdateGrounding()
         {
-            int count = bodyCollider.GetContacts(terrainFilter, contacts);
+            int count = body.linearVelocityY > 0.05f ? 0 : bodyCollider.GetContacts(terrainFilter, contacts);
             isGrounded = false;
             for (int i = 0; i < count; i++)
             {

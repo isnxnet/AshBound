@@ -26,9 +26,25 @@ namespace Ashbound.Editor
         public static void ValidateTemplates()
         {
             var catalog = GetCatalog();
-            foreach (var template in catalog) DungeonValidation.ValidateTemplate(template);
-            for (int seed = 0; seed < 1000; seed++) DungeonValidation.Validate(DungeonGenerator.Generate(seed, catalog));
-            Debug.Log($"Validated {catalog.Length} room templates and 1,000 dungeon seeds.");
+            var world = AssetDatabase.LoadAssetAtPath<WorldDefinition>(ProgressionSetup.WorldPath);
+            var movement = AssetDatabase.LoadAssetAtPath<MovementSettings>("Assets/_Game/Data/PrisonMovement.asset");
+            foreach (var template in catalog)
+            {
+                DungeonValidation.ValidateTemplate(template);
+                if (template.advanced) RoomTraversal.Validate(template, movement);
+            }
+            for (int seed = 0; seed < 1000; seed++)
+            {
+                if (world == null) DungeonValidation.Validate(DungeonGenerator.Generate(seed, catalog));
+                else
+                    for (int level = 0; level < world.levels.Length; level++)
+                    {
+                        var graph = world.Generate(seed, level);
+                        foreach (var room in graph.Rooms.Where(room => room.Kind == RoomKind.Combat))
+                            EncounterPlanner.Plan(room, graph.Seed, world.enemies);
+                    }
+            }
+            Debug.Log($"Validated {catalog.Length} room assets and 1,000 {(world != null ? "five-level runs" : "prototype floors")}.");
         }
 
         [MenuItem("Ashbound/Regenerate Dungeon Scene")]

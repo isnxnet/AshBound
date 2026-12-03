@@ -1,5 +1,36 @@
 # Test report
 
+## Milestone 9.5 · Advanced rooms and vertical combat
+
+### Automated generation and traversal
+
+Unity 6000.6.11f1 compiled the project. The full run passed 19 Edit Mode and 76 Play Mode tests. Play Mode covered jump-through and drop-through input, landing on stacked decks, double jump, dash, bounce, fast falling and knockback, solid collision, enemy activation, bat collision pairs, encounter gates, rewards and the Sanctuary-to-Warden flow.
+
+The production catalog has 17 new combat layouts and six mirrors. The traversal check passed for every new asset, checking non-overlapping geometry, supported doors, walkable decks and routes to enemy positions in both directions. It uses a conservative movement model. The generation tests checked 1,000 signed seeds across five levels, including reproducibility, all new layouts and mirrors, no repeated primary room per floor, encounter budgets and collider clearance, special room counts and the final boss gate.
+
+### Live Unity gameplay checks
+
+- The real Sanctuary Hall loaded DungeonRun through the gate with the Straight Sword. The live room preview exercised a supported arrival, active enemy placements, room clear, and reward interaction for each of the 23 geometry assets. Enemy defeats were scripted for this coverage.
+- The Straight Sword, Greatsword, and Magic Staff each cleared the same five-enemy Vertical Prison Tower encounter without relics. The check used actual attacks and health components with assisted positioning and enemy movement paused.
+- Inspected Game View captures of Staggered Platform Gallery, Vertical Prison Tower, Sunken Prison Pit, and Grand Mixed-Level Prison Complex. Captures are in `Builds/RoomPreviews`.
+
+### Local Editor performance
+
+Sampled 120 Editor Game View frame readings in each room with enemies active, at 1131 × 636 on the local RTX 3070 Ti. Transition time includes the fade and Editor observation delay. Draw calls and managed allocations are Editor-wide profiler counters.
+
+| Room | Median ms | p95 ms | Draw calls | Managed bytes per frame | Transition ms | Room objects | Colliders | Lights | Shadow casters | Particle emitters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Staggered Platform Gallery | 3.5 | 6.1 | 177 | 22,019 | 207 | 160 | 11 | 13 | 1 | 15 |
+| Vertical Prison Tower | 3.2 | 4.3 | 163 | 20,513 | 262 | 115 | 18 | 4 | 1 | 6 |
+| Sunken Prison Pit | 3.2 | 4.8 | 180 | 21,917 | 259 | 161 | 14 | 11 | 0 | 16 |
+| Grand Mixed-Level Prison Complex | 3.8 | 5.2 | 188 | 23,879 | 259 | 254 | 25 | 19 | 2 | 18 |
+
+All four samples were below 16.7 ms at p95. The Editor observations do not establish a standalone performance target across a complete run. See [known issues](KNOWN_ISSUES.md) for open playtest coverage.
+
+### Windows build
+
+Built `Builds/Milestone9.5/Ashbound.exe` with Sanctuary Hall first and DungeonRun second. Unity reported 170,360,059 bytes of output and zero errors. The 493 packaging warnings came from the Unity AI Inference shader package. The standalone process initialized Direct3D 12 and the Input System and stayed running for the seven-second startup smoke check.
+
 ## Milestone 9 · Art direction, pixel art, and 2D lighting overhaul
 
 ### Unity regression & console verification

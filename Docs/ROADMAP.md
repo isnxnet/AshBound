@@ -1,6 +1,6 @@
 # Development roadmap
 
-Version 0.1 targets one playable character, the Forgotten Prison, thirteen room templates, three weapons, eight relics, six regular enemies, the Warden, and a 25–45-minute playtest target on Windows.
+Version 0.1 targets one playable character, the Forgotten Prison, 30 primary room templates, three weapons, eight relics, six regular enemies, the Warden, and a 25–45-minute playtest target on Windows.
 
 | Milestone | Deliverable |
 | --- | --- |
@@ -16,13 +16,14 @@ Version 0.1 targets one playable character, the Forgotten Prison, thirteen room 
 | 7. The Warden | Fight a three-phase Warden in the terminal chamber, claim its cache, and complete the floor through the descent seal. |
 | 8. World progression | Descend through five Forgotten Prison levels, trade for supplies, upgrade relics, and face the Warden at the end. |
 | Detailed pixel art | **Completed (Milestone 9)** — Built the Aseprite + Pillow/NumPy pipeline (`ArtSource/` + `Tools/ashbound_art/`), URP 2D `SpriteLitFlash` + `SpriteEmissiveUnlit` shaders, normal-mapped modular Forgotten Prison tileset, multi-layer parallax, procedural room decorations & flickering 2D lighting, Sanctuary Hall & special-room overhauls, original pixel art for The Exile, weapons, all six enemy archetypes, The Warden, combat VFX, and unified HUD chrome. |
+| 9.5. Advanced rooms and vertical combat | Add jump-through walkways, irregular geometry, 17 new combat templates and six mirrors, geometry-aware encounters and the room preview tool. |
 | Audio, UI, and progression | Add audio, menus, settings, readable HUD, run summaries, and versioned local progression. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
 | First playable release | Verify the standalone Windows build and all §54 criteria in the [game design](GAME_DESIGN.md). Record known limitations and ship playtest instructions. |
 
 ## Next playtest
 
-The current balance pass is part of the five-level milestone. It tunes the existing sword, healing relic, chest rewards, and selected enemy bodies. See the [documentation index](README.md).
+Milestone 9.5 expands the existing five-level run with traversal and encounter variety. See the [room authoring guide](DUNGEON_ROOMS.md) and [test report](TEST_REPORT.md).
 
 Play complete five-level runs and record how route choice, shop spending, healing, and early equipment affect the Warden fight. The Enemy Lab and Warden Lab support isolated combat tuning.
 

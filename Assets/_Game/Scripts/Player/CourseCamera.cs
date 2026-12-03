@@ -17,6 +17,9 @@ namespace Ashbound.Player
 
         [SerializeField, Range(0f, 1f)] private float shakeIntensity = 1f;
         public Vector2 Center => center;
+        public Vector2 MinCenter => minimumCenter;
+        public Vector2 MaxCenter => maximumCenter;
+        private float verticalLookAhead;
         public Vector2? Focus { get; set; }
 
         private Vector2 center;
@@ -30,11 +33,12 @@ namespace Ashbound.Player
 
         public void Shake(float strength) => shakeStrength = Mathf.Max(shakeStrength, strength);
 
-        public void SetRoomBounds(Rect room)
+        public void SetRoomBounds(Rect room, bool trackClimbs = false)
         {
             // The pixel-perfect reference height is 360 pixels at 32 pixels per unit.
             const float halfHeight = 5.625f;
             float halfWidth = halfHeight * GetComponent<Camera>().aspect;
+            verticalLookAhead = trackClimbs ? 0.055f : 0f;
             Vector2 extent = Vector2.Min(new Vector2(halfWidth, halfHeight), room.size * 0.5f);
             minimumCenter = room.min + extent;
             maximumCenter = room.max - extent;
@@ -55,7 +59,8 @@ namespace Ashbound.Player
             float targetLookAhead = player.MoveInput * lookAheadDistance;
             lookAheadX = Mathf.SmoothDamp(lookAheadX, targetLookAhead, ref lookAheadVelocity, lookAheadSmoothTime, Mathf.Infinity, dt);
 
-            Vector2 target = TargetCenter(Focus ?? ((Vector2)player.transform.position + new Vector2(lookAheadX, 0f)));
+            float lookY = Mathf.Clamp(player.Velocity.y * verticalLookAhead, -0.85f, 0.65f);
+            Vector2 target = TargetCenter(Focus ?? ((Vector2)player.transform.position + new Vector2(lookAheadX, lookY)));
             center.x = Mathf.SmoothDamp(center.x, target.x, ref velocityX, followTime, Mathf.Infinity, dt);
             center.y = Mathf.SmoothDamp(center.y, target.y, ref velocityY, verticalFollowTime, Mathf.Infinity, dt);
             ApplyCenter(dt);

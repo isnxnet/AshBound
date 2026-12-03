@@ -37,6 +37,8 @@ namespace Ashbound.Dungeon
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
         private readonly List<Door> doors = new();
+        internal readonly List<BoxCollider2D> WalkwayColliders = new();
+        internal readonly List<CombatHealth> LivingEnemies = new();
         private SpriteRenderer rewardArt, finalSeal, background, stationArt;
         private readonly List<SpriteRenderer> torchGlows = new();
         private readonly List<ModularTerrainBuilder.BlockRect> terrainBlocks = new();
@@ -79,11 +81,13 @@ namespace Ashbound.Dungeon
             Terrain("Right wall", new Vector2(edge + 0.5f, template.size.y / 2), new Vector2(1, template.size.y), false, true);
             Terrain("Vault", new Vector2(0, template.size.y + 0.5f), new Vector2(template.size.x, 1), false, true);
 
+            foreach (var block in template.masonry)
+                Terrain("Room masonry", block.center, block.size, true, false);
             foreach (var platform in template.platforms)
-                Terrain("Platform", platform.center, platform.size, true, false);
+                BuildPlatform(platform);
             if (node.Neighbors.ContainsKey(DoorSide.Up) || template.upperRoute.Length > 2)
                 foreach (var platform in template.upperRoute)
-                    Terrain("Stair to upper gate", platform.center, platform.size, true, false);
+                    BuildPlatform(platform);
 
             if (useModular)
             {
@@ -199,6 +203,26 @@ namespace Ashbound.Dungeon
             if (phase >= 1f) openedAt = -10f;
         }
 
+        private void BuildPlatform(RoomTemplate.Platform platform)
+        {
+            if (!platform.OneWay)
+            {
+                Terrain("Stone ledge", platform.center, platform.size, true, false);
+                return;
+            }
+
+            var root = new GameObject($"{platform.kind} walkway");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = platform.center;
+            root.layer = terrainLayer;
+            var box = root.AddComponent<BoxCollider2D>();
+            box.size = platform.size;
+            box.sharedMaterial = stonePhysics;
+            OneWaySurface.Enable(box);
+            WalkwayColliders.Add(box);
+            WalkwayArt.Build(this, platform);
+        }
+
         private void Terrain(string title, Vector2 center, Vector2 size, bool trim, bool isBoundaryWall)
         {
             if (environmentStyle != null)
@@ -239,6 +263,10 @@ namespace Ashbound.Dungeon
             return renderer;
         }
 
+        #if UNITY_EDITOR
+        public bool DebugSurfaces { get; set; }
+        #endif
+
         private void OnDrawGizmosSelected()
         {
             if (Node?.Template == null) return;
@@ -249,8 +277,25 @@ namespace Ashbound.Dungeon
                 if (door.Destination != null)
                     Gizmos.DrawLine(door.Socket.position, door.Socket.arrival);
             Gizmos.color = Color.red;
-            foreach (var guard in template.guards)
-                Gizmos.DrawWireSphere(guard + Vector2.up * 0.55f, 0.5f);
+            foreach (var marker in template.reinforcementMarkers)
+            {
+                Gizmos.color = marker.role == SpawnRole.Air ? Color.magenta : marker.heavy ? Color.red : Color.yellow;
+                Gizmos.DrawWireSphere(marker.position + Vector2.up * 0.55f, 0.36f);
+            }
+#if UNITY_EDITOR
+            if (DebugSurfaces)
+            {
+                Gizmos.color = Color.green;
+                foreach (var point in RoomGeometry.StandingSamples(template, new Vector2(0.75f, 1.48f), 0.65f))
+                    Gizmos.DrawLine(point, point + Vector2.up * 0.22f);
+                if (cameraRig != null)
+                {
+                    Gizmos.color = Color.blue;
+                    Gizmos.DrawWireCube((cameraRig.MinCenter + cameraRig.MaxCenter) * 0.5f,
+                        cameraRig.MaxCenter - cameraRig.MinCenter);
+                }
+            }
+#endif
         }
     }
 }

@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 19 Sunken Prison Pit Mirrored
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 1
+  title: Sunken Prison Pit
+  size: {x: 32, y: 14}
+  advanced: 1
+  shape: 7
+  firstLevel: 2
+  preferredLevel: 3
+  encounterCapacity: 6
+  restricted: 0
+  primary: {fileID: 11400000, guid: 92f140dfafb8e2745b3a3436c9388055, type: 2}
+  variants: []
+  masonry:
+  - center: {x: 13, y: 2}
+    size: {x: 6, y: 4}
+    kind: 0
+  - center: {x: -13, y: 2}
+    size: {x: 6, y: 4}
+    kind: 0
+  startingPosition: {x: 0.9, y: 0.055}
+  sockets:
+  - side: 1
+    position: {x: 14, y: 4}
+    arrival: {x: 13.1, y: 4.055}
+  - side: 0
+    position: {x: -14, y: 4}
+    arrival: {x: -13.1, y: 4.055}
+  - side: 2
+    position: {x: -5, y: 5.8}
+    arrival: {x: -5.9, y: 5.855}
+  - side: 3
+    position: {x: -0, y: 0}
+    arrival: {x: 0.9, y: 0.055}
+  platforms:
+  - center: {x: 7.5, y: 1.91}
+    size: {x: 5, y: 0.18}
+    kind: 2
+  - center: {x: -7.5, y: 1.91}
+    size: {x: 5, y: 0.18}
+    kind: 1
+  - center: {x: 4, y: 3.91}
+    size: {x: 6, y: 0.18}
+    kind: 3
+  - center: {x: -4, y: 3.71}
+    size: {x: 6, y: 0.18}
+    kind: 1
+  - center: {x: -6, y: 5.71}
+    size: {x: 6, y: 0.18}
+    kind: 2
+  upperRoute: []
+  guards:
+  - {x: 9.35, y: 2.045}
+  - {x: -9.35, y: 2.045}
+  - {x: -1.6500001, y: 3.8450003}
+  - {x: 1.6500001, y: 4.045}
+  - {x: 4, y: 4.045}
+  - {x: 6.35, y: 4.045}
+  encounters: []
+  reward: {x: -4, y: 0}
+  lanterns:
+  - {x: 4.6000004, y: 2.45}
+  - {x: -3.3999996, y: 2.45}
+  - {x: 12.6, y: 6.7}
+  - {x: 4.6000004, y: 6.7}
+  - {x: -11.4, y: 6.7}
+  - {x: 11.1, y: 10.95}
+  - {x: 3.1000004, y: 10.95}
+  - {x: -4.8999996, y: 10.95}
+  - {x: -12.9, y: 10.95}
+  healing: 0
+  marks: 4
+  bonusLoot: {fileID: 0}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers:
+  - position: {x: 9.35, y: 2.045}
+    role: 1
+    surfaceWidth: 5
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -9.35, y: 2.045}
+    role: 1
+    surfaceWidth: 5
+    clearance: 3.4
+    firingLane: 1
+    heavy: 0
+  - position: {x: 6.35, y: 4.045}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 4, y: 4.045}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 1.6500001, y: 4.045}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -1.6500001, y: 3.8450003}
+    role: 1
+    surfaceWidth: 6
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 6, y: 6}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

@@ -54,6 +54,10 @@ A slot keeps the same relic identity and swaps to its configured upgraded effect
 
 A loop requires a legal adjacent connection that preserves the route minimum, so the realized rate depends on layout. Each early reservation chooses between 1-1 and 1-2 at equal probability. The late merchant reservation chooses between 1-4 and 1-5 at equal probability. Remaining unique types are drawn by eligible weight, following the documented availability rules. Dungeon directions are selected equally between each axis’s two orientations, with subsequent path steps selecting equally between those axes. The first combat template has a two-thirds chance to use the lighter compatible selection. [Encounter weights and budgets](ENEMIES.md)
 
+## Advanced room selection
+
+The level’s combat count, specials, terminal room and budget still come from the existing floor profile. Advanced templates begin at an explicit eligible level and get more weight near their preferred level. The planner favors different shapes across consecutive fights, keeps some legacy grounded layouts in the mix and avoids reusing a primary room when a fresh compatible layout is available. A mirror shares its original’s identity. Room selection, mirrored geometry, enemy composition, enemy placement, scenery and loot each use their own seeded randomness.
+
 ## Ownership and authoring
 
 `WorldDefinition` owns the ordered levels, room and opponent catalogs, special weights, loot and prices, and an optional future world reference. Each `LevelDefinition` configures the room counts, roster and budget, atmosphere, and terminal role. The master seed derives separate streams for level layout, room templates, encounter plans, special selection, loot, and stock. Generation validates unique connected cells, reciprocal sockets, optional branches, and the minimum route to the terminal. Retry attempts are bounded.

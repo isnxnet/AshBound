@@ -56,6 +56,12 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView`. The run remains authoritative for the reward and opened state. `PlayerEquipment` buffers slot selection until the active attack ends, and `PrisonGuard` follows its last-known position briefly when sight breaks.
 
+### Advanced room geometry
+
+`RoomTemplate` owns collision rectangles, gate and arrival feet positions, platform styles and spawn metadata. `DungeonRoomView` builds the active room’s actual collision and supplies masonry to the existing tile and lighting pipeline. `RoomGeometry` queries the same authored dimensions and footing to build or validate slots. `RoomTraversal` checks a conservative standing/jumping/drop graph in the Editor. The procedural graph continues to store logical room cells, and runtime keeps a single active room. `DungeonGenerator` chooses a compatible primary template before an independent geometry roll picks a mirror.
+
+`PlayerMotor` owns per-deck ignored collision pairs. `OneWaySurface` supplies the effector and filters physical sight and attack queries. `RoomEncounter` owns the live-enemy count, while `DungeonHud` draws the discovered footprint and can point toward the final offscreen enemy. `CourseCamera` uses the template’s bounds and a small vertical look-ahead in taller rooms.
+
 ### World and level progression
 
 `WorldDefinition` derives level seeds, allocates special rooms and references the active room, enemy, and reward catalogs. `LevelDefinition` sets the intended route and encounter budget. `EncounterPlanner` adapts authored formations with spawn markers filtered for terrain, entry spacing, and enemy movement. `DungeonLevelState` owns room visits, rewards, planned spawns, and special-room usage. `DungeonRun` keeps the same player, camera, feedback, and inventory while replacing the room and level state. See [world progression](WORLD_PROGRESSION.md).

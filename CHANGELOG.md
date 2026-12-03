@@ -1,5 +1,12 @@
 # Changelog
 
+## Milestone 9.5 — Advanced rooms and vertical combat
+
+- Added 17 combat layouts and six seeded mirrors to the five-level Forgotten Prison, including a prison tower, cross vault, pit, and mixed-level complex.
+- Added jump-through iron, timber, and chain-supported walkways, with **S/Down + Space** to drop through the current deck.
+- Added geometry-aware enemy positions, narrower heavy-enemy eligibility, vertical flight steering, and local guard navigation improvements.
+- Added editor room preview, traversal validation, minimap footprints, and an offscreen hint for the last enemy in a larger room.
+
 ## Unreleased
 
 ### Milestone 9 · Art direction, detailed pixel art, and 2D lighting overhaul

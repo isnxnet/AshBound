@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ashbound.Combat;
+using Ashbound.Player;
 using Ashbound.Relics;
 using UnityEngine;
 
@@ -25,23 +26,28 @@ namespace Ashbound.Enemies
         private Rigidbody2D body;
         private Collider2D shape, targetShape;
         private EncounterPressure pressure;
+        private IReadOnlyList<BoxCollider2D> roomWalkways;
         private Rect room;
         private Vector2 home, aim;
         private float stateUntil, readyAt, strideTime, lastNear, poise;
         private int terrain, terrainLayer, facing = 1, attackIndex;
         private bool diveHit;
         private readonly List<RaycastHit2D> diveContacts = new(8);
+        private readonly List<RaycastHit2D> terrainHits = new(8);
+        private float obstacleSide;
         private readonly List<SpriteRenderer> warnings = new(6);
 
         private Vector2 Center => shape.bounds.center;
 
-        public void Configure(CombatHealth victim, CombatFeedback effects, EncounterPressure coordinator, Rect limits, float offset)
+        public void Configure(CombatHealth victim, CombatFeedback effects, EncounterPressure coordinator, Rect limits, float offset,
+            IReadOnlyList<BoxCollider2D> walkways = null)
         {
             target = victim;
             targetShape = target.GetComponent<Collider2D>();
             feedback = effects;
             pressure = coordinator;
             room = limits;
+            roomWalkways = walkways;
             home = transform.position;
             readyAt = Time.time + 0.45f + offset;
         }
@@ -57,7 +63,12 @@ namespace Ashbound.Enemies
             health.Died += Die;
         }
 
-        private void Start() => pressure?.IgnoreBodies(health, target);
+        private void Start()
+        {
+            pressure?.IgnoreBodies(health, target);
+            if (!definition.Flying || roomWalkways == null) return;
+            foreach (var deck in roomWalkways) Physics2D.IgnoreCollision(shape, deck);
+        }
 
         private void OnDestroy()
         {
@@ -69,7 +80,8 @@ namespace Ashbound.Enemies
         {
             if (State == Phase.Dead || target == null || !target.Alive) return;
             float now = Time.time;
-            if (!room.Contains(body.position) && body.position.y < room.yMin - 0.3f)
+            if (!room.Contains(body.position) && (body.position.y < room.yMin - 0.5f ||
+                body.position.y > room.yMax + 0.5f || body.position.x < room.xMin - 0.5f || body.position.x > room.xMax + 0.5f))
             {
                 body.position = home;
                 body.linearVelocity = Vector2.zero;
@@ -127,7 +139,7 @@ namespace Ashbound.Enemies
             if (definition.Flying)
             {
                 var goal = new Vector2(point.x - Mathf.Sign(delta.x) * 1.5f,
-                    Mathf.Clamp(target.transform.position.y + 2.15f, 0.85f, Mathf.Min(4.65f, room.yMax - 1.8f)));
+                    Mathf.Clamp(target.transform.position.y + 2.15f, 0.85f, room.yMax - 1.8f));
                 FlyToward(goal + separation);
                 return;
             }
@@ -154,7 +166,7 @@ namespace Ashbound.Enemies
                 if (delta.magnitude < attack.minRange || delta.magnitude > attack.range) continue;
                 if (attack.kind == EnemyAttackKind.Dive && delta.y > 0.65f) continue;
                 if (definition.Heavy && (Mathf.Abs(delta.y) > 0.9f || !Grounded())) continue;
-                if (!clear && !(attack.kind == EnemyAttackKind.Bomb && LobPath(point, attack))) continue;
+                if (attack.kind == EnemyAttackKind.Bomb ? !LobPath(point, attack) : !clear) continue;
                 if (!pressure.Reserve(health, attack)) return false;
                 attackIndex = (index + 1) % attacks.Length;
                 CurrentAttack = attack;
@@ -226,7 +238,9 @@ namespace Ashbound.Enemies
                     EnemyHazard.Place(attack, health, target, feedback, FloorOrigin, Vector2.left * attack.speed, false);
                     break;
                 case EnemyAttackKind.Rune:
-                    EnemyHazard.Place(attack, health, target, feedback, CommittedPoint, Vector2.zero, true);
+                    var surface = Physics2D.Raycast(CommittedPoint, Vector2.down, 5.5f, terrain);
+                    if (surface) EnemyHazard.Place(attack, health, target, feedback,
+                        surface.point + Vector2.up * 0.31f, Vector2.zero, true);
                     break;
                 case EnemyAttackKind.Dive:
                     diveHit = false;
@@ -254,17 +268,26 @@ namespace Ashbound.Enemies
             return true;
         }
 
-        private bool Blocked(Vector2 from, Vector2 to) => Physics2D.Linecast(from, to, terrain).collider != null;
+        private bool Blocked(Vector2 from, Vector2 to) => OneWaySurface.Blocks(from, to, terrain, terrainHits);
 
         private bool LobPath(Vector2 point, EnemyAttack attack)
         {
-            if (Mathf.Abs(point.y - Center.y) > 2.2f) return false;
             Vector2 origin = Muzzle;
-            Vector2 top = (origin + point) * 0.5f + Vector2.up * (attack.gravity * 0.065f);
-            return !Blocked(origin, top) && !Blocked(top, point);
+            Vector2 velocity = EnemyProjectile.LobVelocity(origin, point, attack);
+            float duration = EnemyProjectile.LobDuration(origin, point, attack);
+            Vector2 previous = origin;
+            for (int i = 1; i <= 8; i++)
+            {
+                float t = i * duration / 8f;
+                Vector2 next = origin + velocity * t - Vector2.up * (attack.gravity * t * t * 0.5f);
+                Vector2 step = next - previous;
+                if (OneWaySurface.BlocksCircle(previous, attack.radius, step, step.magnitude, terrain, terrainHits)) return false;
+                previous = next;
+            }
+            return true;
         }
 
-        private bool Grounded() => Physics2D.Raycast(body.position + Vector2.up * 0.1f, Vector2.down, 0.22f, terrain).collider != null;
+        private bool Grounded() => body.linearVelocityY <= 0.1f && Physics2D.Raycast(body.position + Vector2.up * 0.1f, Vector2.down, 0.22f, terrain).collider != null;
 
         private void MoveGround(float intent, bool drop)
         {
@@ -286,12 +309,22 @@ namespace Ashbound.Enemies
             Vector2 delta = goal - body.position;
             float radius = Mathf.Min(shape.bounds.extents.x, shape.bounds.extents.y) * 0.88f;
             Vector2 flight = Vector2.ClampMagnitude(delta * 2.8f, definition.speed) * MovementScale;
-            if (flight.sqrMagnitude > 0.02f && Physics2D.CircleCast(Center, radius, flight.normalized, 0.4f, terrain).collider != null)
+            if (flight.sqrMagnitude > 0.02f && BlockedFlight(flight, 0.55f))
             {
                 Vector2 side = Vector2.Perpendicular(flight).normalized;
-                if (Physics2D.CircleCast(Center, radius, side, 0.65f, terrain).collider != null) side = -side;
+                if (obstacleSide == 0f) obstacleSide = BlockedFlight(side, 0.8f) ? -1f : 1f;
+                side *= obstacleSide;
+                if (BlockedFlight(side, 0.65f))
+                {
+                    side = -side;
+                    obstacleSide = -obstacleSide;
+                }
                 flight = side * definition.speed * MovementScale * 0.68f;
             }
+            else obstacleSide = 0f;
+
+            bool BlockedFlight(Vector2 direction, float distance) =>
+                OneWaySurface.BlocksCircle(Center, radius, direction, distance, terrain, terrainHits);
             body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, flight, definition.acceleration * Time.fixedDeltaTime);
             facing = targetShape.bounds.center.x >= Center.x ? 1 : -1;
         }

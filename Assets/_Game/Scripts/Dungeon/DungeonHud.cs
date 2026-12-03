@@ -11,7 +11,8 @@ namespace Ashbound.Dungeon
     public sealed class DungeonHud : MonoBehaviour
     {
         public DungeonRun run;
-        private GUIStyle title, text, muted, glyph, center, button, input, pickupDescription;
+        private GUIStyle title, roomTitle, text, muted, glyph, center, button, input, pickupDescription;
+        private readonly GUIContent roomTitleContent = new();
         private readonly WardenHud wardenHud = new();
         private readonly DungeonStationHud stations = new();
         private bool expanded;
@@ -51,7 +52,7 @@ namespace Ashbound.Dungeon
             float height = Screen.height / scale;
 
             AshboundUiChrome.DrawFramedPanel(new Rect(22, 20, 355, 96), true, false);
-            GUI.Label(new Rect(36, 26, 325, 29), run.Current.Template.title, title);
+            DrawRoomTitle(run.Current.Template.title);
             GUI.Label(new Rect(36, 56, 105, 24), $"Health  {run.player.Current} / {run.player.maximum}", text);
             if (run.World?.coin != null) SpritePreview.Draw(run.World.coin, new Rect(151, 60, 16, 16));
             GUI.Label(new Rect(170, 56, 192, 24), $"{run.Marks} marks  ·  {run.LevelCode}", text);
@@ -60,6 +61,7 @@ namespace Ashbound.Dungeon
             string status = run.Warden != null ? "" : run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
                 run.Current.Kind == RoomKind.Start ? run.Graph.Destination.Kind == RoomKind.Exit ? "Find the descent" : "Find the Warden" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
+            DrawFinalEnemyHint(width, height);
             for (int slot = 0; slot < 2; slot++)
                 DrawWeaponSlot(new Rect(22 + slot * 180, 122, 175, 37), slot);
 
@@ -75,9 +77,9 @@ namespace Ashbound.Dungeon
             }
 
             if (!run.Ended) DrawRelicStrip();
-            Fill(new Rect(22, height - 56, 838, 36), Panel);
-            GUI.Label(new Rect(36, height - 53, 810, 30),
-                "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map   ·   I Relics", text);
+            Fill(new Rect(22, height - 56, 973, 36), Panel);
+            GUI.Label(new Rect(36, height - 53, 946, 30),
+                "A/D Move   ·   Space Jump   ·   S + Space Drop   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map   ·   I Relics", text);
             var nearbyRelic = run.NearbyRelic;
             bool showAcquired = !run.StationOpen && !inspectRelics && run.AcquiredRelic != null && !run.Ended && Time.unscaledTime < run.AcquiredRelicUntil;
             if (run.Notice != null && !run.Ended && run.NearbyWeapon == null && nearbyRelic == null && !showAcquired)
@@ -281,10 +283,57 @@ namespace Ashbound.Dungeon
                 };
                 bool used = state.StationUsed || (room.Kind == RoomKind.Treasure && state.RewardCollected && state.AvailableRelic == null && state.DroppedWeapon == null) ||
                     (room.Kind == RoomKind.Merchant && state.Stock.Length > 0 && state.Stock.All(offer => offer.Sold));
-                if (icon != null && known && !state.Cleared && !used)
+                if (known && room.Template.advanced)
+                    DrawFootprint(bounds, room.Template, state.Cleared ? Dim : Paper);
+                else if (icon != null && known && !state.Cleared && !used)
                     SpritePreview.Draw(icon, new Rect(bounds.x + 2, bounds.y + 2, size - 4, size - 4));
                 else GUI.Label(bounds, used ? "·" : mark, glyph);
                 if (debug && GUI.Button(bounds, GUIContent.none, GUIStyle.none)) run.DebugWarp(room.Id);
+            }
+        }
+
+        private void DrawRoomTitle(string label)
+        {
+            var bounds = new Rect(36, 26, 325, 29);
+            if (roomTitleContent.text != label)
+            {
+                roomTitleContent.text = label;
+                roomTitle.fontSize = title.fontSize;
+                float width = roomTitle.CalcSize(roomTitleContent).x;
+                if (width > bounds.width)
+                    roomTitle.fontSize = Mathf.Max(12, Mathf.FloorToInt(roomTitle.fontSize * (bounds.width - 4f) / width));
+            }
+            GUI.Label(bounds, roomTitleContent, roomTitle);
+        }
+
+        private void DrawFinalEnemyHint(float width, float height)
+        {
+            if (run.Ended || run.Transitioning || !run.Current.Template.advanced || run.View.LivingEnemies.Count != 1) return;
+            var enemy = run.View.LivingEnemies[0];
+            if (enemy == null) return;
+            var viewport = run.cameraRig.GetComponent<Camera>().WorldToViewportPoint(enemy.transform.position + Vector3.up * 0.7f);
+            if (viewport.x > 0.03f && viewport.x < 0.97f && viewport.y > 0.04f && viewport.y < 0.96f) return;
+            Vector2 delta = (Vector2)viewport - Vector2.one * 0.5f;
+            string direction = Mathf.Abs(delta.x) > Mathf.Abs(delta.y) ? delta.x > 0f ? "→" : "←" : delta.y > 0f ? "↑" : "↓";
+            var hint = new Rect(width * 0.5f - 78f, height - 153f, 156f, 27f);
+            Fill(hint, Panel);
+            GUI.Label(hint, $"{direction}   Last enemy", center);
+        }
+
+        private static void DrawFootprint(Rect bounds, RoomTemplate room, Color tint)
+        {
+            const int columns = 7;
+            const int rows = 6;
+            float scale = (bounds.width - 4f) / Mathf.Max(room.size.x, room.size.y);
+            Vector2 steps = new(room.size.x * scale / columns, room.size.y * scale / rows);
+            Vector2 corner = bounds.center - new Vector2(steps.x * columns, steps.y * rows) * 0.5f;
+            for (int y = 0; y < rows; y++)
+            for (int x = 0; x < columns; x++)
+            {
+                Vector2 point = new(room.size.x * ((x + 0.5f) / columns - 0.5f), room.size.y * (1f - (y + 0.5f) / rows));
+                bool filled = false;
+                foreach (var mass in room.masonry) filled |= mass.Bounds.Contains(point);
+                if (!filled) Fill(new Rect(corner.x + x * steps.x, corner.y + y * steps.y, steps.x + 0.12f, steps.y + 0.12f), tint);
             }
         }
 
@@ -315,6 +364,7 @@ namespace Ashbound.Dungeon
         {
             if (title != null) return;
             title = Label(23, Brass, FontStyle.Bold);
+            roomTitle = new GUIStyle(title) { wordWrap = false };
             text = Label(15, Paper);
             muted = Label(14, Dim);
             pickupDescription = new GUIStyle(muted) { wordWrap = true, alignment = TextAnchor.UpperLeft };

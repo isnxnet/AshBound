@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ashbound.Player
@@ -20,6 +21,8 @@ namespace Ashbound.Player
         private float recoilLockRemaining;
         private float hurtLockRemaining;
         private bool jumpHeld;
+        private bool dropQueued;
+        private readonly List<Collider2D> ignoredPlatforms = new(2);
         private bool dashQueued;
         private bool groundJumpAvailable;
         private bool airJumpAvailable = true;
@@ -99,12 +102,15 @@ namespace Ashbound.Player
             terrainFilter.SetLayerMask(terrain);
         }
 
-        public void SetInput(float horizontal, bool held, bool jumpPressed, bool dashPressed)
+        public void SetInput(float horizontal, bool held, bool jumpPressed, bool dashPressed, bool dropHeld = false)
         {
             move = Mathf.Clamp(horizontal, -1f, 1f);
             jumpHeld = held;
             if (jumpPressed)
+            {
+                dropQueued = dropHeld;
                 jumpBuffer = settings.jumpBufferTime;
+            }
             dashQueued |= dashPressed;
         }
 
@@ -113,11 +119,14 @@ namespace Ashbound.Player
             move = 0f;
             jumpHeld = false;
             jumpBuffer = -1f;
-            dashQueued = false;
+            dashQueued = dropQueued = false;
         }
+
+        private void OnDisable() => RestorePlatforms(true);
 
         public void ResetAt(Vector2 position)
         {
+            RestorePlatforms(true);
             body.position = position;
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             discardPreviousContacts = true;
@@ -141,6 +150,7 @@ namespace Ashbound.Player
         private void FixedUpdate()
         {
             float step = Time.fixedDeltaTime;
+            RestorePlatforms(false);
             Vector2 velocity = body.linearVelocity;
             // Physics refreshes contact pairs on its next simulation after a teleport.
             int count = discardPreviousContacts ? 0 : capsule.GetContacts(terrainFilter, contacts);
@@ -155,6 +165,10 @@ namespace Ashbound.Player
             dashCooldown = Mathf.Max(0f, dashCooldown - step);
             recoilLockRemaining = Mathf.Max(0f, recoilLockRemaining - step);
             hurtLockRemaining = Mathf.Max(0f, hurtLockRemaining - step);
+
+            if (dropQueued && IsGrounded && !IsDashing && !dashQueued && !IsHurt && DropThrough(count))
+                velocity.y = Mathf.Min(velocity.y, -3.5f);
+            dropQueued = false;
 
             if (IsDashing && HitDashWall(count))
                 dashRemaining = 0f;
@@ -211,7 +225,8 @@ namespace Ashbound.Player
         {
             bool grounded = false;
             for (int i = 0; verticalSpeed <= 0.05f && i < count; i++)
-                grounded |= contacts[i].normal.y >= settings.groundNormalMinimum;
+                grounded |= contacts[i].normal.y >= settings.groundNormalMinimum &&
+                    !ignoredPlatforms.Contains(Support(contacts[i]));
 
             if (grounded)
             {
@@ -230,10 +245,53 @@ namespace Ashbound.Player
             IsGrounded = grounded;
         }
 
+        private Collider2D Support(ContactPoint2D contact) =>
+            contact.collider == capsule ? contact.otherCollider : contact.collider;
+
+        private bool DropThrough(int count)
+        {
+            Collider2D platform = null;
+            for (int i = 0; i < count; i++)
+            {
+                if (contacts[i].normal.y < settings.groundNormalMinimum) continue;
+                var support = Support(contacts[i]);
+                if (ignoredPlatforms.Contains(support)) continue;
+                if (!OneWaySurface.IsOneWay(support)) return false;
+                if (platform == null || support.bounds.max.y > platform.bounds.max.y)
+                    platform = support;
+            }
+            if (platform == null) return false;
+            Physics2D.IgnoreCollision(capsule, platform, true);
+            ignoredPlatforms.Add(platform);
+            IsGrounded = groundJumpAvailable = cutJumpOnRelease = false;
+            jumpBuffer = -1f;
+            coyote = 0f;
+            return true;
+        }
+
+        private void RestorePlatforms(bool force)
+        {
+            if (ignoredPlatforms.Count == 0) return;
+            Bounds playerBounds = capsule.bounds;
+            for (int i = ignoredPlatforms.Count - 1; i >= 0; i--)
+            {
+                var platform = ignoredPlatforms[i];
+                if (platform != null && platform.enabled && platform.gameObject.activeInHierarchy)
+                {
+                    Bounds surface = platform.bounds;
+                    if (!force && playerBounds.max.y > surface.max.y - 0.02f &&
+                        playerBounds.max.x > surface.min.x && playerBounds.min.x < surface.max.x &&
+                        playerBounds.min.y < surface.max.y + 0.1f) continue;
+                    Physics2D.IgnoreCollision(capsule, platform, false);
+                }
+                ignoredPlatforms.RemoveAt(i);
+            }
+        }
+
         private bool HitDashWall(int count)
         {
             for (int i = 0; i < count; i++)
-                if (contacts[i].normal.x * Facing < -0.75f)
+                if (contacts[i].normal.x * Facing < -0.75f && !OneWaySurface.IsOneWay(Support(contacts[i])))
                     return true;
 
             return false;

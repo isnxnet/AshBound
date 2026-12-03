@@ -41,6 +41,10 @@ Use detailed, hand-authored-looking dark fantasy pixel art. Set iron bars, chain
 | Warm light | `#E5AC69`, `#F5BB77` |
 | Safe marker | `#64BEB2` |
 
+## Walkways and irregular rooms
+
+Keep load-bearing masonry thick and aligned to the stone tiles. Jump-through iron decks use the open grate silhouette, timber uses the horizontal beam lip, and suspended decks add chains anchored at the nearest actual ceiling above the span. Iron posts and timber supports sit behind the deck and follow the nearest masonry floor beneath them. Supports have no collision and leave the deck’s top edge clearly visible. Keep overhead lights and ornaments clear of elevated doors. Wall, chain, fog, particle, and parallax assets come from the existing Forgotten Prison set.
+
 ## Scale and import
 
 - Use a 640 × 360 camera reference at 32 pixels per unit (`PixelPerfectCamera` with `GridSnapping.PixelSnapping`, `allowHDR = true`, `allowMSAA = false`, `upscaleRT = false`). Review framing at 1280 × 720 and 1920 × 1080. Standard tiles are 32 × 32. The Exile character uses 48 × 56 frames with a consistent ground anchor, enemies use 76 × 80 (Guard 54 × 64), and The Warden uses 268 × 168.

@@ -47,9 +47,12 @@ namespace Ashbound.Enemies
         internal static Vector2 LobVelocity(Vector2 origin, Vector2 point, EnemyAttack attack)
         {
             Vector2 delta = point - origin;
-            float flight = Mathf.Clamp(Mathf.Abs(delta.x) / attack.speed, 0.48f, 0.92f);
+            float flight = LobDuration(origin, point, attack);
             return delta / flight + Vector2.up * (0.5f * attack.gravity * flight);
         }
+
+        internal static float LobDuration(Vector2 origin, Vector2 point, EnemyAttack attack) =>
+            Mathf.Clamp(Mathf.Abs(point.x - origin.x) / attack.speed, 0.48f, 0.92f);
 
         private void Orient() => transform.rotation = Quaternion.Euler(0f, 0f,
             Vector2.SignedAngle(Vector2.right, velocity));

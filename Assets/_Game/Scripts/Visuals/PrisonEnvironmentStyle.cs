@@ -29,6 +29,11 @@ namespace Ashbound.Visuals
         public TileBase wallRightTile;
         public Sprite slabSprite;
 
+        [Header("Walkways")]
+        public Sprite ironWalkway;
+        public Sprite timberWalkway;
+        public Sprite walkwayPost;
+
         [Header("Parallax Layers")]
         public Sprite parallaxFar;
         public Sprite parallaxMid;

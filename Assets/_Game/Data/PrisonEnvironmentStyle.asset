@@ -44,6 +44,9 @@ MonoBehaviour:
   wallLeftTile: {fileID: 11400000, guid: 689993daea85e994693bc876923fee18, type: 2}
   wallRightTile: {fileID: 11400000, guid: 0783ebf863502404ab6ac361e5c82ad4, type: 2}
   slabSprite: {fileID: 21300000, guid: fd2a967868231cd44b6ce09bc29e5a84, type: 3}
+  ironWalkway: {fileID: 21300000, guid: 4e3d453069d116d49943aff18886d050, type: 3}
+  timberWalkway: {fileID: 21300000, guid: 90926cc6fbfd0f84db22ee617f9682fe, type: 3}
+  walkwayPost: {fileID: 21300000, guid: e8c9a14e597e22f4cb28c39dc0a325ac, type: 3}
   parallaxFar: {fileID: 21300000, guid: a8da31d2940891b479841945bc5e73ec, type: 3}
   parallaxMid: {fileID: 21300000, guid: f193b20fa0764b949aa7029c3a393c15, type: 3}
   parallaxLayers:

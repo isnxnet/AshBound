@@ -43,7 +43,11 @@ namespace Ashbound.Dungeon
             if (spawns != null)
             {
                 foreach (var spawn in spawns)
-                    Register(Spawn(spawn.enemy.prefab, spawn.position, view.GuardRoot, target, effects, pressure, room, variation), spawn.enemy.Heavy ? 3 : 1);
+                {
+                    var enemy = Spawn(spawn.enemy.prefab, spawn.position, view.GuardRoot, target, effects, pressure, room,
+                        variation, view.WalkwayColliders);
+                    Register(enemy, spawn.enemy.Heavy ? 3 : 1);
+                }
             }
             else
             {
@@ -56,9 +60,11 @@ namespace Ashbound.Dungeon
             void Register(CombatHealth enemy, int marks)
             {
                 state.EnemiesRemaining++;
+                view.LivingEnemies.Add(enemy);
                 enemy.Died += () =>
                 {
                     state.EnemiesRemaining--;
+                    view.LivingEnemies.Remove(enemy);
                     defeated?.Invoke(marks);
                     if (state.Cleared) cleared();
                 };
@@ -66,7 +72,8 @@ namespace Ashbound.Dungeon
         }
 
         public static CombatHealth Spawn(CombatHealth prefab, Vector2 location, Transform root, CombatHealth target,
-            CombatFeedback effects, EncounterPressure pressure, Rect room, System.Random variation)
+            CombatFeedback effects, EncounterPressure pressure, Rect room, System.Random variation,
+            System.Collections.Generic.IReadOnlyList<BoxCollider2D> walkways = null)
         {
             var enemy = UnityEngine.Object.Instantiate(prefab, location, Quaternion.identity, root);
             pressure.Register(enemy);
@@ -74,11 +81,12 @@ namespace Ashbound.Dungeon
             {
                 guard.target = target;
                 guard.effects = effects;
+                guard.ConfigureRoom(room);
                 guard.ConfigureVariation(1f + (float)(variation.NextDouble() - 0.5) * 0.12f,
                     (float)(variation.NextDouble() - 0.5) * 0.045f, 0, variation.Next(2) == 0 ? -1 : 1);
             }
             else if (enemy.TryGetComponent<EnemyActor>(out var actor))
-                actor.Configure(target, effects, pressure, room, (float)variation.NextDouble() * 0.28f);
+                actor.Configure(target, effects, pressure, room, (float)variation.NextDouble() * 0.28f, walkways);
             return enemy;
         }
     }

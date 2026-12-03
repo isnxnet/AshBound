@@ -65,23 +65,29 @@ namespace Ashbound.Dungeon
         public static void ValidateTemplate(RoomTemplate template)
         {
             void Check(bool condition, string message) => Require(condition, $"{template.name}: {message}");
-            Check(template.size.x >= 22 && template.size.y >= 12, "Room must contain the side-scrolling camera.");
+            Check(template.size.x >= (template.advanced ? 16 : 22) && template.size.y >= 12, "Room dimensions are too small.");
             Check(template.sockets.Length > 0 && template.sockets.Select(socket => socket.side).Distinct().Count() == template.sockets.Length,
                 "Door sockets must be unique.");
             Check((template.kind == RoomKind.Combat) == (template.guards.Length > 0), "Only combat rooms should have guards.");
-            var terrain = template.platforms.Concat(template.upperRoute).Select(platform => platform.Bounds).ToArray();
-            var interior = new Rect(-template.size.x / 2, 0, template.size.x, template.size.y);
+            var terrain = template.platforms.Concat(template.upperRoute).Concat(template.masonry).Select(platform => platform.Bounds).ToArray();
+            var interior = template.Interior;
 
-            foreach (var rect in terrain)
-                Check(rect.width > 0 && rect.height > 0 && interior.Contains(rect.min) && interior.Contains(rect.max),
-                    "Platforms must be inside the room.");
+            for (int i = 0; i < terrain.Length; i++)
+            {
+                var rect = terrain[i];
+                Check(rect.width > 0 && rect.height > 0 && rect.xMin >= interior.xMin && rect.xMax <= interior.xMax &&
+                    rect.yMin >= 0f && rect.yMax <= interior.yMax, "Terrain must be inside the room.");
+                if (!template.advanced) continue;
+                for (int j = i + 1; j < terrain.Length; j++)
+                    Check(!rect.Overlaps(terrain[j]), $"Terrain overlaps at {rect.center} and {terrain[j].center}.");
+            }
             foreach (var socket in template.sockets)
             {
                 Check(interior.Contains(socket.position) && interior.Contains(socket.arrival), "Door marker outside the room.");
-                Check(Standing(socket.position, 1.5f) && Standing(socket.arrival, 1.5f), "Door needs floor and headroom.");
+                Check(Standing(socket.position, 1.5f) && Standing(socket.arrival, 1.5f), $"{socket.side} door at {socket.position} needs floor and headroom at the gate and arrival {socket.arrival}.");
                 foreach (var guard in template.guards)
                     Check(Vector2.Distance(socket.arrival, guard) >= 3.5f, "Guard spawn too close to a door arrival.");
-                if (socket.side == DoorSide.Up && socket.position.y >= 0.14f)
+                if (!template.advanced && socket.side == DoorSide.Up && socket.position.y >= 0.14f)
                 {
                     float height = 0;
                     Rect? previous = null;

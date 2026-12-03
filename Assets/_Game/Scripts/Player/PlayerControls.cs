@@ -40,8 +40,12 @@ namespace Ashbound.Player
             if (course != null && reset.WasPressedThisFrame())
                 course.Restart();
 
+            var keys = Keyboard.current;
+            var pad = Gamepad.current;
+            bool down = keys?.sKey.isPressed == true || keys?.downArrowKey.isPressed == true ||
+                pad?.dpad.down.isPressed == true || pad?.leftStick.ReadValue().y < -0.55f;
             motor.SetInput(move.ReadValue<float>(), jump.IsPressed(),
-                jump.WasPressedThisFrame(), dash.WasPressedThisFrame());
+                jump.WasPressedThisFrame(), dash.WasPressedThisFrame(), down);
         }
     }
 }

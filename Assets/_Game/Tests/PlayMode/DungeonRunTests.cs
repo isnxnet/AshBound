@@ -52,6 +52,29 @@ namespace Ashbound.Tests
             Assert.That(run.RunSeed, Is.EqualTo(seed));
         }
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator AdvancedRoomPreviewActivatesEnemiesAndWalkwayCollisionPairs()
+        {
+            var tower = run.World.rooms.Single(room => room.title == "Vertical Prison Tower");
+            Assert.That(run.PreviewRoom(tower, -1923, 4, DoorSide.Up, true), Is.True);
+            yield return WaitUntil(() => run.Current.Template == tower && !run.Transitioning && motor.IsGrounded);
+            Assert.That(motor.Position.y, Is.EqualTo(tower.Entrance(DoorSide.Up).position.y).Within(0.14f));
+            Assert.That(run.View.GuardRoot.gameObject.activeInHierarchy, Is.True);
+            Assert.That(run.State.Locked, Is.True);
+            var bats = run.View.GuardRoot.GetComponentsInChildren<EnemyActor>().Where(actor => actor.definition.Flying).ToArray();
+            Assert.That(bats, Is.Not.Empty);
+            foreach (var bat in bats)
+                foreach (var deck in run.View.GetComponentsInChildren<PlatformEffector2D>())
+                    Assert.That(Physics2D.GetIgnoreCollision(bat.GetComponent<Collider2D>(), deck.GetComponent<Collider2D>()), Is.True);
+            ClearRoom();
+            yield return WaitUntil(() => run.State.Cleared && Time.timeScale > 0);
+            Assert.That(run.View.Doors.Where(door => door.Destination != null).All(door => door.Available), Is.True);
+            PositionAt(tower.reward + Vector2.up * 0.05f);
+            Assert.That(run.Interact(), Is.True);
+        }
+#endif
+
         [UnityTest]
         public IEnumerator KeyboardDoorLocksThenRewardAndHealthPersistWhenBacktracking()
         {

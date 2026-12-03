@@ -15,6 +15,7 @@ namespace Ashbound.Combat
         private readonly ContactFilter2D filter = new() { useTriggers = true };
         private CombatHealth owner;
         private int terrainMask;
+        private readonly System.Collections.Generic.List<RaycastHit2D> terrainHits = new(8);
         private SlashEffect slashEffect;
         private Vector2 direction;
         private Vector2 size;
@@ -130,7 +131,7 @@ namespace Ashbound.Combat
 
                 // Preserve vertical slash and pogo behavior across ledge lips.
                 if (Mathf.Abs(direction.x) > 0.5f &&
-                    Physics2D.Linecast(Origin, hitPoint, terrainMask).collider != null)
+                    Ashbound.Player.OneWaySurface.Blocks(Origin, hitPoint, terrainMask, terrainHits))
                     continue;
 
                 Vector2 legacyImpulse = direction * shove + Vector2.up * 1.8f;

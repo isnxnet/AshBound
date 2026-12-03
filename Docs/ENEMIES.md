@@ -62,6 +62,12 @@ The older standalone generation workflow uses a separate seeded roll for room-co
 
 Add an Encounter asset to the room template. Place grounded enemies on supported Floor or Perch markers. Place Sentinels on open Floor markers. Place Bats on clear Air markers within 4.65 units of floor height. Keep 3.5 units between each marker and every authored gate arrival, allow full collider clearance, and fit the expected depth budget. Run **Ashbound → Validate Dungeon Templates** to check markers and 1,000 seeds. Walk valid routes in Play Mode to check accessibility and pressure.
 
+## Advanced layouts
+
+Floor slots have load-bearing masonry and support frontline enemies. Perches may use stone or a one-way deck. The planner rechecks the actual body footprint, standing width and door separation after the room’s sockets are connected. Archers and Acolytes need a firing lane. Bombers also need overhead room, and check their actual projectile arc before committing. Sentinels need at least eight units of broad structural ground and 3.15 units of clearance. A Sentinel wave stops when its horizontal supporting surface changes elevation.
+
+Guards use local ground and ceiling probes to jump toward higher ledges, cross short gaps or descend at an edge. Ranged enemies keep their existing movement roles and can stand on catwalks. Acolyte runes anchor to nearby terrain beneath the committed target. Bats follow the player’s elevation, can fly through thin decks, and steer around masonry. An actor outside the room’s bounds returns to its authored spawn without awarding a kill. The room stays locked until every enemy is defeated.
+
 ## Development tools
 
 Open `Assets/_Game/Scenes/EnemyLab.unity` in Unity and press Play. Use **F4** to open the enemy panel. Select an enemy and spawn it on the open floor or Watch ledge. Mix repeated spawns, switch weapons, or clear the arena and restore health. **F3** opens the existing relic presets. Selected actors display sight and preferred-distance guides in Scene View, and the lab shows the latest actor's state. The scene is excluded from standalone builds.

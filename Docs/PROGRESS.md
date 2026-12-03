@@ -1,5 +1,11 @@
 # Development progress
 
+## 2026-12-03 · Milestone 9.5
+
+Implemented 17 advanced combat rooms and six seeded mirrors in the Forgotten Prison. Added one-way iron, timber, and suspended decks, per-deck drop-through, physical masonry silhouettes, geometry-aware encounters, vertical camera tracking and discovered minimap footprints. The editor room preview uses the regular dungeon’s terrain, transitions, enemies and reward logic.
+
+All 23 geometry assets passed the doorway-to-encounter round-trip check. Live preview loaded and cleared every new asset using scripted enemy defeats. The three starting weapons each cleared the Tower in a controlled live Editor check with fixed player and enemy positions and no relics. See [room authoring](DUNGEON_ROOMS.md) and [test evidence](TEST_REPORT.md) for the seed, physics and performance coverage. Unity passed 19 Edit Mode and 76 Play Mode tests. The Windows test build is in `Builds/Milestone9.5` and the Game View captures are in `Builds/RoomPreviews`. Unassisted full runs across multiple weapons and inputs remain open.
+
 ## Environment and planning
 
 - Preserved the existing Universal 2D project, scenes, template assets, and package versions. The open Editor uses Unity 6000.6.11f1 with URP 17.6.0, the 2D Renderer, Input System 1.20.1, Unity Pipeline 1.0.1, and Test Framework 1.8.0.

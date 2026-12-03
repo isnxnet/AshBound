@@ -39,6 +39,7 @@ namespace Ashbound.Dungeon
     public sealed class DungeonNode
     {
         public int Id { get; }
+        internal int CosmeticSeed { get; set; }
         public int EncounterDepth { get; internal set; }
         public Vector2Int Cell { get; }
         public RoomKind Kind { get; }

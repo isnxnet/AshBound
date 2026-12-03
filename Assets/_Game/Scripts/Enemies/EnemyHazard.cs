@@ -15,6 +15,7 @@ namespace Ashbound.Enemies
         private int terrain;
         private bool circle, struck, began, lingeringArt, followOwner;
         private Vector2 ownerOffset;
+        private float shockwaveFloor;
         private SpriteRenderer fallingDebris;
         private float fallDuration;
         public Vector2 Area => area;
@@ -46,6 +47,7 @@ namespace Ashbound.Enemies
             ownerOffset = (Vector2)(transform.position - source.transform.position);
             area = data.area;
             terrain = LayerMask.GetMask("AshboundTerrain");
+            shockwaveFloor = transform.position.y - area.y * 0.55f;
             activates = Time.time + (warning ?? data.warning);
             activeUntil = activates + data.active;
             expires = activeUntil + data.linger;
@@ -129,8 +131,9 @@ namespace Ashbound.Enemies
             Vector2 point = transform.position;
             Vector2 next = point + motion * Time.fixedDeltaTime;
             Vector2 leading = Vector2.right * Mathf.Sign(motion.x) * area.x * 0.46f;
-            if (Physics2D.Linecast(point + leading, next + leading, terrain).collider != null ||
-                Physics2D.Raycast(next + leading, Vector2.down, area.y * 0.55f + 0.4f, terrain).collider == null)
+            var support = Physics2D.Raycast(next + leading, Vector2.down, area.y * 0.55f + 0.4f, terrain);
+            if (Physics2D.Linecast(point + leading, next + leading, terrain).collider != null || !support ||
+                (attack.kind == EnemyAttackKind.Shockwave && Mathf.Abs(support.point.y - shockwaveFloor) > 0.16f))
             {
                 Destroy(gameObject);
                 return false;

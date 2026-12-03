@@ -17,6 +17,12 @@ Play from the [Sanctuary Hall](SANCTUARY_HALL.md). Move with **A/D**, jump or do
 
 `PlayerControls` collects input edges, and `PlayerMotor` owns movement in fixed physics steps. Terrain is a separate physics layer. The follow camera smooths look-ahead and vertical tracking, clamps to room bounds, snaps at room changes, and applies hit impulse and shake. See [architecture](ARCHITECTURE.md) for component responsibilities and feedback.
 
+## Jump-through walkways
+
+Jump up through iron, timber and suspended decks and land on their top face. Hold **S** or **Down Arrow** and press **Space** to drop through your current deck. The equivalent gamepad chord is down on the stick or D-pad plus jump. Aiming down or pressing attack alone leaves your footing intact. Ordinary stone still blocks from below and the sides, and down plus jump retains the normal jump on stone or in the air.
+
+Both deck types use `AshboundTerrain`. Thin decks use a grouped `PlatformEffector2D` with a 150° top arc. The player ignores the contacted deck only until their capsule clears it. Room changes also clear ignored pairs. Lower decks can catch the player during a drop. Melee and projectile sweeps can pass through thin decking, while solid masonry blocks them.
+
 ## Attacking and taking hits
 
 Melee attacks check the attack box against hurtboxes, deduplicate targets per swing, and stop horizontal hits at solid terrain. The slash renderer uses the same center, angle, and size as the hitbox. A confirmed hit can grant recoil or a downward bounce. Projectile casts carry their direction, owner, and original weapon through equipment changes. [Weapon statistics and equipment](WEAPONS_AND_LOOT.md)

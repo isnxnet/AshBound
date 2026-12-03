@@ -1,0 +1,241 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 27 T-Shaped Guard Chamber Mirrored
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 1
+  title: T-Shaped Guard Chamber
+  size: {x: 34, y: 17}
+  advanced: 1
+  shape: 8
+  firstLevel: 3
+  preferredLevel: 4
+  encounterCapacity: 6
+  restricted: 0
+  primary: {fileID: 11400000, guid: 3de3841c8a1ca84458f8c220e4b20095, type: 2}
+  variants: []
+  masonry:
+  - center: {x: 12.5, y: 2}
+    size: {x: 9, y: 4}
+    kind: 0
+  - center: {x: -12.5, y: 2}
+    size: {x: 9, y: 4}
+    kind: 0
+  startingPosition: {x: 2.9, y: 0.055}
+  sockets:
+  - side: 1
+    position: {x: 15, y: 4}
+    arrival: {x: 14.1, y: 4.055}
+  - side: 0
+    position: {x: -15, y: 4}
+    arrival: {x: -14.1, y: 4.055}
+  - side: 2
+    position: {x: -1, y: 8}
+    arrival: {x: -1.9, y: 8.055}
+  - side: 3
+    position: {x: 2, y: 0}
+    arrival: {x: 2.9, y: 0.055}
+  platforms:
+  - center: {x: 3.5, y: 1.91}
+    size: {x: 7, y: 0.18}
+    kind: 1
+  - center: {x: -3.5, y: 3.91}
+    size: {x: 7, y: 0.18}
+    kind: 2
+  - center: {x: 5.5, y: 5.91}
+    size: {x: 7, y: 0.18}
+    kind: 3
+  - center: {x: -1.5, y: 7.91}
+    size: {x: 9, y: 0.18}
+    kind: 1
+  - center: {x: -9, y: 5.91}
+    size: {x: 8, y: 0.18}
+    kind: 2
+  - center: {x: -10.5, y: 9.91}
+    size: {x: 7, y: 0.18}
+    kind: 3
+  - center: {x: 11.5, y: 7.525}
+    size: {x: 5, y: 0.65}
+    kind: 0
+  upperRoute: []
+  guards:
+  - {x: -3.7730777, y: 0.045}
+  - {x: -6.288462, y: 0.045}
+  - {x: 6.35, y: 2.045}
+  - {x: -0.65000004, y: 4.045}
+  - {x: -2.55, y: 4.045}
+  - {x: 4.55, y: 6.0449996}
+  - {x: 6.4500003, y: 6.0449996}
+  - {x: -7.8833337, y: 6.0449996}
+  - {x: 8.35, y: 6.0449996}
+  - {x: -10.116667, y: 6.0449996}
+  - {x: 9.65, y: 7.8950005}
+  - {x: 11.5, y: 7.8950005}
+  - {x: 13.35, y: 7.8950005}
+  - {x: 2.35, y: 8.044999}
+  - {x: -7.65, y: 10.045}
+  - {x: -9.55, y: 10.045}
+  - {x: -11.450001, y: 10.045}
+  - {x: -13.35, y: 10.045}
+  encounters: []
+  reward: {x: -2, y: 0}
+  lanterns:
+  - {x: 5.6000004, y: 2.45}
+  - {x: -2.3999996, y: 2.45}
+  - {x: 13.6, y: 6.7}
+  - {x: 5.6000004, y: 6.7}
+  - {x: -2.3999996, y: 6.7}
+  - {x: -10.4, y: 6.7}
+  - {x: 13.6, y: 10.95}
+  - {x: 5.6000004, y: 10.95}
+  - {x: -2.3999996, y: 10.95}
+  - {x: -10.4, y: 10.95}
+  - {x: 13.6, y: 15.2}
+  - {x: 5.6000004, y: 15.2}
+  - {x: -2.3999996, y: 15.2}
+  - {x: -10.4, y: 15.2}
+  healing: 0
+  marks: 4
+  bonusLoot: {fileID: 0}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers:
+  - position: {x: -3.7730777, y: 0.045}
+    role: 0
+    surfaceWidth: 34
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: -6.288462, y: 0.045}
+    role: 0
+    surfaceWidth: 34
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: 6.35, y: 2.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -0.65000004, y: 4.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -2.55, y: 4.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 8.35, y: 6.0449996}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 6.4500003, y: 6.0449996}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 4.55, y: 6.0449996}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 2.35, y: 8.044999}
+    role: 1
+    surfaceWidth: 9
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -7.8833337, y: 6.0449996}
+    role: 1
+    surfaceWidth: 8
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -10.116667, y: 6.0449996}
+    role: 1
+    surfaceWidth: 8
+    clearance: 3.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -7.65, y: 10.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -9.55, y: 10.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -11.450001, y: 10.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -13.35, y: 10.045}
+    role: 1
+    surfaceWidth: 7
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 13.35, y: 7.8950005}
+    role: 1
+    surfaceWidth: 5
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 11.5, y: 7.8950005}
+    role: 1
+    surfaceWidth: 5
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 9.65, y: 7.8950005}
+    role: 1
+    surfaceWidth: 5
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 5, y: 4.1}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  - position: {x: -10, y: 8.25}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  - position: {x: 10, y: 10.3}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

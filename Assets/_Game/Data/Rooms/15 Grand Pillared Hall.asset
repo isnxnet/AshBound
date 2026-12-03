@@ -1,0 +1,196 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f51360e298434f962ea199911ade6, type: 3}
+  m_Name: 15 Grand Pillared Hall
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.Dungeon.RoomTemplate
+  kind: 1
+  title: Grand Pillared Hall
+  size: {x: 44, y: 15}
+  advanced: 1
+  shape: 1
+  firstLevel: 3
+  preferredLevel: 4
+  encounterCapacity: 7
+  restricted: 0
+  primary: {fileID: 0}
+  variants: []
+  masonry: []
+  startingPosition: {x: -1.9, y: 0.055}
+  sockets:
+  - side: 0
+    position: {x: -20, y: 0}
+    arrival: {x: -19.1, y: 0.055}
+  - side: 1
+    position: {x: 20, y: 0}
+    arrival: {x: 19.1, y: 0.055}
+  - side: 2
+    position: {x: 10, y: 4}
+    arrival: {x: 10.9, y: 4.055}
+  - side: 3
+    position: {x: -1, y: 0}
+    arrival: {x: -1.9, y: 0.055}
+  platforms:
+  - center: {x: -11.5, y: 1.86}
+    size: {x: 15, y: 0.18}
+    kind: 1
+  - center: {x: -2, y: 3.8600001}
+    size: {x: 10, y: 0.18}
+    kind: 2
+  - center: {x: 3, y: 1.425}
+    size: {x: 4, y: 0.75}
+    kind: 0
+  - center: {x: 11, y: 3.91}
+    size: {x: 12, y: 0.18}
+    kind: 1
+  - center: {x: 16, y: 1.91}
+    size: {x: 8, y: 0.18}
+    kind: 3
+  upperRoute: []
+  guards:
+  - {x: 6.2794127, y: 0.045}
+  - {x: 8.791178, y: 0.045}
+  - {x: 11.302942, y: 0.045}
+  - {x: 1.6500001, y: 1.8449999}
+  - {x: 4.35, y: 1.8449999}
+  - {x: -9.216666, y: 1.995}
+  - {x: -11.5, y: 1.995}
+  - {x: -13.783334, y: 1.995}
+  - {x: 0.17499995, y: 3.9950004}
+  - {x: -2, y: 3.9950004}
+  - {x: 2.35, y: 3.9950004}
+  - {x: -4.175, y: 3.9950004}
+  - {x: -6.35, y: 3.9950004}
+  - {x: 5.65, y: 4.045}
+  - {x: 16.35, y: 4.045}
+  encounters: []
+  reward: {x: -5, y: 0}
+  lanterns:
+  - {x: -10.6, y: 2.45}
+  - {x: -2.6000004, y: 2.45}
+  - {x: 5.3999996, y: 2.45}
+  - {x: 13.4, y: 2.45}
+  - {x: -18.6, y: 6.7}
+  - {x: -10.6, y: 6.7}
+  - {x: -2.6000004, y: 6.7}
+  - {x: 5.3999996, y: 6.7}
+  - {x: 13.4, y: 6.7}
+  - {x: -17.1, y: 10.95}
+  - {x: -9.1, y: 10.95}
+  - {x: -1.1000004, y: 10.95}
+  - {x: 6.8999996, y: 10.95}
+  - {x: 14.9, y: 10.95}
+  healing: 0
+  marks: 4
+  bonusLoot: {fileID: 0}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers:
+  - position: {x: 6.2794127, y: 0.045}
+    role: 0
+    surfaceWidth: 44
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: 8.791178, y: 0.045}
+    role: 0
+    surfaceWidth: 44
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: 11.302942, y: 0.045}
+    role: 0
+    surfaceWidth: 44
+    clearance: 3.65
+    firingLane: 1
+    heavy: 1
+  - position: {x: -13.783334, y: 1.995}
+    role: 1
+    surfaceWidth: 15
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -11.5, y: 1.995}
+    role: 1
+    surfaceWidth: 15
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -9.216666, y: 1.995}
+    role: 1
+    surfaceWidth: 15
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -6.35, y: 3.9950004}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -4.175, y: 3.9950004}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -2, y: 3.9950004}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 0.17499995, y: 3.9950004}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 2.35, y: 3.9950004}
+    role: 1
+    surfaceWidth: 10
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 1.6500001, y: 1.8449999}
+    role: 1
+    surfaceWidth: 4
+    clearance: 1.9
+    firingLane: 1
+    heavy: 0
+  - position: {x: 4.35, y: 1.8449999}
+    role: 1
+    surfaceWidth: 4
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 5.65, y: 4.045}
+    role: 1
+    surfaceWidth: 12
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: 16.35, y: 4.045}
+    role: 1
+    surfaceWidth: 12
+    clearance: 4.65
+    firingLane: 1
+    heavy: 0
+  - position: {x: -13, y: 4.9}
+    role: 2
+    surfaceWidth: 0
+    clearance: 0
+    firingLane: 0
+    heavy: 0
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

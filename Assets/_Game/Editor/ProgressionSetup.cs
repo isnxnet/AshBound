@@ -78,10 +78,10 @@ namespace Ashbound.Editor
 
                 world.rooms = AssetDatabase.FindAssets("t:RoomTemplate", new[] { Root + "Data/Rooms" })
                     .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path, StringComparer.Ordinal)
-                    .Select(Load<RoomTemplate>).ToArray();
+                    .Select(Load<RoomTemplate>).Where(room => room.primary == null).ToArray();
                 foreach (var room in world.rooms)
                 {
-                    if (room.kind == RoomKind.Combat)
+                    if (room.kind == RoomKind.Combat && !room.advanced)
                     {
                         room.reinforcementMarkers = Markers(room);
                         EditorUtility.SetDirty(room);
