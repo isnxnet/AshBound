@@ -4,7 +4,7 @@ namespace Ashbound.Player
 {
     public static class InteractionInput
     {
-        public static bool Pressed => Keyboard.current?.eKey.wasPressedThisFrame == true ||
-            Gamepad.current?.buttonNorth.wasPressedThisFrame == true;
+        public static bool Pressed => !UI.GamePause.BlockGameplay &&
+            (UI.GameBindings.Pressed(UI.GameAction.Interact) || Gamepad.current?.buttonNorth.wasPressedThisFrame == true);
     }
 }

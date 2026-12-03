@@ -16,8 +16,13 @@ namespace Ashbound.Dungeon
         private readonly WardenHud wardenHud = new();
         private readonly DungeonStationHud stations = new();
         private bool expanded;
+        private string controlsHint;
+        private int bindingsRevision = -1;
+        private int lastHealth = -1, healthBefore;
+        private float healthChangedAt;
         private bool debug;
         private bool inspectRelics;
+        public bool RelicPanelOpen => inspectRelics;
         private string seedText = "";
         private int debugLevel;
         private static readonly Color Paper = new(0.93f, 0.88f, 0.78f);
@@ -27,13 +32,19 @@ namespace Ashbound.Dungeon
 
         private void Update()
         {
-            if (run.Graph == null) return;
+            if (run.Graph == null || GamePause.BlockGameplay) return;
+            if (lastHealth != run.player.Current)
+            {
+                healthBefore = lastHealth < 0 ? run.player.Current : lastHealth;
+                lastHealth = run.player.Current;
+                healthChangedAt = GamePause.CosmeticTime;
+            }
             if (run.StationOpen) { stations.Update(run); return; }
             stations.Update(run);
-            if (Keyboard.current?.tabKey.wasPressedThisFrame == true) expanded = !expanded;
-            if (Keyboard.current?.iKey.wasPressedThisFrame == true || Gamepad.current?.rightStickButton.wasPressedThisFrame == true)
+            if (GameBindings.Pressed(GameAction.Map)) expanded = !expanded;
+            if (GameBindings.Pressed(GameAction.Relics) || Gamepad.current?.rightStickButton.wasPressedThisFrame == true)
                 inspectRelics = !inspectRelics;
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) inspectRelics = false;
+            if (GameBindings.Pressed(GameAction.Pause)) inspectRelics = false;
             if (Debug.isDebugBuild && Keyboard.current?.f2Key.wasPressedThisFrame == true)
             {
                 debug = !debug;
@@ -46,7 +57,7 @@ namespace Ashbound.Dungeon
             if (run.Graph == null) return;
             InitializeStyles();
             Matrix4x4 previous = GUI.matrix;
-            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f) * GameSession.Settings.uiScale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float width = Screen.width / scale;
             float height = Screen.height / scale;
@@ -56,8 +67,16 @@ namespace Ashbound.Dungeon
             GUI.Label(new Rect(36, 56, 105, 24), $"Health  {run.player.Current} / {run.player.maximum}", text);
             if (run.World?.coin != null) SpritePreview.Draw(run.World.coin, new Rect(151, 60, 16, 16));
             GUI.Label(new Rect(170, 56, 192, 24), $"{run.Marks} marks  ·  {run.LevelCode}", text);
+            float pulse = Mathf.Clamp01(1f - (GamePause.CosmeticTime - healthChangedAt) / .52f);
             for (int i = 0; i < run.player.maximum; i++)
-                Fill(new Rect(38 + i * 22, 90, 17, 7), i < run.player.Current ? new Color(0.79f, 0.32f, 0.33f) : new Color(0.24f, 0.19f, 0.25f));
+            {
+                bool filled = i < run.player.Current;
+                Color ink = filled ? new Color(.84f, .36f, .37f) : new Color(.24f, .19f, .25f);
+                if (filled != (i < healthBefore))
+                    ink = Color.Lerp(ink, filled ? new Color(.93f, .83f, .57f) : new Color(.71f, .20f, .23f),
+                        pulse * (GameSession.Settings.reducedFlash ? .35f : 1f));
+                Fill(new Rect(38 + i * 22, 90, 17, 7), ink);
+            }
             string status = run.Warden != null ? "" : run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
                 run.Current.Kind == RoomKind.Start ? run.Graph.Destination.Kind == RoomKind.Exit ? "Find the descent" : "Find the Warden" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
@@ -78,8 +97,15 @@ namespace Ashbound.Dungeon
 
             if (!run.Ended) DrawRelicStrip();
             Fill(new Rect(22, height - 56, 973, 36), Panel);
-            GUI.Label(new Rect(36, height - 53, 946, 30),
-                "A/D Move   ·   Space Jump   ·   S + Space Drop   ·   Shift Dash   ·   LMB Attack   ·   Q Swap   ·   E Interact   ·   Tab Map   ·   I Relics", text);
+            if (bindingsRevision != GameBindings.Revision)
+            {
+                bindingsRevision = GameBindings.Revision;
+                controlsHint = $"{GameBindings.Hint(GameAction.Left)}/{GameBindings.Hint(GameAction.Right)} Move   ·   " +
+                    $"{GameBindings.Hint(GameAction.Jump)} Jump   ·   {GameBindings.Hint(GameAction.AimDown)}+{GameBindings.Hint(GameAction.Jump)} Drop   ·   " +
+                    $"{GameBindings.Hint(GameAction.Dash)} Dash   ·   {GameBindings.Hint(GameAction.Attack)} Attack   ·   " +
+                    $"{GameBindings.Hint(GameAction.Interact)} Interact   ·   {GameBindings.Hint(GameAction.Map)} Map   ·   {GameBindings.Hint(GameAction.Relics)} Relics";
+            }
+            GUI.Label(new Rect(36, height - 53, 946, 30), controlsHint, text);
             var nearbyRelic = run.NearbyRelic;
             bool showAcquired = !run.StationOpen && !inspectRelics && run.AcquiredRelic != null && !run.Ended && Time.unscaledTime < run.AcquiredRelicUntil;
             if (run.Notice != null && !run.Ended && run.NearbyWeapon == null && nearbyRelic == null && !showAcquired)
@@ -89,6 +115,7 @@ namespace Ashbound.Dungeon
                 GUI.Label(notice, run.Notice, center);
             }
             string message = run.InteractionPrompt();
+            if (message?.StartsWith("E  ·") == true) message = GameBindings.Hint(GameAction.Interact) + message[1..];
             var pickup = run.NearbyWeapon;
             if (nearbyRelic != null)
                 DrawRelicCard(new Rect(width / 2 - 235, 20, 470, 122), nearbyRelic, message, true);
@@ -135,7 +162,11 @@ namespace Ashbound.Dungeon
                     $"Seed {run.RunSeed}";
                 GUI.Label(new Rect(box.x + 28, box.y + 177, 410, 24), details, muted);
                 if (GUI.Button(new Rect(box.x + 28, box.y + 213, 147, 37), "Return to Hall", button)) run.ReturnToHall();
-                if (GUI.Button(new Rect(box.x + 184, box.y + 213, 121, 37), "Quick restart", button)) run.Restart();
+                if (GUI.Button(new Rect(box.x + 184, box.y + 213, 121, 37), GameSession.Enabled ? "Main Menu" : "Quick restart", button))
+                {
+                    if (GameSession.Enabled) run.GoToTitle(false, out _);
+                    else run.Restart();
+                }
                 if (GUI.Button(new Rect(box.x + 313, box.y + 213, 117, 37), "Replay seed", button)) run.Restart(run.RunSeed);
                 DrawSeedInput(box.x + 28, box.y + 268);
             }

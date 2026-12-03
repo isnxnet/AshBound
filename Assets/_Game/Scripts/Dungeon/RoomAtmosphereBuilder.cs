@@ -38,8 +38,8 @@ namespace Ashbound.Dungeon
             float backdropHeight = template.advanced ? template.size.y + 7f : 0f;
             float backdropLift = template.advanced ? template.size.y * 0.5f - 5.5f : 0f;
             Color levelTint = node.Level != null ? node.Level.atmosphere : Color.white;
-            Color farTint = ResolveBackdropTint(node.Kind, levelTint, true);
-            Color midTint = ResolveBackdropTint(node.Kind, levelTint, false);
+            Color farTint = Color.Lerp(ResolveBackdropTint(node.Kind, levelTint, true), new Color(.29f, .31f, .41f), .24f);
+            Color midTint = Color.Lerp(ResolveBackdropTint(node.Kind, levelTint, false), new Color(.47f, .47f, .55f), .12f);
 
             var parallaxRoot = new GameObject("Parallax Layers").transform;
             parallaxRoot.SetParent(view.transform, false);
@@ -117,34 +117,19 @@ namespace Ashbound.Dungeon
                     midTint * 0.94f, backdropHeight);
             }
 
-            // Scrolling layered atmospheric fog (background abyss mist + subtle low floor mist)
-            if (quality.enableFog && style.fogStripSprite != null && style.fogMaterial != null)
+            // Local haze lives behind usable terrain and silhouettes.
+            if (quality.enableFog && style.mistVeil != null && style.mistMaterial != null)
             {
-                Color bgFog = ResolveFogTint(node.Kind, levelIdx, foreground: false);
-                ModularTerrainBuilder.SpawnFogBand(
-                    parallaxRoot,
-                    "Background Fog Band",
-                    style.fogStripSprite,
-                    style.fogMaterial,
-                    new Vector2(0f, 3.1f + backdropLift * 0.45f),
-                    spanWidth,
-                    4.2f + backdropLift * 0.55f,
-                    -29,
-                    bgFog);
-
-                if (quality.fogLayers >= 2)
+                Color fog = ResolveFogTint(node.Kind, levelIdx, foreground: false);
+                fog.a = node.Kind == RoomKind.Final ? .22f : .32f;
+                float width = Mathf.Min(24, template.size.x * .74f);
+                MistVeil.Place(parallaxRoot, style, new(-template.size.x * .12f, 1.5f + backdropLift * .45f),
+                    new(width, 3.35f), fog, seed);
+                if (quality.fogLayers >= 2 && template.size.x > 24)
                 {
-                    Color fgFog = ResolveFogTint(node.Kind, levelIdx, foreground: true);
-                    ModularTerrainBuilder.SpawnFogBand(
-                        parallaxRoot,
-                        "Ground Mist Band",
-                        style.fogStripSprite,
-                        style.fogMaterial,
-                        new Vector2(0f, 0.72f),
-                        spanWidth,
-                        1.55f,
-                        12,
-                        fgFog);
+                    fog.a *= .77f;
+                    MistVeil.Place(parallaxRoot, style, new(template.size.x * .24f, 5f + backdropLift * .8f),
+                        new(width * .68f, 3.6f), fog, seed ^ 171);
                 }
             }
 
@@ -166,9 +151,9 @@ namespace Ashbound.Dungeon
 
             // 5. Physical light sources (wall torches & braziers + special room accent lights)
             Color torchCol = ResolveTorchColor(node.Kind, levelIdx);
-            float torchInt = node.Kind == RoomKind.Merchant ? 1.75f :
-                node.Kind == RoomKind.Final ? 1.85f : 1.55f;
-            float torchRadius = node.Kind == RoomKind.Final ? 7.2f : 5.8f;
+            float torchInt = node.Kind == RoomKind.Merchant ? 1.28f :
+                node.Kind == RoomKind.Final ? 1.48f : 1.18f;
+            float torchRadius = node.Kind == RoomKind.Final ? 6.0f : 5.0f;
 
             for (int i = 0; i < template.lanterns.Length; i++)
             {
@@ -203,10 +188,10 @@ namespace Ashbound.Dungeon
             }
 
             // Special room hero lighting over stations, animated Merchant NPC, & chests
-            AddSpecialRoomAccentLights(decorRoot, view.transform, template, node.Kind, style);
+            AddSpecialRoomAccentLights(decorRoot, view, template, node.Kind, style);
 
             // 6. Atmospheric dust motes (plus falling ash in deeper levels / Warden chamber)
-            if (style.particleAlphaMaterial != null)
+            if (style.moteMaterial != null || style.particleAlphaMaterial != null)
             {
                 Color dustColor = node.Kind switch
                 {
@@ -216,19 +201,20 @@ namespace Ashbound.Dungeon
                     RoomKind.Final => new Color(1f, 0.64f, 0.36f, 0.42f),
                     _ => levelIdx >= 3 ? new Color(0.88f, 0.62f, 0.52f, 0.40f) : new Color(0.75f, 0.78f, 0.92f, 0.35f)
                 };
-                AshboundAtmosphere.CreateAmbientDustEmitter(
+                var dust = AshboundAtmosphere.CreateAmbientDustEmitter(
                     decorRoot,
                     new Rect(-halfW, 0f, template.size.x, template.size.y),
                     dustColor,
-                    style.particleAlphaMaterial,
-                    node.Kind == RoomKind.Final ? 40 : template.advanced ?
-                        Mathf.Clamp(Mathf.RoundToInt(template.size.x * template.size.y / 15f), 28, 48) : 28);
+                    style.moteMaterial != null ? style.moteMaterial : style.particleAlphaMaterial,
+                    node.Kind == RoomKind.Final ? 26 : template.advanced ?
+                        Mathf.Clamp(Mathf.RoundToInt(template.size.x * template.size.y / 22f), 18, 34) : 19);
+                if (style.moteMaterial != null) AshboundAtmosphere.ApplyMoteAtlas(dust);
             }
         }
 
         private static void AddSpecialRoomAccentLights(
             Transform parent,
-            Transform roomRoot,
+            DungeonRoomView room,
             RoomTemplate template,
             RoomKind kind,
             PrisonEnvironmentStyle style)
@@ -251,13 +237,17 @@ namespace Ashbound.Dungeon
                 case RoomKind.Merchant:
                 {
                     var stallLight = AshboundAtmosphere.CreatePointLight(parent, "Merchant Canopy Light", pos + Vector2.up * 0.4f,
-                        new Color(1f, 0.76f, 0.45f), 1.85f, 0.7f, 6.4f, 0.48f);
-                    if (style != null && style.merchantNpcFrames != null && style.merchantNpcFrames.Length > 0)
+                        new Color(1f, 0.82f, 0.58f), 1.36f, 0.18f, 5.2f, 0.66f);
+                    if (style?.merchantCounter != null && room.StationArt != null && style.merchantNpcFrames?.Length > 0)
                     {
                         var npcGo = new GameObject("Wandering Trader NPC");
                         npcGo.transform.SetParent(parent, false);
                         var animator = npcGo.AddComponent<MerchantNpcAnimator>();
-                        animator.Configure(style.merchantNpcFrames, style.litSpriteMaterial, roomRoot, template.reward, stallLight);
+                        var stall = room.StationArt;
+                        animator.Configure(style.merchantNpcFrames, style.litSpriteMaterial, stall, stallLight, room.Node.CosmeticSeed);
+                        var counter = PlaceSprite(room.transform, "Counter and merchandise", style.merchantCounter,
+                            stall.sharedMaterial, stall.transform.localPosition, stall.sortingOrder + 2);
+                        counter.sortingLayerID = stall.sortingLayerID;
                     }
                     break;
                 }

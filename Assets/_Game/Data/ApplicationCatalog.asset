@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffc2ca45fa356ca4f9909324529b8794, type: 3}
+  m_Name: ApplicationCatalog
+  m_EditorClassIdentifier: Ashbound.Runtime::Ashbound.UI.ApplicationCatalog
+  world: {fileID: 11400000, guid: 442312a92b80d41489f87ffef7d219c8, type: 2}
+  relics: {fileID: 11400000, guid: 99a3d7bc6aa8b154b84bd576f2568cbf, type: 2}
+  characters:
+  - {fileID: 11400000, guid: f7ff30720a23ac446bf29e996f38f66f, type: 2}
+  starters:
+  - {fileID: 11400000, guid: 14493dc456bda9140864c9d0f24605ad, type: 2}
+  - {fileID: 11400000, guid: 41fcfe5d8b2b90f49a525270cd203261, type: 2}
+  - {fileID: 11400000, guid: 238ab5aa860b258458917895d5bc0749, type: 2}

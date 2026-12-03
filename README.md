@@ -4,9 +4,13 @@
 
 Ashbound is an offline 2D action roguelite for Windows. The player descends through an underground kingdom, exploring linked platforming rooms and building a loadout before facing the world boss. The first playable release will focus on the Forgotten Prison.
 
+## Start Ashbound
+
+Launch `Builds/Milestone10/Ashbound.exe` with its companion files, or open `Assets/_Game/Scenes/MainMenu.unity` in Unity 6000.6.11f1 and press Play. Choose **New Game** to enter Sanctuary Hall or **Continue** to resume the latest safe checkpoint. Press **Escape** or gamepad **Start** in the dungeon to pause. [Menus, settings, and saves](Docs/APPLICATION.md)
+
 ## Sanctuary Hall
 
-Launch the Milestone 9.5 Windows test build at `Builds/Milestone9.5/Ashbound.exe` with its companion files, or choose **Ashbound → Open Sanctuary Hall** in Unity 6000.6.11f1 and press Play. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
+You can also open the original Hall directly with **Ashbound → Open Sanctuary Hall**. The Exile and Straight Sword are equipped when play begins. Press **E** by the pedestal or weapon rack to inspect them. **Escape** closes the station panel.
 
 Browse the Straight Sword, Greatsword, and Magic Staff at the rack, then try them on the practice target. Press **E** at the gate to enter the Forgotten Prison. In a run, press **E** to open a chest and again near a weapon to collect it. **Q** switches between the two carried weapons. Choose **Return to Hall** after death or completion. [Weapons and loot guide](Docs/WEAPONS_AND_LOOT.md)
 
@@ -22,7 +26,7 @@ Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**
 
 Use **New run**, **Replay seed**, or the signed seed field on either end screen. To start a standalone run at a specific seed, pass `--seed 12345` to the executable. In Unity Play Mode, **F2** opens the seed and full-map tools.
 
-Use **Ashbound → Build Windows Sanctuary Prototype** for the normal hall-to-dungeon loop. **Ashbound → Rooms → Preview Prison Room** opens the editor room tester. **Ashbound → Validate Dungeon Templates** checks the catalog and 1,000 five-level seeds. See the [room authoring guide](Docs/DUNGEON_ROOMS.md) for template setup.
+Use **Ashbound → Application → Build Milestone 10 for Windows** for the title-to-Hall-to-dungeon loop. **Ashbound → Rooms → Preview Prison Room** opens the editor room tester. **Ashbound → Validate Dungeon Templates** checks the catalog and 1,000 five-level seeds. See the [room authoring guide](Docs/DUNGEON_ROOMS.md) for template setup.
 
 ## Combat prototype
 

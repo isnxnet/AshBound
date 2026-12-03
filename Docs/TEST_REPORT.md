@@ -1,5 +1,30 @@
 # Test report
 
+## Milestone 10 · Final visual refinement and application
+
+### Aseprite verification
+
+Verified `D:/Program Files/Aseprite/Aseprite.exe` from Codex PowerShell as `Aseprite 1.3.18.6-dev`. The executable reported batch, Lua scripting, sheet and JSON output, and animation tag options. `python Tools/verify_aseprite.py` imported an original 16 × 16 PNG, saved editable `.aseprite` files, and exported all RGBA pixels without changes. It also exported a three-frame sheet with the `flicker` tag and verified 100, 160, and 240 ms frame durations. The native GUI opened and responded to a file-dialog shortcut. The check used the existing installation and disposable workspace assets.
+
+### Automated regression
+
+Unity 6000.6.11f1 compiled with no script errors or warnings. All 22 Edit Mode and 79 Play Mode tests passed. Coverage includes deterministic five-level generation, corruption and interrupted-write recovery, title navigation, settings validation, pause and hit-stop ownership, a wounded run with two weapons and an upgraded relic, death invalidation, and the established combat, Hall, progression, and Warden flows.
+
+### Checkpoints and local performance
+
+Using assisted positioning and scripted combat clears, played seed 0 through the four descents and wrote checkpoints on each of the five levels. Each checkpoint validated the original seed and floor, two carried weapons, marks, and an upgraded relic. In a generated Merchant Room, the purchase test deducted marks and verified a sold offer and its outstanding pickup in the saved data.
+
+A 2.2-second uncapped Editor sample in Grand Mixed-Level Prison Complex at 852 × 479 on the local RTX 3070 Ti averaged 3.8 ms per frame on High and 3.7 ms on Ultra. Editor-wide counters averaged 242 and 247 draw calls, respectively. Managed allocations were approximately 24.6 KB per frame in both samples. Room previews including fades took 279 and 274 ms. These short samples cover local Editor rendering with enemies active.
+
+### Visual and application checks
+
+Captured the Sanctuary Hall, five ordinary room examples across levels 1-1 through 1-5, the four special rooms, and the Warden’s chamber before and after the visual changes. The new menu reached the original Hall with keyboard input in Unity. The generated merchant room shows the trader between the stall backdrop and foreground counter. The title, settings, and example room captures are in `Builds/Milestone10/Evidence`, along with an 18-frame recording of the Trader in a generated room.
+
+### Standalone Windows verification
+
+Built `Builds/Milestone10/Ashbound.exe` with MainMenu, SanctuaryHall, and DungeonRun. Unity reported 170,801,372 bytes and zero build errors. The build reported 509 resource-packaging warnings, including Unity AI Inference shader variants. The player initialized Direct3D 12 and the Input System. The two native Continue checks reached the saved Level 1-5 Intake with 102 marks, Magic Staff, active Greatsword, and the upgraded relic. Closing from a safe state wrote a checkpoint, and the next process resumed it. The windowed preview changed the resolution from 1280 × 720 to 1176 × 664, prompted for confirmation, and kept the chosen resolution after a restart. Exit Game closed the test instance. Native checks used disposable save directories. Broader display and controller coverage and unassisted full runs remain open.
+
+
 ## Milestone 9.5 · Advanced rooms and vertical combat
 
 ### Automated generation and traversal

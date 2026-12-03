@@ -35,7 +35,7 @@ namespace Ashbound.Dungeon
         };
         public Sprite Icon => Reward.Weapon != null ? Reward.Weapon.icon : Reward.Relic != null ? Reward.Relic.icon : null;
 
-        private MerchantOffer(int id, ChestReward reward, int price)
+        internal MerchantOffer(int id, ChestReward reward, int price)
         {
             Id = id;
             Reward = reward;

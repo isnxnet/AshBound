@@ -52,6 +52,9 @@ namespace Ashbound.Sanctuary
             interactables = stations.GetComponentsInChildren<ProximityInteractable>();
 
             var previous = StartingLoadout.Selected;
+            if (UI.GameSession.Enabled)
+                previous = new StartingLoadout(UI.GameSession.Catalog.Character(UI.GameSession.Profile.character),
+                    UI.GameSession.Catalog.Weapon(UI.GameSession.Profile.weapon));
             var character = Array.IndexOf(characters, previous.Character) >= 0 ? previous.Character : characters[0];
             var weapon = Array.IndexOf(weapons, previous.Weapon) >= 0 ? previous.Weapon : PreferredWeapon(character);
             SetLoadout(new StartingLoadout(character, weapon));
@@ -66,7 +69,7 @@ namespace Ashbound.Sanctuary
 
         private void Update()
         {
-            if (!Ready || Entering || resumeControl) return;
+            if (UI.GamePause.BlockGameplay || !Ready || Entering || resumeControl) return;
             if (Panel == StationPanel.None)
             {
                 if (InteractionInput.Pressed) TryInteract();
@@ -75,7 +78,7 @@ namespace Ashbound.Sanctuary
 
             var keys = Keyboard.current;
             var gamepad = Gamepad.current;
-            if (keys?.escapeKey.wasPressedThisFrame == true || gamepad?.buttonEast.wasPressedThisFrame == true)
+            if (UI.GameBindings.Pressed(UI.GameAction.Pause) || gamepad?.buttonEast.wasPressedThisFrame == true)
                 ClosePanel();
             else if (keys?.enterKey.wasPressedThisFrame == true || gamepad?.buttonSouth.wasPressedThisFrame == true)
                 ConfirmOption();
@@ -170,6 +173,7 @@ namespace Ashbound.Sanctuary
             if (!loadout.Valid) throw new InvalidOperationException("Sanctuary Hall needs a valid character and sword.");
             Loadout = loadout;
             loadout.Select();
+            UI.GameSession.SaveLoadout(loadout.Character.id, loadout.Weapon.id);
             loadout.Apply(player);
             if (player.TryGetComponent<RelicInventory>(out var relics)) player.ChangeMaxHealth(relics.MaxHealthBonus);
         }

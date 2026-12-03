@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/MainMenu.unity
+    guid: 2e42d780ad8ada64c8b4e29bc5969fba
+  - enabled: 1
     path: Assets/_Game/Scenes/SanctuaryHall.unity
     guid: 2cdcfe5ab4aaa104ebf98fcd37c5a2ee
   - enabled: 1

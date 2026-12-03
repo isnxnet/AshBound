@@ -1,5 +1,12 @@
 # Known issues and release gaps
 
+## Milestone 10 application and visual follow-up
+
+- Checkpoints resume the last completed safe state. Active fights and the Warden chamber have no mid-combat snapshot. Editing a generated layout or changing stable IDs can require a save migration.
+- Graphics presets rebuild the room’s decorative effects on room entry. The settings preview applies display modes only in the standalone player.
+- Keyboard and mouse bindings are editable, while gamepad controls use the existing mapping. Original music, dedicated sound design, and permanent progression are deferred.
+- High/Ultra measurements use the local Editor. Long-session memory, broad monitor and controller coverage, and unassisted full runs remain open.
+
 ## Advanced rooms and walkways
 
 - The automated route model verifies conservative single-jump and drop paths between sampled standing positions. It does not exercise every route with real inputs. The live room check used one selected arrival per geometry asset and scripted enemy defeats.

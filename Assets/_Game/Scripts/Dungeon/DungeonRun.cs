@@ -5,6 +5,7 @@ using Ashbound.Combat;
 using Ashbound.Player;
 using Ashbound.Relics;
 using Ashbound.Sanctuary;
+using Ashbound.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -28,7 +29,7 @@ namespace Ashbound.Dungeon
         private static int? nextSeed;
         private static int nextDebugLevel;
         private static int? lastSeed;
-        private static bool launched, seenWarden;
+        private static bool launched, seenWarden, nextPractice;
         private PlayerMotor motor;
         private PlayerSword sword;
         private PlayerControls controls;
@@ -77,7 +78,7 @@ namespace Ashbound.Dungeon
         {
             nextSeed = lastSeed = null;
             nextDebugLevel = 0;
-            launched = seenWarden = false;
+            launched = seenWarden = nextPractice = false;
         }
 
         private void Start()
@@ -88,7 +89,20 @@ namespace Ashbound.Dungeon
             body = player.GetComponent<Rigidbody2D>();
             Equipment = player.GetComponent<PlayerEquipment>();
             Relics = player.GetComponent<RelicInventory>();
+            player.Died += OnPlayerDied;
             Visuals.AshboundAtmosphere.EnsurePlayerVisibilityLight(player.transform);
+            var suspended = GameSession.ConsumeContinue();
+            if (suspended != null)
+            {
+                lastSeed = suspended.seed;
+                launched = true;
+                RestoreCheckpoint(suspended);
+                ShowLevelTitle();
+                return;
+            }
+            checkpointId = System.Guid.NewGuid().ToString("N");
+            practice = nextPractice;
+            nextPractice = false;
             var loadout = StartingLoadout.Selected;
             if (loadout.Valid) loadout.Apply(player);
             else Equipment.Initialize(sword.weapon);
@@ -126,6 +140,8 @@ namespace Ashbound.Dungeon
 
         private void Update()
         {
+            if (GamePause.BlockGameplay) return;
+            ProcessCheckpoint();
             if (!Ended && !Transitioning) Elapsed += Time.deltaTime;
             if (!Ended && Warden != null && Warden.RewardReady && !State.BossRewardReady)
             {
@@ -134,8 +150,8 @@ namespace Ashbound.Dungeon
                 Announce("The Warden has fallen   ·   Claim the cache");
             }
             if (Notice != null && Time.unscaledTime >= noticeUntil) Notice = null;
-            if (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.selectButton.wasPressedThisFrame == true)
-                Restart();
+            if ((!GameSession.Enabled || Ended) && (Keyboard.current?.rKey.wasPressedThisFrame == true ||
+                Gamepad.current?.selectButton.wasPressedThisFrame == true)) Restart();
             if (InteractionInput.Pressed && !StationOpen)
                 Interact();
         }
@@ -190,6 +206,7 @@ namespace Ashbound.Dungeon
                 LevelsCompleted++;
                 Completed = true;
                 RelicsAtVictory = Relics.Items.Count;
+                FinalizeCheckpoint(true);
                 Relics.EndRun();
                 FreezePlayer();
                 return true;
@@ -205,6 +222,7 @@ namespace Ashbound.Dungeon
             {
                 if (!Relics.Acquire(nearbyRelic)) return false;
                 State.RelicClaimed = true;
+                ScheduleCheckpoint();
                 RelicsAcquired++;
                 view.ApplyState(State);
                 Notice = null;
@@ -221,6 +239,7 @@ namespace Ashbound.Dungeon
             {
                 if (!Equipment.TryCollect(item, out var dropped)) return false;
                 State.DroppedWeapon = dropped;
+                ScheduleCheckpoint();
                 view.ApplyState(State);
                 Announce(dropped != null ? $"Equipped {item.DisplayName}" : $"Added {item.DisplayName} to slot 2");
                 effects.RewardBurst(view.PickupPosition + Vector2.up * 0.82f, new Color(0.61f, 0.90f, 1f));
@@ -238,6 +257,7 @@ namespace Ashbound.Dungeon
         private void OpenSupplies()
         {
             State.RewardCollected = true;
+            ScheduleCheckpoint();
             int previous = player.Current;
             int healingUnits = (World == null ? Current.Template.healing : 0) + (State.Bonus.Kind == LootKind.Healing ? State.Bonus.Units : 0);
             int baseMarks = World == null || Warden != null ? Current.Template.marks : 0;
@@ -375,6 +395,7 @@ namespace Ashbound.Dungeon
                 RoomEncounter.Prepare(view, State, guardPrefab, player, effects, Graph.Seed, () =>
                 {
                     EncountersCleared++;
+                    ScheduleCheckpoint();
                     view.ApplyState(State);
                     effects.Play(doorOpen, 1f, 0.55f);
                     Announce("Room cleared   ·   Gates open");
@@ -391,6 +412,7 @@ namespace Ashbound.Dungeon
                 effects.Play(doorClose, 0.66f, 0.75f);
             }
             view.ApplyState(State);
+            ScheduleCheckpoint();
         }
 
         private void OnWardenDefeated()

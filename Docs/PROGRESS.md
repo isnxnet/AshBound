@@ -1,5 +1,9 @@
 # Development progress
 
+## 2026-12-03 · Milestone 10
+
+Added the title and pause flows, local settings and profiles, and versioned safe-room saving with Continue. New Game opens the actual Sanctuary Hall. The merchant now uses stable sprite pivots and a foreground counter. Refined the existing lighting, muted background haze, environmental motion, pixel motes, and secondary combat effects using original project art. The Windows build resumed the same Level 1-5 run across process restarts and kept the confirmed window size. All 101 Unity tests passed. Local evidence includes before-and-after room captures and a Trader animation preview. See [application and saves](APPLICATION.md), [art bible](ART_BIBLE.md), and [test evidence](TEST_REPORT.md).
+
 ## 2026-12-03 · Milestone 9.5
 
 Implemented 17 advanced combat rooms and six seeded mirrors in the Forgotten Prison. Added one-way iron, timber, and suspended decks, per-deck drop-through, physical masonry silhouettes, geometry-aware encounters, vertical camera tracking and discovered minimap footprints. The editor room preview uses the regular dungeon’s terrain, transitions, enemies and reward logic.

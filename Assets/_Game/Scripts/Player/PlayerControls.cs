@@ -37,15 +37,29 @@ namespace Ashbound.Player
 
         private void Update()
         {
+            if (UI.GamePause.BlockGameplay) { motor.ClearInput(); return; }
             if (course != null && reset.WasPressedThisFrame())
                 course.Restart();
 
             var keys = Keyboard.current;
             var pad = Gamepad.current;
-            bool down = keys?.sKey.isPressed == true || keys?.downArrowKey.isPressed == true ||
+            bool down = UI.GameBindings.Held(UI.GameAction.AimDown) ||
+                (!UI.GameBindings.HasOverride(UI.GameAction.AimDown) && keys?.downArrowKey.isPressed == true) ||
                 pad?.dpad.down.isPressed == true || pad?.leftStick.ReadValue().y < -0.55f;
-            motor.SetInput(move.ReadValue<float>(), jump.IsPressed(),
-                jump.WasPressedThisFrame(), dash.WasPressedThisFrame(), down);
+            bool overrideMove = UI.GameBindings.HasOverride(UI.GameAction.Left) || UI.GameBindings.HasOverride(UI.GameAction.Right);
+            float horizontal = move.ReadValue<float>();
+            if (overrideMove)
+            {
+                horizontal = (UI.GameBindings.Held(UI.GameAction.Right) ? 1f : 0f) - (UI.GameBindings.Held(UI.GameAction.Left) ? 1f : 0f);
+                if (horizontal == 0f && pad != null) horizontal = pad.leftStick.x.ReadValue() + pad.dpad.x.ReadValue();
+            }
+            var jumpButton = pad?.buttonSouth;
+            bool jumpOverride = UI.GameBindings.HasOverride(UI.GameAction.Jump);
+            bool dashOverride = UI.GameBindings.HasOverride(UI.GameAction.Dash);
+            motor.SetInput(horizontal,
+                jumpOverride ? UI.GameBindings.Held(UI.GameAction.Jump) || jumpButton?.isPressed == true : jump.IsPressed(),
+                jumpOverride ? UI.GameBindings.Pressed(UI.GameAction.Jump) || jumpButton?.wasPressedThisFrame == true : jump.WasPressedThisFrame(),
+                dashOverride ? UI.GameBindings.Pressed(UI.GameAction.Dash) || pad?.rightShoulder.wasPressedThisFrame == true : dash.WasPressedThisFrame(), down);
         }
     }
 }

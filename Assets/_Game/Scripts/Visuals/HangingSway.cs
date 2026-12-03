@@ -16,6 +16,8 @@ namespace Ashbound.Visuals
 
         private Vector3 pivotOffsetFromCenter;
         private Vector3 topAnchorLocal;
+        private Quaternion restRotation;
+        private float swayWeight;
         private SpriteRenderer sr;
         private bool initialized;
 
@@ -36,9 +38,12 @@ namespace Ashbound.Visuals
             if (initialized) return;
             initialized = true;
             sr = GetComponent<SpriteRenderer>();
-            float halfHeight = sr != null && sr.sprite != null ? sr.sprite.bounds.extents.y : 0.5f;
-            pivotOffsetFromCenter = new Vector3(0f, -halfHeight, 0f);
-            topAnchorLocal = transform.localPosition - pivotOffsetFromCenter;
+            float top = sr != null && sr.sprite != null ? sr.sprite.bounds.max.y : 0.5f;
+            float scaledTop = top * transform.localScale.y;
+            restRotation = transform.localRotation;
+            swayWeight = Mathf.Lerp(1f, .58f, Mathf.InverseLerp(.45f, 2.6f, scaledTop));
+            pivotOffsetFromCenter = Vector3.down * scaledTop;
+            topAnchorLocal = transform.localPosition - restRotation * pivotOffsetFromCenter;
         }
 
         private void Update()
@@ -47,17 +52,21 @@ namespace Ashbound.Visuals
 
             if (amplitudeDegrees > 0.01f)
             {
-                float angle = Mathf.Sin(Time.time * frequency + phase) * amplitudeDegrees;
-                Quaternion rot = Quaternion.Euler(0f, 0f, angle);
+                float clock = Time.time * Mathf.Max(.15f, frequency) * .24f * swayWeight;
+                float breeze = Mathf.PerlinNoise(clock + phase, .27f) - .5f;
+                float settle = Mathf.Sin(clock * 3.8f + phase * 1.37f) * .15f;
+                float angle = (breeze + settle) * Mathf.Min(2.25f, amplitudeDegrees) * swayWeight;
+                Quaternion rot = restRotation * Quaternion.Euler(0f, 0f, angle);
                 transform.localRotation = rot;
                 transform.localPosition = topAnchorLocal + rot * pivotOffsetFromCenter;
             }
 
             if (loopFrames != null && loopFrames.Length > 1 && sr != null)
             {
-                int idx = Mathf.FloorToInt((Time.time + phase) * frameRate) % loopFrames.Length;
-                if (idx < 0) idx += loopFrames.Length;
-                sr.sprite = loopFrames[idx];
+                float cycle = Time.time * frameRate * .66f + phase;
+                float variation = Mathf.PerlinNoise(cycle * .13f, phase * .07f);
+                int idx = Mathf.FloorToInt(Mathf.Repeat(cycle + variation * 1.5f, loopFrames.Length));
+                if (loopFrames[idx] != null && sr.sprite != loopFrames[idx]) sr.sprite = loopFrames[idx];
             }
         }
     }

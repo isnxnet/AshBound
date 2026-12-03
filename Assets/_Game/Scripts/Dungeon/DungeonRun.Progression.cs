@@ -66,6 +66,7 @@ namespace Ashbound.Dungeon
             if (!Debug.isDebugBuild || initialWorld == null || index < 0 || index >= initialWorld.levels.Length ||
                 Transitioning || reloading) return false;
             nextDebugLevel = index;
+            nextPractice = true;
             Restart(runSeed);
             return true;
         }
@@ -75,6 +76,7 @@ namespace Ashbound.Dungeon
             if (!Debug.isDebugBuild || Ended || Transitioning || StationOpen || reloading ||
                 State.Locked || Warden != null || roomId < 0 || roomId >= Graph.Rooms.Count ||
                 Current.Id == roomId) return false;
+            practice = true;
             var room = Graph.Rooms[roomId];
             StartCoroutine(Travel(room, room.Neighbors.Keys.First()));
             return true;

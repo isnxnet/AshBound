@@ -33,7 +33,7 @@ namespace Ashbound.Tests
                 Assert.That(move.field.damage, Is.InRange(1, 2));
             }
             var settings = EditorBuildSettings.scenes.Where(scene => scene.enabled).ToArray();
-            Assert.That(settings[0].path, Does.EndWith("/SanctuaryHall.unity"));
+            Assert.That(settings[0].path, Does.EndWith("/MainMenu.unity"));
             Assert.That(settings.Select(scene => scene.path), Does.Not.Contain(lab));
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(lab), Is.Not.Null);
         }

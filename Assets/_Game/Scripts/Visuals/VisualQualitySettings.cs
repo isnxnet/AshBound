@@ -7,6 +7,7 @@ namespace Ashbound.Visuals
         Standard = 0,
         High = 1,
         Ultra = 2,
+        Medium = 3,
     }
 
     [CreateAssetMenu(menuName = "Ashbound/Visual Quality Settings", fileName = "VisualQualitySettings")]
@@ -79,7 +80,8 @@ namespace Ashbound.Visuals
             set => activeTier = value;
         }
 
-        public static VisualQualityTier CurrentTier => activeOverride != null ? activeOverride.activeTier : VisualQualityTier.Ultra;
+        public static VisualQualityTier CurrentTier => UI.GameSession.Enabled ? UI.GameSession.Settings.graphics :
+            activeOverride != null ? activeOverride.activeTier : VisualQualityTier.Ultra;
 
         public static void RegisterActive(VisualQualitySettings settings)
         {
@@ -90,7 +92,7 @@ namespace Ashbound.Visuals
         public QualityPreset Current => GetPreset(activeTier);
 
         public static QualityPreset ActivePreset => activeOverride != null
-            ? activeOverride.Current
+            ? activeOverride.GetPreset(CurrentTier)
             : new QualityPreset
             {
                 parallaxLayers = 5,
@@ -109,6 +111,12 @@ namespace Ashbound.Visuals
         {
             VisualQualityTier.Standard => standard,
             VisualQualityTier.High => high,
+            VisualQualityTier.Medium => new QualityPreset
+            {
+                parallaxLayers = 3, enableFog = true, fogLayers = 1, enableLightShafts = false,
+                enableShadowCasters = true, enableContactShadows = true, particleDensityMultiplier = .63f,
+                propDensityScale = .68f, maxCombatLights = 6, maxTransientVfx = 44
+            },
             _ => ultra,
         };
     }

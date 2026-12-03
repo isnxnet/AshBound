@@ -24,7 +24,7 @@ namespace Ashbound.Tests
         [UnitySetUp]
         public IEnumerator StartInHall()
         {
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync(SanctuaryHall.SceneName);
             yield return BindHall();
         }
 

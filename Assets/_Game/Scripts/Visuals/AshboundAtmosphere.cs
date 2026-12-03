@@ -41,12 +41,14 @@ namespace Ashbound.Visuals
             float outerRadius,
             float falloff = 0.55f,
             bool shadows = false,
-            float shadowIntensity = 0.5f)
+            float shadowIntensity = 0.5f,
+            Light2D authored = null)
         {
-            var go = new GameObject(name);
+            var go = authored != null ? Object.Instantiate(authored.gameObject) : new GameObject();
+            go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
-            var light = go.AddComponent<Light2D>();
+            var light = authored != null ? go.GetComponent<Light2D>() : go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Point;
             light.color = color;
             light.intensity = intensity;
@@ -55,6 +57,7 @@ namespace Ashbound.Visuals
             light.falloffIntensity = falloff;
             light.shadowsEnabled = shadows;
             light.shadowIntensity = shadowIntensity;
+            light.shadowSoftness = .32f;
             return light;
         }
 
@@ -127,24 +130,27 @@ namespace Ashbound.Visuals
             main.gravityModifier = -0.18f;
 
             var emission = ps.emission;
-            emission.rateOverTime = rate * density;
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(rate * density * .24f, rate * density * .7f);
 
             var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Circle;
-            shape.radius = 0.14f;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.rotation = new Vector3(-90f, 0, 0);
+            shape.angle = 19f;
+            shape.radius = .10f;
 
             var colorOverLifetime = ps.colorOverLifetime;
             colorOverLifetime.enabled = true;
             var grad = new Gradient();
             grad.SetKeys(
                 new[] { new GradientColorKey(startColor, 0f), new GradientColorKey(endColor, 1f) },
-                new[] { new GradientAlphaKey(0.95f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(.76f, .14f), new GradientAlphaKey(.45f, 0.5f), new GradientAlphaKey(0f, 1f) });
             colorOverLifetime.color = grad;
 
             var noise = ps.noise;
             noise.enabled = true;
-            noise.strength = 0.35f;
-            noise.frequency = 1.6f;
+            noise.strength = .18f;
+            noise.frequency = .7f;
+            noise.scrollSpeed = .11f;
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
@@ -181,7 +187,7 @@ namespace Ashbound.Visuals
             main.gravityModifier = -0.02f;
 
             var emission = ps.emission;
-            emission.rateOverTime = 5.5f * density;
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(1.35f * density, 3.7f * density);
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -197,8 +203,9 @@ namespace Ashbound.Visuals
 
             var noise = ps.noise;
             noise.enabled = true;
-            noise.strength = 0.18f;
-            noise.frequency = 0.45f;
+            noise.strength = .14f;
+            noise.frequency = .39f;
+            noise.scrollSpeed = .08f;
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             if (particleMaterial != null) renderer.sharedMaterial = particleMaterial;
@@ -236,7 +243,7 @@ namespace Ashbound.Visuals
             main.gravityModifier = -0.03f;
 
             var emission = ps.emission;
-            emission.rateOverTime = 4.2f * density;
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(.65f * density, 2.1f * density);
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -260,6 +267,16 @@ namespace Ashbound.Visuals
             renderer.sortingOrder = sortingOrder;
             ps.Play();
             return ps;
+        }
+
+        internal static void ApplyMoteAtlas(ParticleSystem particles)
+        {
+            var sheet = particles.textureSheetAnimation;
+            sheet.enabled = true;
+            sheet.numTilesX = 4;
+            sheet.numTilesY = 1;
+            sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, .999f);
+            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
         }
 
         public static ParticleSystem CreateWaterDripEmitter(
@@ -289,7 +306,7 @@ namespace Ashbound.Visuals
             main.gravityModifier = 0.75f;
 
             var emission = ps.emission;
-            emission.rateOverTime = 0.9f * density;
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(.16f * density, .75f * density);
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;

@@ -12,7 +12,8 @@ namespace Ashbound.Tests
         public void SanctuaryIsFirstAndItsDefaultLoadoutUsesExistingTuning()
         {
             var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).ToArray();
-            Assert.That(scenes[0].path, Is.EqualTo("Assets/_Game/Scenes/SanctuaryHall.unity"));
+            Assert.That(scenes[0].path, Is.EqualTo("Assets/_Game/Scenes/MainMenu.unity"));
+            Assert.That(scenes[1].path, Is.EqualTo("Assets/_Game/Scenes/SanctuaryHall.unity"));
             Assert.That(scenes.Any(scene => scene.path == "Assets/_Game/Scenes/DungeonRun.unity"), Is.True);
             Assert.That(scenes.Any(scene => scene.path == "Assets/_Game/Scenes/EnemyLab.unity"), Is.False);
             var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_Game/Data/Exile.asset");

@@ -13,6 +13,10 @@ Original Ashbound dark-fantasy pixel art authored and exported through the reusa
 | Combat VFX & Boss Props | `Tools/generate_vfx_and_items_art.py` → `ArtSource/{Combat,Weapons,Warden,Relics}/*.aseprite` | `Combat/{slash,slash_horiz_0..3,slash_dome_0..3,guard_slash_0..2,spark,hit_cross}`, `Weapons/{heavy_slash_0..3,heavy_impact,magic_impact}`, `Warden/{warden_gate,cache_closed,cache_open,debris}`, `Relics/pickup_halo`. |
 | Shaders & Profiles | Project-authored URP 2D HLSL shaders and Volume profile | `Assets/_Game/Shaders/SpriteLitFlash.shader`, `Assets/_Game/Shaders/SpriteEmissiveUnlit.shader`, `Assets/_Game/Data/{MovementSprites,SpriteHitFlash,SpriteEmissiveUnlit,PixelParticleAdditive,PixelParticleAlpha}.mat`, `Assets/_Game/Data/AshboundVolumeProfile.asset`, `Assets/_Game/Data/PrisonEnvironmentStyle.asset`, `Assets/_Game/Data/Tiles/*.asset`. |
 
+## Milestone 10 · Atmospheric and merchant refinements
+
+The title layers reuse Ashbound’s original Forgotten Prison backgrounds, chain, sconce, flames, stone slab, and Exile portrait. Its wordmark uses the installed Windows serif font when available. The game does not bundle that font. The foreground trader counter is derived from the project’s existing trader art. The mist veil, irregular mote atlas, and impact shard are original pixel assets made by `Tools/refine_visual_art.py`. Their editable Aseprite sources are in `ArtSource`. `Tools/verify_aseprite.py` checks RGBA round trips and tagged frame exports in a disposable folder.
+
 ## Milestone 9.5 · Structural room artwork
 
 The new designs reuse the original Forgotten Prison stone tiles, parallax, fog, chains, pillars, `catwalk_bg`, `beam_horizontal`, and `iron_pole` sprites described above. The walkway variants use authored sprite dimensions and support placement with the same URP-lit materials. The room assets and their mirrored variants were authored for Ashbound. No third-party sprites were added for the expansion.

@@ -138,6 +138,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7a2f23f48394188489e956bbc4bf8130, type: 3}
   - {fileID: 21300000, guid: a1580e707c9647e4687546a706d146aa, type: 3}
   - {fileID: 21300000, guid: 86498d1d4565eb745ad2a29a6a7e4ae1, type: 3}
+  merchantCounter: {fileID: 21300000, guid: 8a269c0b282dfdc43881333952ac3c95, type: 3}
+  mistVeil: {fileID: 21300000, guid: fff27c3eba8a7ad4ebe872a43e8f7174, type: 3}
+  mistMaterial: {fileID: 2100000, guid: 566b7bb597d619647addfdc65baf3b39, type: 2}
+  moteMaterial: {fileID: 2100000, guid: 641e8e90819875f468710857b7e311bf, type: 2}
+  impactShard: {fileID: 21300000, guid: 895c80e9cd8751843b69b6ea5c062006, type: 3}
+  normalMappedTorch: {fileID: 269465632718249536, guid: 73345e6f7ebc2f749a8d9844eb0d1142, type: 3}
   vfxCombatExtra:
   - {fileID: 21300000, guid: ab02992fabc79e640ac91d9d06be51df, type: 3}
   - {fileID: 21300000, guid: a43476adfada222458b0c5abf42f8abd, type: 3}

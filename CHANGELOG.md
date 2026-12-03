@@ -1,5 +1,12 @@
 # Changelog
 
+## Milestone 10 — Visual refinement and application
+
+- Added an animated title screen, New Game and Continue, pause navigation, and persistent display, graphics, audio, control, and accessibility settings.
+- Added versioned offline profiles and suspended dungeon checkpoints with backup recovery and run-end invalidation.
+- Corrected the trader’s counter layering and refined ambient motion, torch falloff, atmospheric depth, and material-specific impact effects.
+- Deferred dedicated sound design, original music, and permanent progression from Version 0.1.
+
 ## Milestone 9.5 — Advanced rooms and vertical combat
 
 - Added 17 combat layouts and six seeded mirrors to the five-level Forgotten Prison, including a prison tower, cross vault, pit, and mixed-level complex.

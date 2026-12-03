@@ -36,6 +36,7 @@ namespace Ashbound.Dungeon
         public DungeonNode Node { get; private set; }
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
+        internal SpriteRenderer StationArt => stationArt;
         private readonly List<Door> doors = new();
         internal readonly List<BoxCollider2D> WalkwayColliders = new();
         internal readonly List<CombatHealth> LivingEnemies = new();
@@ -89,6 +90,10 @@ namespace Ashbound.Dungeon
                 foreach (var platform in template.upperRoute)
                     BuildPlatform(platform);
 
+            if (node.Kind == RoomKind.Merchant && template.station != null)
+                stationArt = Paint("Trader stall and shelves", template.station,
+                    template.reward + Vector2.up * (template.station.bounds.extents.y - 0.02f), -4);
+
             if (useModular)
             {
                 RoomAtmosphereBuilder.BuildRoomVisuals(this, node, cameraRig, environmentStyle, terrainBlocks);
@@ -118,7 +123,7 @@ namespace Ashbound.Dungeon
 
             if (node.Kind is RoomKind.Merchant or RoomKind.Forge or RoomKind.Exit || (node.Kind == RoomKind.Rest && node.Level != null))
             {
-                if (template.station != null)
+                if (template.station != null && stationArt == null)
                     stationArt = Paint(template.title, template.station,
                         template.reward + Vector2.up * (template.station.bounds.extents.y - 0.02f), -1);
             }

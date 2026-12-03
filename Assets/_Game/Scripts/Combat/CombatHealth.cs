@@ -121,6 +121,13 @@ namespace Ashbound.Combat
             immuneUntil = 0;
         }
 
+        internal void RestoreHealth(int current, int maxHealth)
+        {
+            maximum = Mathf.Max(1, maxHealth);
+            Current = Mathf.Clamp(current, 1, maximum);
+            immuneUntil = 0f;
+        }
+
         public void Protect(float seconds) => immuneUntil = Mathf.Max(immuneUntil, Time.time + seconds);
 
         public bool Receive(Strike strike)

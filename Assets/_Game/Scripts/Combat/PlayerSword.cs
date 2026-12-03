@@ -154,13 +154,12 @@ namespace Ashbound.Combat
 
         private void Update()
         {
-            var keys = Keyboard.current;
             var pad = Gamepad.current;
-            if (Mouse.current?.leftButton.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
+            if (!UI.GamePause.BlockGameplay && (UI.GameBindings.Pressed(UI.GameAction.Attack) || pad?.buttonWest.wasPressedThisFrame == true))
             {
                 float y = pad?.leftStick.y.ReadValue() ?? 0f;
-                int aim = keys?.wKey.isPressed == true || y > 0.55f ? 1
-                    : (keys?.sKey.isPressed == true || y < -0.55f ? -1 : 0);
+                int aim = UI.GameBindings.Held(UI.GameAction.AimUp) || y > 0.55f ? 1
+                    : (UI.GameBindings.Held(UI.GameAction.AimDown) || y < -0.55f ? -1 : 0);
                 QueueAttack(aim);
             }
         }

@@ -22,6 +22,10 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 `WeaponDefinition` configures the three attack styles through the shared player attack controller. `PlayerEquipment` owns the two run slots. `WeaponProjectile` sweeps to the first valid collision and belongs to the room's transient effects root. `LootTable` resolves weighted rewards into room state, and a physical pickup presents the pending weapon. See [weapons and loot](WEAPONS_AND_LOOT.md).
 
+### Application shell
+
+`TitleScreen` owns title navigation and uses a serialized `ApplicationCatalog` for stable data IDs. `GameOverlay` is the single cross-scene pause coordinator. It resolves the current Hall or run when a scene loads. `GamePause` owns modal input suppression and pauses gameplay without losing an active hit-stop restoration. `GameSession` owns the settings, profile and active checkpoint ticket. `DungeonRun.Persistence` is the only path that snapshots or rehydrates authoritative dungeon state.
+
 ### Sanctuary and starting loadout
 
 `SanctuaryHall` handles nearby actions and modal input. Reusable `ProximityInteractable` components connect the pedestal, rack, and gate through UnityEvents. The hall and dungeon recognize the same interaction input. `CharacterDefinition` holds portrait, starting health, movement, and default equipment. The existing `SwordDefinition` carries the weapon's presentation and tuning.

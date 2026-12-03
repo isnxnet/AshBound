@@ -16,6 +16,7 @@ namespace Ashbound.Dungeon
             var room = graph.Rooms.FirstOrDefault(node => node.Kind == template.kind &&
                 node.Neighbors.Keys.All(template.Supports));
             if (room == null) return false;
+            practice = true;
             room.Template = template;
             StartCoroutine(ReplacePreview(graph, room));
             return true;

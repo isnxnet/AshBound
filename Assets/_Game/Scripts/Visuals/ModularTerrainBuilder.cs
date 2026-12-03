@@ -293,29 +293,31 @@ namespace Ashbound.Visuals
             var light2D = AshboundAtmosphere.CreatePointLight(
                 root.transform,
                 "Torch Light",
-                new Vector2(0f, 0.38f),
+                new Vector2(0f, 0.34f),
                 lightColor,
                 intensity,
-                0.35f,
+                0.16f,
                 outerRadius,
-                0.56f,
+                0.66f,
                 castShadows,
-                0.28f);
+                0.28f,
+                VisualQualitySettings.CurrentTier is VisualQualityTier.High or VisualQualityTier.Ultra ? style.normalMappedTorch : null);
 
             var flicker = root.AddComponent<TorchFlickerLight>();
             flicker.Configure(light2D, intensity, outerRadius, 0.14f, flameSr, style.torchFlames, seedIndex * 1.73f);
 
-            if (withEmbers && style.particleAdditiveMaterial != null)
+            if (withEmbers && (style.moteMaterial != null || style.particleAdditiveMaterial != null))
             {
-                AshboundAtmosphere.CreateEmberEmitter(
+                var embers = AshboundAtmosphere.CreateEmberEmitter(
                     root.transform,
                     new Vector2(0f, 0.42f),
                     new Color(1f, 0.85f, 0.45f, 1f),
                     new Color(0.85f, 0.3f, 0.12f, 0f),
-                    style.particleAdditiveMaterial,
-                    10,
-                    3.2f,
+                    style.moteMaterial != null ? style.moteMaterial : style.particleAdditiveMaterial,
+                    7,
+                    2.8f,
                     sortingOrder + 2);
+                if (style.moteMaterial != null) AshboundAtmosphere.ApplyMoteAtlas(embers);
             }
         }
 

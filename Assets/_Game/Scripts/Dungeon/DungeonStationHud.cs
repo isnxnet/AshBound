@@ -9,7 +9,7 @@ namespace Ashbound.Dungeon
     {
         private int selected;
         private bool wasOpen;
-        private GUIStyle heading, body, detail, accent, button;
+        private GUIStyle heading, body, detail, accent;
         private static readonly Color Panel = new(0.075f, 0.062f, 0.09f, 0.98f);
         private static readonly Color Brass = new(0.91f, 0.70f, 0.43f);
 
@@ -19,7 +19,7 @@ namespace Ashbound.Dungeon
             if (!wasOpen) { wasOpen = true; selected = 0; }
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;
-            if (keyboard?.escapeKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+            if (MenuUi.BackPressed)
             {
                 run.CloseStation();
                 return;
@@ -85,7 +85,7 @@ namespace Ashbound.Dungeon
                     GUI.Label(new Rect(row.xMax - 203, y + 7, 57, 32), price.ToString(), accent);
                     bool enabled = GUI.enabled;
                     GUI.enabled = enabled && blocked == null;
-                    if (GUI.Button(new Rect(row.xMax - 142, y + 7, 132, 32), blocked ?? action, button))
+                    if (MenuUi.Action(new Rect(row.xMax - 142, y + 7, 132, 32), blocked ?? action, blocked == null))
                         Confirm(run, i);
                     GUI.enabled = enabled;
                 }
@@ -103,7 +103,7 @@ namespace Ashbound.Dungeon
                 }
                 GUI.Label(new Rect(panel.x + 22, panel.yMax - 107, 614, 66), description, body);
             }
-            if (GUI.Button(new Rect(panel.xMax - 146, panel.yMax - 39, 126, 29), "Close  ·  Esc", button)) run.CloseStation();
+            if (MenuUi.Action(new Rect(panel.xMax - 146, panel.yMax - 39, 126, 29), "Close")) run.CloseStation();
             GUI.Label(new Rect(panel.x + 22, panel.yMax - 37, 420, 24), "↑ / ↓  Select    ·    Enter  Confirm", detail);
         }
 
@@ -122,7 +122,6 @@ namespace Ashbound.Dungeon
             body = Style(15, new Color(0.94f, 0.87f, 0.80f), FontStyle.Normal);
             detail = Style(12, new Color(0.73f, 0.66f, 0.72f), FontStyle.Normal);
             accent = Style(16, Brass, FontStyle.Bold);
-            button = new GUIStyle(GUI.skin.button) { fontSize = 13 };
         }
 
         private static GUIStyle Style(int size, Color color, FontStyle weight)

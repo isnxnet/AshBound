@@ -64,7 +64,8 @@ namespace Ashbound.Combat
 
         public void Play(AudioClip clip, float pitch = 1f, float volume = 1f, float minRepeatInterval = 0.025f)
         {
-            if (clip == null || voicePool == null || voicePool.Length == 0)
+            volume *= UI.GameSession.Settings.effects;
+            if (volume <= 0f || clip == null || voicePool == null || voicePool.Length == 0)
                 return;
 
             float now = Time.unscaledTime;
@@ -193,7 +194,7 @@ namespace Ashbound.Combat
         {
             if (freezing)
             {
-                Time.timeScale = previousScale > 0.001f ? previousScale : 1f;
+                Ashbound.UI.GamePause.SetRunningScale(previousScale > 0.001f ? previousScale : 1f);
                 freezing = false;
                 activeHitStopDuration = 0f;
             }
@@ -224,7 +225,8 @@ namespace Ashbound.Combat
                 return;
 
             Vector2 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector2.right;
-            int count = sparks * (death ? 2 : 1);
+            int count = Mathf.RoundToInt(sparks * (death ? 1.4f : .75f) *
+                (UI.GameSession.Settings.reducedParticles ? .35f : 1f));
             Color hot = hitPlayer ? new Color(1f, 0.42f, 0.32f) : new Color(1f, 0.92f, 0.68f);
             Color ember = death ? new Color(0.9f, 0.46f, 0.28f) : new Color(0.92f, 0.68f, 0.42f);
 

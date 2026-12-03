@@ -23,7 +23,7 @@ namespace Ashbound.Visuals
         private void LateUpdate()
         {
             if (cameraRig == null) return;
-            Vector2 center = cameraRig.Center;
+            Vector2 center = cameraRig.Center * UI.GameSession.Settings.parallax;
             transform.localPosition = new Vector3(
                 anchorPosition.x + center.x * parallaxFactor.x,
                 anchorPosition.y + (center.y - 3.625f) * parallaxFactor.y,

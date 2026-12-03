@@ -39,7 +39,7 @@ namespace Ashbound.Sanctuary
                 }
                 string prompt = hall.Notice;
                 var target = hall.Nearby();
-                if (target != null) prompt = $"E  ·  {target.prompt}";
+                if (target != null) prompt = $"{GameBindings.Hint(GameAction.Interact)}  ·  {target.prompt}";
                 if (!string.IsNullOrEmpty(prompt))
                 {
                     var bounds = new Rect(width * 0.5f - 184, height - 108, 368, 39);
@@ -102,9 +102,9 @@ namespace Ashbound.Sanctuary
                 if (GUI.Button(new Rect(card.x + 24, card.y + 230, 38, 34), "‹", button)) hall.Browse(-1);
                 if (GUI.Button(new Rect(card.x + 69, card.y + 230, 38, 34), "›", button)) hall.Browse(1);
             }
-            if (GUI.Button(new Rect(textX, card.y + 230, 172, 34), isCharacter ? "Confirm character" : "Equip weapon", button))
+            if (MenuUi.Action(new Rect(textX, card.y + 230, 172, 34), isCharacter ? "Confirm character" : "Equip weapon"))
                 hall.ConfirmOption();
-            if (GUI.Button(new Rect(textX + 184, card.y + 230, 129, 34), "Close  ·  Esc", button))
+            if (MenuUi.Action(new Rect(textX + 184, card.y + 230, 129, 34), "Close"))
                 hall.ClosePanel();
         }
 

@@ -43,17 +43,19 @@ namespace Ashbound.Visuals
             float t = Time.time + phaseOffset;
             if (targetLight != null)
             {
-                float wave = Mathf.Sin(t * flickerSpeed) * 0.55f + Mathf.Sin(t * (flickerSpeed * 1.73f) + 1.3f) * 0.45f;
-                targetLight.intensity = Mathf.Max(0.05f, baseIntensity + wave * intensityAmplitude);
-                targetLight.pointLightOuterRadius = Mathf.Max(0.5f, baseOuterRadius + wave * radiusAmplitude);
+                float swell = (Mathf.PerlinNoise(t * flickerSpeed * .18f, phaseOffset + .7f) - .5f) * 2f;
+                float flutter = (Mathf.PerlinNoise(phaseOffset * .41f, t * .91f + 1f) - .5f) * .45f;
+                float quiet = UI.GameSession.Settings.reducedFlash ? .38f : 1f;
+                targetLight.intensity = Mathf.Max(.05f, baseIntensity * .91f + (swell + flutter) * intensityAmplitude * quiet * .7f);
+                targetLight.pointLightOuterRadius = Mathf.Max(.5f, baseOuterRadius + swell * radiusAmplitude * .45f);
             }
 
             if (flameRenderer != null && flameFrames != null && flameFrames.Length > 0)
             {
-                int idx = Mathf.FloorToInt((Time.time + phaseOffset * 0.37f) * flameFps) % flameFrames.Length;
-                if (idx < 0) idx += flameFrames.Length;
-                if (flameFrames[idx] != null)
-                    flameRenderer.sprite = flameFrames[idx];
+                float stepping = Time.time * flameFps * .73f + phaseOffset * 1.93f;
+                float drift = Mathf.PerlinNoise(stepping * .18f, phaseOffset + 2.8f);
+                int idx = Mathf.FloorToInt(Mathf.Repeat(stepping + drift * 1.7f, flameFrames.Length));
+                if (flameFrames[idx] != null && flameRenderer.sprite != flameFrames[idx]) flameRenderer.sprite = flameFrames[idx];
             }
         }
     }

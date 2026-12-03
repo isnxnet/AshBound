@@ -77,10 +77,12 @@ namespace Ashbound.Visuals
 
             slot.Host.transform.position = new Vector3(position.x, position.y, 0f);
             slot.Light.color = color;
+            intensity *= UI.GameSession.Settings.reducedFlash ? .25f : .64f;
+            outerRadius *= .86f;
             slot.Light.intensity = intensity;
             slot.Light.pointLightInnerRadius = Mathf.Max(0.05f, innerRadius);
             slot.Light.pointLightOuterRadius = Mathf.Max(innerRadius + 0.25f, outerRadius);
-            slot.StartTime = Time.unscaledTime;
+            slot.StartTime = UI.GamePause.CosmeticTime;
             slot.Duration = Mathf.Max(0.04f, duration);
             slot.PeakIntensity = intensity;
             slot.BaseOuterRadius = slot.Light.pointLightOuterRadius;
@@ -123,7 +125,7 @@ namespace Ashbound.Visuals
 
         private void LateUpdate()
         {
-            float now = Time.unscaledTime;
+            float now = UI.GamePause.CosmeticTime;
             for (int i = 0; i < entries.Count; i++)
             {
                 var e = entries[i];

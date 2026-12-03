@@ -62,10 +62,12 @@ Shader "Ashbound/URP/LightShaft2D"
             half4 UnlitFragment(Varyings input) : SV_Target
             {
                 half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
-                float shimmer = 0.86 + 0.14 * sin(input.uv.x * 16.0 - _Time.y * _StreakSpeed + input.uv.y * 4.0);
-                float breathe = 0.90 + 0.10 * sin(_Time.y * _PulseSpeed + input.uv.x * 3.14159);
+                float shimmer = 0.94 + 0.06 * sin(input.uv.x * 14.0 - _Time.y * _StreakSpeed * 0.39 + input.uv.y * 4.0);
+                float breathe = 0.97 + 0.03 * sin(_Time.y * _PulseSpeed * 0.55 + input.uv.x * 3.14159);
+                float lateral = smoothstep(0.0, 0.19, input.uv.x) * smoothstep(0.0, 0.19, 1.0 - input.uv.x);
+                float height = smoothstep(0.01, 0.37, input.uv.y) * smoothstep(0.0, 0.11, 1.0 - input.uv.y);
                 half4 res = tex * input.color;
-                res.a *= saturate(shimmer * breathe);
+                res.a *= saturate(shimmer * breathe * lateral * height);
                 return res;
             }
             ENDHLSL

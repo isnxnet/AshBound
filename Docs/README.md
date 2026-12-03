@@ -2,7 +2,7 @@
 
 | Area | Reference |
 | --- | --- |
-| Play, controls, and builds | [Project README](../README.md), [Sanctuary Hall](SANCTUARY_HALL.md) |
+| Play, controls, and builds | [Project README](../README.md), [Sanctuary Hall](SANCTUARY_HALL.md), [Menus, settings, and saves](APPLICATION.md) |
 | Movement, attacks, damage, and dodging | [Player movement and combat](PLAYER_COMBAT.md) |
 | Weapons, equipment, chest rolls, and prices | [Weapons, equipment, and loot](WEAPONS_AND_LOOT.md) |
 | Normal and upgraded effects, rarity weights, and proc permissions | [Relics and synergies](RELICS.md) |

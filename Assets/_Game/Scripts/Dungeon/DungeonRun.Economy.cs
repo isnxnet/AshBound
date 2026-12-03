@@ -52,6 +52,7 @@ namespace Ashbound.Dungeon
                 int previous = player.Current;
                 player.Heal(ShrineHealing(player.maximum));
                 State.StationUsed = true;
+                ScheduleCheckpoint();
                 view.ApplyState(State);
                 Announce($"+{player.Current - previous} health");
                 StationFeedback(World.heal, new Color(0.52f, 0.98f, 0.82f));
@@ -115,6 +116,7 @@ namespace Ashbound.Dungeon
             Spend(item.Price);
             item.Sold = true;
             Purchases++;
+            ScheduleCheckpoint();
             view.ApplyState(State);
             Announce(reward.Kind == LootKind.Weapon ? "Weapon is ready beside the stall" : $"Purchased {item.Title}");
             StationFeedback(World.trade, new Color(0.95f, 0.71f, 0.36f));
@@ -130,6 +132,7 @@ namespace Ashbound.Dungeon
             Spend(cost);
             State.StationUsed = true;
             RelicsUpgraded++;
+            ScheduleCheckpoint();
             view.ApplyState(State);
             CloseStation();
             Announce(relic.title + "+");

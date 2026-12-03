@@ -64,6 +64,12 @@ namespace Ashbound.Visuals
         public Sprite[] clutterProps;
         public Sprite[] doorGateFrames;
         public Sprite[] merchantNpcFrames;
+        public Sprite merchantCounter;
+        public Sprite mistVeil;
+        public Material mistMaterial;
+        public Material moteMaterial;
+        public Sprite impactShard;
+        public UnityEngine.Rendering.Universal.Light2D normalMappedTorch;
         public Sprite[] vfxCombatExtra;
         public Sprite[] relicVfxSprites;
     }

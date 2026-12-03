@@ -29,6 +29,7 @@ namespace Ashbound.Combat
         private readonly List<Mote> pool = new(128);
 
         private Sprite pixelSprite;
+        private Sprite shardSprite, lightningSprite;
         private Sprite ringSprite;
         private Sprite critSprite;
         private Sprite runeSprite;
@@ -55,6 +56,10 @@ namespace Ashbound.Combat
         public void BindStyle(PrisonEnvironmentStyle style)
         {
             if (style == null) return;
+            shardSprite = style.impactShard;
+            if (style.relicVfxSprites != null)
+                foreach (var sprite in style.relicVfxSprites)
+                    if (sprite != null && sprite.name.Contains("lightning")) lightningSprite = sprite;
             if (style.emissiveSpriteMaterial != null) additiveMat = style.particleAdditiveMaterial != null ? style.particleAdditiveMaterial : style.emissiveSpriteMaterial;
             if (style.vfxCombatExtra != null)
             {
@@ -166,7 +171,7 @@ namespace Ashbound.Combat
             m.EndScale = Vector3.one * endScale;
             m.Go.transform.localScale = m.StartScale;
             m.Vel = vel;
-            m.Born = Time.unscaledTime;
+            m.Born = UI.GamePause.CosmeticTime;
             m.Life = Mathf.Max(0.05f, life);
             m.Drag = drag;
             m.Gravity = gravity;
@@ -184,10 +189,11 @@ namespace Ashbound.Combat
             float life = 0.24f,
             Vector2 biasDir = default,
             float biasStrength = 0f,
-            float gravity = -3.2f)
+            float gravity = -3.2f,
+            Sprite particleShape = null)
         {
             var mgr = Ensure();
-            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier;
+            float density = VisualQualitySettings.ActivePreset.particleDensityMultiplier * (UI.GameSession.Settings.reducedParticles ? .36f : .82f);
             int total = Mathf.Clamp(Mathf.RoundToInt(count * density), 2, 16);
             for (int i = 0; i < total; i++)
             {
@@ -197,7 +203,7 @@ namespace Ashbound.Combat
                     dir = (dir + biasDir.normalized * biasStrength).normalized;
                 float speed = Random.Range(minSpeed, maxSpeed);
                 Color tint = Color.Lerp(color, Color.white, Random.Range(0f, 0.35f));
-                mgr.SpawnSprite(mgr.pixelSprite, pos, dir * speed, tint,
+                mgr.SpawnSprite(particleShape != null ? particleShape : mgr.pixelSprite, pos, dir * speed, tint,
                     scale * Random.Range(0.75f, 1.3f), scale * 0.15f,
                     life * Random.Range(0.75f, 1.25f), 4.5f, gravity, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, 16);
             }
@@ -239,7 +245,7 @@ namespace Ashbound.Combat
             bool armored = receipt.Target != null &&
                 (receipt.Target.TryGetComponent<PrisonGuard>(out _) ||
                  receipt.Target.TryGetComponent<WardenBoss>(out _) ||
-                 (receipt.Target.TryGetComponent<EnemyActor>(out var ea) && ea.name.Contains("Sentinel")));
+                 (receipt.Target.TryGetComponent<EnemyActor>(out var ea) && ea.definition.kind == EnemyKind.Sentinel));
 
             if (strike.Kind == DamageKind.Projectile)
             {
@@ -252,13 +258,16 @@ namespace Ashbound.Combat
             {
                 Color ember = new(1f, 0.72f, 0.32f, 1f);
                 ExpandingRing(pt, ember, 0.55f, 1.95f, 0.22f);
-                BurstSparks(pt, armored ? new Color(1f, 0.90f, 0.55f) : ember, 12, 2.8f, 7.2f, 1.2f, 0.28f, dir, 0.6f, -5.0f);
+                BurstSparks(pt, armored ? new Color(1f, .90f, .55f) : ember, 8, 3.6f, 7.4f, .86f, .17f, dir, 1.6f, -5f);
+                BurstSparks(pt, new Color(.64f, .58f, .51f, .72f), 6, 1.25f, 3.8f, .44f, .39f,
+                    Vector2.up, .7f, -8f, mgr.shardSprite);
                 CombatLightPool.SpawnBurst(pt, ember, 1.85f, 0.45f, 4.4f, 0.20f, 1.35f);
             }
             else
             {
                 Color hitCol = armored ? new Color(1f, 0.88f, 0.52f) : new Color(1f, 0.58f, 0.28f);
-                BurstSparks(pt, hitCol, receipt.Killed ? 11 : 7, 2.2f, 5.6f, 0.95f, 0.22f, dir, 0.65f, -4.0f);
+                BurstSparks(pt, hitCol, receipt.Killed ? 9 : 6, 2.2f, 6.1f, armored ? .6f : .82f,
+                    armored ? .14f : .2f, dir, armored ? 1.75f : .85f, -4.0f, armored ? mgr.shardSprite : null);
                 if (strike.IsPogo)
                     ExpandingRing(pt, new Color(1f, 0.82f, 0.42f, 0.85f), 0.35f, 1.15f, 0.15f);
                 CombatLightPool.SpawnBurst(pt, hitCol, receipt.Killed ? 1.5f : 1.05f, 0.25f, 2.8f, 0.14f, 1.2f);
@@ -289,7 +298,9 @@ namespace Ashbound.Combat
                     CombatLightPool.SpawnBurst(pos, new Color(0.55f, 0.95f, 1f), 1.45f * scaleMul, 0.3f, 3.5f, 0.16f);
                     break;
                 case "thunderstep":
-                    ExpandingRing(pos, new Color(0.45f, 0.94f, 1f, 0.92f), 0.5f, 1.85f * scaleMul, 0.18f);
+                    if (mgr.lightningSprite != null)
+                        mgr.SpawnSprite(mgr.lightningSprite, pos, Vector2.zero, new Color(.61f, .92f, 1f, .85f),
+                            .83f, 1.22f * scaleMul, .14f, angleDeg: Vector2.SignedAngle(Vector2.right, dir));
                     BurstSparks(pos, new Color(0.55f, 0.96f, 1f), upgraded ? 14 : 10, 3.2f, 7.6f, 1.1f * scaleMul, 0.20f, dir, 0.7f, 0f);
                     CombatLightPool.SpawnBurst(pos, new Color(0.45f, 0.92f, 1f), 1.9f * scaleMul, 0.4f, 4.6f, 0.18f, 1.35f);
                     break;
@@ -299,7 +310,7 @@ namespace Ashbound.Combat
                     CombatLightPool.SpawnBurst(pos, new Color(0.75f, 0.45f, 1f), 1.55f * scaleMul, 0.35f, 3.8f, 0.20f);
                     break;
                 case "blood-bloom":
-                    ExpandingRing(pos, new Color(1f, 0.45f, 0.62f, 0.92f), 0.35f, 1.55f * scaleMul, 0.28f);
+                    ExpandingRing(pos, new Color(.91f, .81f, .59f, .72f), .35f, 1.55f * scaleMul, .32f);
                     BurstSparks(pos, new Color(1f, 0.52f, 0.68f), 10, 1.2f, 3.4f, 1.0f * scaleMul, 0.35f, Vector2.up, 0.8f, 2.0f);
                     CombatLightPool.SpawnBurst(pos, new Color(1f, 0.45f, 0.62f), 1.65f, 0.4f, 4.0f, 0.25f);
                     break;
@@ -326,7 +337,8 @@ namespace Ashbound.Combat
 
         private void LateUpdate()
         {
-            float now = Time.unscaledTime;
+            if (UI.GamePause.Active) return;
+            float now = UI.GamePause.CosmeticTime;
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < pool.Count; i++)
             {

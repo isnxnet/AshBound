@@ -107,7 +107,7 @@ namespace Ashbound.Player
                 shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, dt * 0.9f);
             }
 
-            position = Vector2.Lerp(center, position, shakeIntensity);
+            position = Vector2.Lerp(center, position, shakeIntensity * UI.GameSession.Settings.shake);
             if (pixelsPerUnit > 0)
             {
                 position = new Vector2(

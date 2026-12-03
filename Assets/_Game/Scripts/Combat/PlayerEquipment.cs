@@ -34,22 +34,28 @@ namespace Ashbound.Combat
             EquippedChanged?.Invoke(startingWeapon);
         }
 
+        internal void Restore(WeaponDefinition first, WeaponDefinition second, int active)
+        {
+            Initialize(first);
+            slots[1] = second;
+            if (active == 1 && second != null) Switch(1);
+        }
+
         public WeaponDefinition GetSlot(int index) => slots[index];
         public bool Carries(WeaponDefinition item) => item == slots[0] || item == slots[1];
 
         private void Update()
         {
-            if (!attacks.enabled || !health.Alive || !Full)
+            if (UI.GamePause.BlockGameplay || !attacks.enabled || !health.Alive || !Full)
             {
                 requestedSlot = -1;
                 return;
             }
-            var keys = Keyboard.current;
-            if (keys?.qKey.wasPressedThisFrame == true || Gamepad.current?.leftShoulder.wasPressedThisFrame == true)
+            if (UI.GameBindings.Pressed(UI.GameAction.Swap) || Gamepad.current?.leftShoulder.wasPressedThisFrame == true)
                 requestedSlot = requestedSlot < 0 ? 1 - ActiveSlot : -1;
-            else if (keys?.digit1Key.wasPressedThisFrame == true)
+            else if (UI.GameBindings.Pressed(UI.GameAction.Slot1))
                 requestedSlot = 0;
-            else if (keys?.digit2Key.wasPressedThisFrame == true)
+            else if (UI.GameBindings.Pressed(UI.GameAction.Slot2))
                 requestedSlot = 1;
 
             if (requestedSlot >= 0 && !attacks.IsSwinging)
