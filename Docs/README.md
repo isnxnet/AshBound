@@ -11,6 +11,7 @@
 | In-game testing, practice isolation, and Windows developer builds | [Developer tools](DEVELOPER_TOOLS.md) |
 | Five-level structure, seeded generation, and special rooms | [World progression](WORLD_PROGRESSION.md), [Room authoring](DUNGEON_ROOMS.md) |
 | Runtime ownership, data, and pipelines | [Architecture](ARCHITECTURE.md), [Art bible](ART_BIBLE.md), [Asset manifest](ASSET_MANIFEST.md) |
+| Graphics tuning and the Cellblock reference scene | [Visual Benchmark](VISUAL_BENCHMARK.md) |
 | Implemented work and future plans | [Progress](PROGRESS.md), [Roadmap](ROADMAP.md), [Game design](GAME_DESIGN.md), [Changelog](../CHANGELOG.md) |
 | Automated results, playtests, and outstanding gaps | [Test report](TEST_REPORT.md), [Known issues](KNOWN_ISSUES.md) |
 

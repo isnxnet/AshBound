@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -26,6 +27,14 @@ namespace Ashbound.Editor
         public const string ParticleAlphaMatPath = DataRoot + "PixelParticleAlpha.mat";
         public const string FogMatPath = DataRoot + "ScrollingFog2D.mat";
         public const string LightShaftMatPath = DataRoot + "LightShaft2D.mat";
+
+        [MenuItem("Ashbound/Visual Pipeline/Open Visual Benchmark")]
+        private static void OpenVisualBenchmark()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode &&
+                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene("Assets/_Game/Scenes/VisualBenchmark.unity");
+        }
 
         [MenuItem("Ashbound/Visual Pipeline/Configure Materials and Volume")]
         public static void ConfigureMaterialsAndVolume()

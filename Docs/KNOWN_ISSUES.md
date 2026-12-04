@@ -1,5 +1,11 @@
 # Known issues and release gaps
 
+## Visual Benchmark
+
+- Captures and timings cover one Cellblock at 1280 × 720 on the local RTX 3070 Ti. The benchmark still needs standalone GPU profiling, non-integer window sizes, and worst-case combat load checks.
+- The water implementation reflects a placed sprite and distorts its texture. Full-scene refraction and reflections need a separate Renderer2D design and performance pass.
+- The visual presets are available for authoring. Warden and ordinary enemy warnings still need a playtest under the new palette before broader use.
+
 ## Milestone 11 playtest follow-up
 
 - The regression suite and scripted captures cover crouch, stacked drops, spawn timing and room state, generated trader rooms, supplied weapons, and the Warden laboratory. A full unassisted run, a longer evaluation of enemy arrival readability, and a controller pass remain open.

@@ -1,5 +1,29 @@
 # Test report
 
+## Visual Benchmark
+
+### Automated regression checks
+
+All 80 existing Play Mode tests passed in the initial run. The initial Edit Mode run found that the saved Cellblock copy was included by the encounter test's asset search. The final scene clones the template in memory and the catalog contains the original 36 room assets. All 22 Edit Mode tests passed after the fix, including the thousand-floor encounter selection check.
+
+### Game View comparison
+
+Captured the original Cellblock look and the benchmark look at 1280 × 720 from camera position (0, 3.625, −10), with 32 PPU and the 640 × 360 pixel-art reference. The first iteration hid actor detail in shadow and put a hard edge on the new mist. The final scene restores actor visibility, softens the mist, and keeps the warm torch, cool shrine, player, and training target distinct. Stage props, floor normal detail, foreground chain, reflected shrine glow, and slash silhouettes were inspected in Play Mode. The camera retained the same framing when Upscale Render Texture reduced the intermediate to 640 × 360. At that resolution the gradients looked coarser.
+
+All five volume presets loaded with seven volume components each. An actual sword swing hit the dummy for 2 damage, and the dummy recorded a Magic Staff hit after switching weapons. The scene rendered the impact, arrival, and boss samples through their separate visual cues. Toggling torch shadows changed the area around the cast ironwork in a matched capture. The final benchmark check reported zero active Unity Console errors or warnings.
+
+### Light texture scale
+
+Measured 240 Editor frames per setting after 40 warm-up frames, then repeated in reverse order, on an RTX 3070 Ti. VSync and the frame cap were off. The table reports elapsed frame time and Unity's GPU timing counter in milliseconds. The GPU times do not establish a standalone GPU budget.
+
+| Scale | Median frame time, first / second | p95 frame time, first / second | Median GPU, first / second |
+| --- | ---: | ---: | ---: |
+| 0.50 | 3.52 / 3.73 | 4.05 / 5.18 | 0.32 / 0.36 |
+| 0.75 | 3.94 / 3.50 | 4.62 / 4.20 | 0.33 / 0.35 |
+| 1.00 | 3.66 / 3.66 | 4.45 / 4.38 | 0.30 / 0.29 |
+
+In the locked-framing captures, both higher scales differed from 0.50 by 0.10 or less per RGB channel on average on an 8-bit scale. The timing ranges overlapped and the visible improvement was small in this scene. The existing 0.50 default stays in use. Raw timings, before and after, scale comparisons, and combat captures are in `Builds/VisualBenchmark`.
+
 ## Milestone 11 · Gameplay refinement and developer tools
 
 ### Automated checks

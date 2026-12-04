@@ -1,5 +1,9 @@
 # Development progress
 
+## Visual Benchmark
+
+Added a separate playable Cellblock scene with five adjustable looks, an HDR shrine, masked normal-mapped lighting, a ripple reflection, animated fog and lighting, and combat samples. Game View inspection prompted a second pass on actor visibility and mist edges. The default light texture scale remains 0.50 after testing 0.50, 0.75, and 1.00. See the [Inspector guide](VISUAL_BENCHMARK.md) and [test report](TEST_REPORT.md).
+
 ## 2026-12-03 · Milestone 11
 
 Added foot-anchored crouching, single-press platform drops, two low stone passages, and a 0.7-second warning before ordinary enemies materialize. The Wandering Trader now animates inside a stable counter group. Warden attacks use the weapon poses, ground effects, and targeted warnings. Hammer, chain, charge, and leap damage reach were narrowed individually. Chainwell's spawn positions follow the current height of its raised perch.

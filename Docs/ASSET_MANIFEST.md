@@ -2,6 +2,10 @@
 
 Milestone 11 crouch frames and revised trader animation are original Ashbound pixel art. Editable Aseprite sources are in `ArtSource/Movement/exile_crouch.aseprite` and `ArtSource/Progression/merchant_npc.aseprite`. Runtime PNGs and their normal and emission maps were exported with the existing Aseprite pipeline. Enemy arrivals reuse the project's own ash and light effects.
 
+## Visual Benchmark
+
+The volume profiles, light prefabs, material assets, cues, and water and weapon trail shaders are original Ashbound project content. The masked font uses the existing shrine sprite, normal map, and emission map. Its linear lighting mask is a copy of the existing shrine emission image. The scene reuses the Cellblock template, torches, backgrounds, particles, ironwork, and the training dummy. These assets are in `Assets/_Game/VisualBenchmark`, `Assets/_Game/Scenes/VisualBenchmark.unity`, and `Assets/_Game/Shaders`.
+
 ## Milestone 9 · Detailed pixel art, Aseprite sources, normal maps, and 2D lighting
 
 Original Ashbound dark-fantasy pixel art authored and exported through the reusable Aseprite CLI + Pillow/NumPy pipeline (`Tools/ashbound_art/pipeline.py`, Aseprite `1.3.18.6-dev`). Editable `.aseprite` source files (multi-layer diffuse/normal/emission and tagged animation sheets) live in `ArtSource/` outside `Assets/`. Runtime RGBA PNGs, `_n.png` tangent-space normal maps, and `_e.png` HDR emission masks live in `Assets/_Game/Art/` with point filtering and 32 PPU. No third-party art or paid external generation credits were used.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Visual Benchmark
+
+- Added a Cellblock reference scene with five volume profiles, sorting-layer light isolation, a masked HDR shrine, local water reflection, and adjustable atmosphere and combat samples.
+
 ## Milestone 11
 
 - Anchored the Wandering Trader behind the foreground counter and refreshed the pose loop and purchase acknowledgment.
