@@ -15,6 +15,14 @@ MonoBehaviour:
   kind: 0
   title: Intake Chamber
   size: {x: 26, y: 12}
+  advanced: 0
+  shape: 0
+  firstLevel: 1
+  preferredLevel: 1
+  encounterCapacity: 0
+  restricted: 0
+  primary: {fileID: 0}
+  variants: []
   masonry:
   - center: {x: -7.6, y: 1.31}
     size: {x: 1.5, y: 0.44}
@@ -33,17 +41,26 @@ MonoBehaviour:
   - side: 3
     position: {x: -2.4499998, y: 0.055}
     arrival: {x: -2.4499998, y: 0.055}
-  platforms:
-  - center: {x: 6.8999996, y: 2.0859375}
-    size: {x: 4.6, y: 0.328125}
+  platforms: []
   upperRoute:
   - center: {x: -5.35, y: 1.4359375}
     size: {x: 2.9000006, y: 0.328125}
+    kind: 0
   - center: {x: -9.65, y: 3.0859375}
     size: {x: 3.0999994, y: 0.328125}
+    kind: 0
   guards: []
+  encounters: []
   reward: {x: 2, y: 0.055}
   lanterns:
   - {x: 8.75, y: 1.19}
   healing: 0
   marks: 0
+  bonusLoot: {fileID: 0}
+  station: {fileID: 0}
+  exhaustedStation: {fileID: 0}
+  entranceIcon: {fileID: 0}
+  premiumOpen: {fileID: 0}
+  reinforcementMarkers: []
+  warden: {fileID: 0}
+  completionSeal: {x: 0, y: 0}

@@ -15,6 +15,15 @@ MonoBehaviour:
   kind: 7
   title: The Relic Forge
   size: {x: 25, y: 13}
+  advanced: 0
+  shape: 0
+  firstLevel: 1
+  preferredLevel: 1
+  encounterCapacity: 0
+  restricted: 0
+  primary: {fileID: 0}
+  variants: []
+  masonry: []
   startingPosition: {x: -4, y: 0.055}
   sockets:
   - side: 0
@@ -32,8 +41,10 @@ MonoBehaviour:
   platforms:
   - center: {x: -7.45, y: 1.935}
     size: {x: 2.8999996, y: 0.33}
+    kind: 0
   - center: {x: 7.6499996, y: 1.885}
     size: {x: 3.4999995, y: 0.33}
+    kind: 0
   upperRoute: []
   guards: []
   encounters: []
