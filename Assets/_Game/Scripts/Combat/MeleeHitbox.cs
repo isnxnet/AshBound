@@ -26,6 +26,10 @@ namespace Ashbound.Combat
         public Vector2 Origin => (Vector2)transform.position + Vector2.up * originHeight;
         private Vector2 Center => Origin + direction * (reach * 0.5f + (direction == Vector2.down ? 0.08f : 0f));
 
+        internal Vector2 QueryCenter => Center;
+        internal Vector2 QuerySize => size;
+        internal float QueryAngle => angle;
+
         public struct HitResult
         {
             public int HitCount;

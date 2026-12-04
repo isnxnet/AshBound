@@ -79,6 +79,15 @@ namespace Ashbound.Enemies
         private void FixedUpdate()
         {
             if (State == Phase.Dead || target == null || !target.Alive) return;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (UI.DeveloperConsole.FreezeEnemies)
+            {
+                stateUntil += Time.fixedDeltaTime;
+                readyAt += Time.fixedDeltaTime;
+                body.linearVelocity = Vector2.zero;
+                return;
+            }
+#endif
             float now = Time.time;
             if (!room.Contains(body.position) && (body.position.y < room.yMin - 0.5f ||
                 body.position.y > room.yMax + 0.5f || body.position.x < room.xMin - 0.5f || body.position.x > room.xMax + 0.5f))
@@ -188,24 +197,14 @@ namespace Ashbound.Enemies
         {
             feedback.Play(attack.prepareCue, 1f, 0.56f);
             if (attack.kind == EnemyAttackKind.Bomb)
-            {
-                Vector2 origin = Muzzle;
-                Vector2 velocity = EnemyProjectile.LobVelocity(origin, CommittedPoint, attack);
-                for (int i = 1; i <= 5; i++)
-                {
-                    float t = i * 0.09f;
-                    Vector2 point = origin + velocity * t + Vector2.down * (0.5f * attack.gravity * t * t);
-                    warnings.Add(feedback.WeaponEffect(attack.projectileSprite, point, Vector2.right, attack.anticipation, 0.19f));
-                }
-            }
+                warnings.Add(feedback.WeaponEffect(attack.projectileSprite, Muzzle, Vector2.right, attack.anticipation, .54f));
             else if (attack.kind == EnemyAttackKind.Sweep)
                 warnings.Add(feedback.WeaponEffect(attack.warningSprite, SweepCenter, Vector2.right, attack.anticipation, footprint: attack.area));
             else if (attack.kind == EnemyAttackKind.Shockwave)
                 warnings.Add(feedback.WeaponEffect(attack.warningSprite, FloorOrigin, Vector2.right, attack.anticipation,
                     footprint: new Vector2(attack.area.x * 1.5f, attack.area.y)));
-            else
-                warnings.Add(feedback.WeaponEffect(attack.warningSprite, Muzzle + aim * 0.65f, aim,
-                    attack.anticipation, attack.kind == EnemyAttackKind.Dive ? 0.68f : 0.5f));
+            else if (attack.kind is EnemyAttackKind.Bolt or EnemyAttackKind.Rune)
+                Ashbound.Visuals.CombatLightPool.SpawnBurst(Muzzle, attack.accent, .85f, .08f, 1.25f, attack.anticipation);
         }
 
         private void ClearWarnings()

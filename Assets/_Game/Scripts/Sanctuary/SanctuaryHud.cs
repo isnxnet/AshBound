@@ -28,9 +28,9 @@ namespace Ashbound.Sanctuary
                 DrawSelection(width, height);
             else if (!hall.Entering)
             {
-                Fill(new Rect(24, height - 55, 515, 34), Surface);
-                GUI.Label(new Rect(38, height - 55, 490, 34),
-                    "A/D Move   ·   Space Jump   ·   Shift Dash   ·   LMB Attack   ·   W/S Aim", hint);
+                Fill(new Rect(24, height - 55, 650, 34), Surface);
+                GUI.Label(new Rect(38, height - 55, 625, 34),
+                    $"A/D Move   ·   Space Jump   ·   Shift Dash   ·   {GameBindings.Hint(GameAction.Crouch)} Crouch   ·   LMB Attack   ·   W/S Aim", hint);
                 if (hall.dummy != null && Time.unscaledTime < hall.dummy.ReportUntil)
                 {
                     var report = new Rect(width * 0.5f - 163, 21, 326, 32);

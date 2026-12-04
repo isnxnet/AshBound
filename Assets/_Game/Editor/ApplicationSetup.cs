@@ -92,6 +92,15 @@ namespace Ashbound.Editor
         public static void BuildWindows() => MovementPrototypeSetup.BuildScenes(
             new[] { TitlePath, SanctuarySetup.ScenePath, DungeonSetup.ScenePath }, "Builds/Milestone10/Ashbound.exe");
 
+        [MenuItem("Ashbound/Application/Build Milestone 11 Windows Developer")]
+        public static void BuildDeveloperWindows() => MovementPrototypeSetup.BuildScenes(
+            new[] { TitlePath, SanctuarySetup.ScenePath, DungeonSetup.ScenePath }, "Builds/Milestone11/Developer/Ashbound.exe",
+            BuildOptions.None, new[] { "ASHBOUND_DEVELOPER" });
+
+        [MenuItem("Ashbound/Application/Build Milestone 11 Windows Release")]
+        public static void BuildReleaseWindows() => MovementPrototypeSetup.BuildScenes(
+            new[] { TitlePath, SanctuarySetup.ScenePath, DungeonSetup.ScenePath }, "Builds/Milestone11/Release/Ashbound.exe");
+
         private static void ConfigureArt(PrisonEnvironmentStyle style)
         {
             style.merchantCounter = ImportSprite("Progression/trader_counter");

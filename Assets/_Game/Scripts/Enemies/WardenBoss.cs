@@ -108,6 +108,15 @@ namespace Ashbound.Enemies
                 return;
             if (!player.Alive) { Stop(); return; }
             UpdateTint();
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (UI.DeveloperConsole.FreezeEnemies)
+            {
+                deadline += Time.fixedDeltaTime;
+                transitionStarted += Time.fixedDeltaTime;
+                moves.Delay(Time.fixedDeltaTime);
+                return;
+            }
+#endif
             switch (State)
             {
                 case WardenState.Positioning:
@@ -300,9 +309,21 @@ namespace Ashbound.Enemies
             }
         }
 
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+        internal void SetTestHealth(int value)
+        {
+            if (!Health.Alive) return;
+            Health.RestoreHealth(value, Health.maximum);
+            int phase = (float)value / Health.maximum <= definition.thirdPhase ? 3 :
+                (float)value / Health.maximum <= definition.secondPhase ? 2 : 1;
+            if (phase != Phase && State is not (WardenState.Dormant or WardenState.Introduction or WardenState.Stopped))
+                ChangePhase(phase);
+        }
+#endif
+
         public bool ForceMove(WardenMove move)
         {
-            if (!Debug.isDebugBuild || State is WardenState.Defeated or WardenState.Stopped or WardenState.Dormant or WardenState.Introduction) return false;
+            if (!UI.GameSession.DeveloperToolsAvailable || State is WardenState.Defeated or WardenState.Stopped or WardenState.Dormant or WardenState.Introduction) return false;
             int index = Array.FindIndex(definition.attacks, attack => attack.move == move);
             if (index < 0) return false;
             moves.Clear();
@@ -313,7 +334,7 @@ namespace Ashbound.Enemies
 
         public bool ForcePhase(int phase)
         {
-            if (!Debug.isDebugBuild || !player.Alive || State is WardenState.Dormant or WardenState.Introduction or WardenState.Defeated or WardenState.Stopped ||
+            if (!UI.GameSession.DeveloperToolsAvailable || !player.Alive || State is WardenState.Dormant or WardenState.Introduction or WardenState.Defeated or WardenState.Stopped ||
                 phase is < 1 or > 3) return false;
             Health.InitializeStartingHealth(Health.maximum);
             int cap = phase == 3 ? Mathf.FloorToInt(definition.thirdPhase * Health.maximum) :

@@ -1,5 +1,12 @@
 # Changelog
 
+## Milestone 11
+
+- Anchored the Wandering Trader behind the foreground counter and refreshed the pose loop and purchase acknowledgment.
+- Added Left Ctrl crouching, coordinated collision and hurtbox changes, intentional platform drops, and two low stone passages.
+- Added telegraphed enemy arrivals and adjusted Warden reach and attack presentation.
+- Added F6 developer tools for player and build testing, room and enemy previews, runtime hitboxes, and diagnostics.
+
 ## Milestone 10 — Visual refinement and application
 
 - Added an animated title screen, New Game and Continue, pause navigation, and persistent display, graphics, audio, control, and accessibility settings.

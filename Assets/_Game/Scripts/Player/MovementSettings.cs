@@ -7,6 +7,8 @@ namespace Ashbound.Player
     {
         [Header("Horizontal")]
         [Min(0.01f)] public float runSpeed = 8f;
+        [Range(0.3f, 0.8f)] public float crouchSpeed = 0.5f;
+        [Range(0.5f, 0.8f)] public float crouchHeight = 0.62f;
         [Min(0.01f)] public float groundAcceleration = 98f;
         [Min(0.01f)] public float groundDeceleration = 125f;
         [Min(0.01f)] public float airAcceleration = 70f;

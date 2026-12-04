@@ -8,6 +8,8 @@ namespace Ashbound.Dungeon
         internal static string Describe(DungeonRun run)
         {
             var graph = run.Graph;
+            if (graph.IsRoomTest)
+                return $"Room test {run.Current.Template.title}, level {run.LevelCode}, seed {graph.Seed}, encounter {run.State.Phase}.";
             DungeonValidation.Validate(graph);
             var path = new Dictionary<DungeonNode, int> { [graph.Start] = 0 };
             var frontier = new Queue<DungeonNode>();

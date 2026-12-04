@@ -60,6 +60,7 @@ namespace Ashbound.Player
                 jumpOverride ? UI.GameBindings.Held(UI.GameAction.Jump) || jumpButton?.isPressed == true : jump.IsPressed(),
                 jumpOverride ? UI.GameBindings.Pressed(UI.GameAction.Jump) || jumpButton?.wasPressedThisFrame == true : jump.WasPressedThisFrame(),
                 dashOverride ? UI.GameBindings.Pressed(UI.GameAction.Dash) || pad?.rightShoulder.wasPressedThisFrame == true : dash.WasPressedThisFrame(), down);
+            motor.SetCrouchInput(UI.GameBindings.Held(UI.GameAction.Crouch), UI.GameBindings.Pressed(UI.GameAction.Crouch));
         }
     }
 }

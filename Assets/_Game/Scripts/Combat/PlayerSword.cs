@@ -146,7 +146,10 @@ namespace Ashbound.Combat
 
         public void QueueAttack(int vertical)
         {
-            if (!health.Alive)
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (motor.Flying) return;
+#endif
+            if (!health.Alive || motor.IsCrouched || motor.WantsCrouch)
                 return;
             queuedAim = vertical;
             queuedUntil = Time.time + weapon.inputBuffer;
@@ -154,6 +157,9 @@ namespace Ashbound.Combat
 
         private void Update()
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (UI.DeveloperConsole.PointingAtLauncher && Mouse.current?.leftButton.wasPressedThisFrame == true) return;
+#endif
             var pad = Gamepad.current;
             if (!UI.GamePause.BlockGameplay && (UI.GameBindings.Pressed(UI.GameAction.Attack) || pad?.buttonWest.wasPressedThisFrame == true))
             {
@@ -168,6 +174,7 @@ namespace Ashbound.Combat
         {
             float now = Time.time;
 
+            if (motor.IsCrouched || motor.WantsCrouch || UI.GamePause.BlockGameplay) queuedUntil = -1f;
             if (queuedUntil >= now && now >= nextSwing && !motor.IsDashing && !motor.IsHurt)
                 BeginSwing(now);
 
@@ -362,9 +369,11 @@ namespace Ashbound.Combat
             if (!blade.enabled) return;
             blade.sprite = weapon.worldSprite;
             blade.flipY = motor.Facing < 0;
-            blade.transform.localPosition = new Vector3(motor.Facing * 0.24f, 0.86f);
-            float idleAngle = motor.Facing > 0 ? 64f : 116f;
-            float angle = idleAngle;
+            // Carry the equipped weapon low while the player passes beneath masonry.
+            blade.transform.localPosition = new Vector3(motor.Facing * (motor.IsCrouched ? .16f : .24f),
+                motor.IsCrouched ? .42f : .86f);
+            float tilt = motor.IsCrouched ? 4f : 64f;
+            float angle = motor.Facing > 0 ? tilt : 180f - tilt;
             if (swinging)
             {
                 float aim = Vector2.SignedAngle(Vector2.right, Aim);

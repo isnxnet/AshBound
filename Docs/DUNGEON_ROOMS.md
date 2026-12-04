@@ -48,6 +48,12 @@ Later combat rooms can select room-specific formations with floor, perch, and ai
 
 Detention Chamber, Overhanging Cell Wing, Sunken Prison Pit, Stepped Stone Chamber, T-Shaped Guard Chamber, and the Grand Complex have mirrored assets. The asset’s `primary` reference makes the original and mirror count as one room for selection.
 
+## Low passages and live room tests
+
+Intake Chamber and Lantern Refuge have an optional passage beneath solid masonry with 1.09 units of clearance. Standing-route validation still uses the full-height capsule, so author low passages alongside routes the standing player can complete. Give the player room to release crouch at both ends. Keep required encounter markers outside these passages.
+
+Use **F6 → Rooms** to load the same production geometry with or without encounters. The viewer exposes floor profiles, seeds, mirrored templates, entrances, and combat locking. Use **Hitboxes** to see the terrain, supporting decks, and changing player capsule. [Developer tools](DEVELOPER_TOOLS.md)
+
 ## Add or tune a template
 
 Create a Room Template asset in `Assets/_Game/Data/Rooms`. Choose the room kind, a title, and the width and height in Unity units. The foundation is at y = 0 and the side walls sit outside the room bounds. Advanced rooms use a minimum size of 16 × 12 Unity units. The 640 × 360 camera keeps 32 pixels per unit and follows within those bounds.

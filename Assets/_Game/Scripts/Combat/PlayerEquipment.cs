@@ -90,6 +90,25 @@ namespace Ashbound.Combat
             return true;
         }
 
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+        internal void DeveloperEquip(int slot, WeaponDefinition weapon, WeaponDefinition fallback)
+        {
+            if (slot == 0) weapon ??= fallback;
+            if (weapon != null && slots[1 - slot] == weapon)
+            {
+                slots[1 - slot] = slots[slot];
+                if (slots[0] == null && slot == 1)
+                {
+                    slots[0] = fallback == weapon ? weapon : fallback;
+                    if (slots[0] == weapon) { Initialize(fallback); return; }
+                }
+            }
+            slots[slot] = weapon;
+            if (slots[ActiveSlot] == null) ActiveSlot = 0;
+            if (Current != null) ChangeWeapon(Current);
+        }
+#endif
+
         private void ChangeWeapon(WeaponDefinition weapon)
         {
             requestedSlot = -1;

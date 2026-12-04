@@ -1,6 +1,6 @@
 # Forgotten Prison enemies
 
-The six archetypes use the same health, hurtbox, damage receipt, and room-clear systems. A room can mix frontline, ranged, aerial, heavy, or area-control enemies. Attack poses, warning geometry, and sounds communicate the attack before damage is possible.
+The six archetypes use the same health, hurtbox, damage receipt, and room-clear systems. A room can mix frontline, ranged, aerial, heavy, or area-control enemies. Attack poses, held items, spell light, and sounds communicate the attack before damage is possible. The archer's drawn bow and the bat's folded wings replace directional indicators. The bomber's held flask replaces its projected trail. Hazard landing warnings and the damaging arrows remain in play.
 
 | Enemy | Health | Cost | Primary threat | Opening |
 | --- | ---: | ---: | --- | --- |
@@ -12,6 +12,10 @@ The six archetypes use the same health, hurtbox, damage receipt, and room-clear 
 | Cursed Acolyte | 5 | 3 | 10.3 u/s arcane shard and a 0.78 s fixed rune warning | Leave the rune and close the distance |
 
 Ordinary ranged, aerial, and bomb hits deal 1 health. The Sentinel takes half the ordinary knockback, resists 26% of frost's movement penalty, and can hold its slam wind-up through a light hit. A Greatsword hit can interrupt that armor when the enemy's stagger window permits. Every archetype takes normal weapon and relic damage. Existing guard AI keeps its patrol, peer coordination, and platform traversal.
+
+## Spawn warning
+
+The room locks before the player regains movement. Once the fade clears, amber floor embers and violet aerial embers mark the existing encounter positions. After 0.7 seconds of gameplay time, the actors activate together and their AI begins. Contacts at birth are protected until separation with a minimum 0.18-second grace period. Pending spawns keep the gates barred, prevent reward claims, and block checkpoints. Cleared encounters, safe rooms, and the Warden use their established arrival rules.
 
 ## Body contact
 

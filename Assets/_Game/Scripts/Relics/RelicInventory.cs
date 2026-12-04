@@ -64,7 +64,7 @@ namespace Ashbound.Relics
             random = new System.Random(unchecked(seed * 12289 + 7561));
         }
 
-        internal void ActivateLab() => ActiveRun = Debug.isDebugBuild;
+        internal void ActivateLab() => ActiveRun = UI.GameSession.DeveloperToolsAvailable;
 
         public void EndRun()
         {
@@ -99,6 +99,19 @@ namespace Ashbound.Relics
             slot.Effect.Upgraded(this, prior);
             return true;
         }
+
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+        internal bool Downgrade(RelicDefinition item)
+        {
+            var slot = items.Find(entry => entry.Definition == item && entry.IsUpgraded);
+            if (slot == null) return false;
+            var prior = slot.Effect;
+            pending.RemoveAll(strike => strike.Slot == slot);
+            slot.IsUpgraded = false;
+            slot.Effect.Upgraded(this, prior);
+            return true;
+        }
+#endif
 
         public bool Remove(RelicDefinition item)
         {
@@ -194,6 +207,9 @@ namespace Ashbound.Relics
         {
             var filter = new ContactFilter2D { useTriggers = true };
             Physics2D.OverlapBox(center, size, 0f, filter, contacts);
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            UI.RuntimeHitboxes.RecordArea(center, size);
+#endif
             areaTargets.Clear();
             foreach (var contact in contacts)
             {

@@ -42,8 +42,6 @@ namespace Ashbound.Dungeon
         public void Configure(
             Sprite[] allMerchantFrames,
             Material material,
-            SpriteRenderer stall,
-            Light2D accentLight,
             int seed)
         {
             idleFrames.Clear();
@@ -63,28 +61,28 @@ namespace Ashbound.Dungeon
                 }
             }
 
-            if (idleFrames.Count == 0 || stall == null) return;
+            if (idleFrames.Count == 0) return;
+            foreach (var frames in new[] { idleFrames, inspectFrames, greetFrames, celebrateFrames })
+                frames.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             timings = new System.Random(seed);
             idleOffset = (float)timings.NextDouble() * 5f;
-
-            stallLight = accentLight;
-            baseLightIntensity = stallLight != null ? stallLight.intensity : 1.5f;
 
             npcRenderer = gameObject.AddComponent<SpriteRenderer>();
             npcRenderer.sprite = idleFrames[0];
             npcRenderer.sharedMaterial = material;
-            npcRenderer.sortingLayerID = stall.sortingLayerID;
-            npcRenderer.sortingOrder = stall.sortingOrder + 1;
-
-            // Align the common frame baseline 12 pixels below the counter lip.
-            float y = stall.bounds.min.y + 18f / stall.sprite.pixelsPerUnit - idleFrames[0].bounds.min.y;
-            transform.position = new Vector3(stall.bounds.center.x, y, stall.transform.position.z);
+            npcRenderer.sortingOrder = 1;
 
             run = Object.FindAnyObjectByType<DungeonRun>();
             player = Object.FindAnyObjectByType<PlayerMotor>();
             lastPurchases = run != null ? run.Purchases : 0;
             stateStarted = Time.time;
             nextInspectAt = stateStarted + NextInterval(3.5f, 6f);
+        }
+
+        internal void SetAccent(Light2D light)
+        {
+            stallLight = light;
+            baseLightIntensity = light.intensity;
         }
 
         private void Update()
@@ -108,12 +106,12 @@ namespace Ashbound.Dungeon
             if (player != null)
             {
                 float dist = Vector2.Distance(player.Position, (Vector2)transform.position);
-                bool nearby = dist <= 3.8f;
+                bool nearby = dist <= (wasNearby ? 4.3f : 3.8f);
                 if (nearby && !wasNearby && state != State.Celebrate)
                     EnterState(State.Greet, 0.72f);
                 wasNearby = nearby;
                 float offset = player.Position.x - transform.position.x;
-                if (nearby && Mathf.Abs(offset) > .42f) npcRenderer.flipX = offset < 0f;
+                if (nearby && state == State.Idle && Mathf.Abs(offset) > .85f) npcRenderer.flipX = offset < 0f;
             }
 
             if (state != State.Idle && now >= stateUntil)
@@ -136,8 +134,8 @@ namespace Ashbound.Dungeon
             float phase = state == State.Idle ? Mathf.Repeat((now - stateStarted + idleOffset) / 2.8f, 1f) :
                 Mathf.Clamp01((now - stateStarted) / Mathf.Max(.01f, stateUntil - stateStarted));
             int frame = state == State.Idle
-                ? phase < .48f ? 0 : phase < .63f ? 1 : phase < .78f ? 2 : 3
-                : Mathf.FloorToInt(Mathf.Sqrt(phase) * active.Count);
+                ? phase < .62f ? 0 : phase < .655f ? 1 : phase < .83f ? 2 : 3
+                : Mathf.FloorToInt(phase * active.Count);
             var pose = active[Mathf.Min(frame, active.Count - 1)];
             if (npcRenderer.sprite != pose) npcRenderer.sprite = pose;
 

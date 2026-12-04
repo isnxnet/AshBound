@@ -110,6 +110,18 @@ namespace Ashbound.Combat
         internal Func<Strike, Strike> PrepareStrike;
         public event Action Died;
 
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+        internal bool DeveloperImmune { get; set; }
+
+        internal void DeveloperDamage(int value)
+        {
+            if (!Alive || value <= 0) return;
+            Current = Mathf.Max(0, Current - value);
+            Damaged?.Invoke(new Strike(null, value, Vector2.zero));
+            if (!Alive) Died?.Invoke();
+        }
+#endif
+
         private float immuneUntil;
 
         private void Awake() => Current = maximum;
@@ -132,6 +144,9 @@ namespace Ashbound.Combat
 
         public bool Receive(Strike strike)
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (DeveloperImmune) return false;
+#endif
             if (!Alive || strike.Source == null || !strike.Source.Alive || strike.Source.faction == faction ||
                 strike.Damage <= 0 || (Time.time < immuneUntil && (!strike.IsRelicDamage || faction != Allegiance.Prison)))
                 return false;

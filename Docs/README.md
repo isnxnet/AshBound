@@ -8,6 +8,7 @@
 | Normal and upgraded effects, rarity weights, and proc permissions | [Relics and synergies](RELICS.md) |
 | Enemy roster, contact damage, attacks, and formation weights | [Forgotten Prison enemies](ENEMIES.md) |
 | Boss phases, attacks, rewards, and developer arena | [The Warden](WARDEN.md) |
+| In-game testing, practice isolation, and Windows developer builds | [Developer tools](DEVELOPER_TOOLS.md) |
 | Five-level structure, seeded generation, and special rooms | [World progression](WORLD_PROGRESSION.md), [Room authoring](DUNGEON_ROOMS.md) |
 | Runtime ownership, data, and pipelines | [Architecture](ARCHITECTURE.md), [Art bible](ART_BIBLE.md), [Asset manifest](ASSET_MANIFEST.md) |
 | Implemented work and future plans | [Progress](PROGRESS.md), [Roadmap](ROADMAP.md), [Game design](GAME_DESIGN.md), [Changelog](../CHANGELOG.md) |

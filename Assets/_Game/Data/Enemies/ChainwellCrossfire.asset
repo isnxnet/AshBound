@@ -19,7 +19,7 @@ MonoBehaviour:
     position: {x: 0.85, y: 0.055}
     role: 0
   - enemy: {fileID: 11400000, guid: f911576d26d60f747bcc6e89d0d24d50, type: 2}
-    position: {x: 6.35, y: 3.505}
+    position: {x: 6.35, y: 4.219}
     role: 1
   - enemy: {fileID: 11400000, guid: 67a0563bc4c36254faa7ab0b68cf29a8, type: 2}
     position: {x: 8.06, y: 1.42}

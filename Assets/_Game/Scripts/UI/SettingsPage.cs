@@ -241,6 +241,11 @@ namespace Ashbound.UI
         {
             var action = capture.Value;
             capture = null;
+            if (GameSession.DeveloperToolsAvailable && path.Equals("<Keyboard>/f6", StringComparison.OrdinalIgnoreCase))
+            {
+                notice = "F6 is reserved for developer tools.";
+                return;
+            }
             string previous = GameBindings.PathFor(action, pending.bindings);
             var conflict = Actions.FirstOrDefault(other => other != action && GameBindings.PathFor(other, pending.bindings) == path);
             bool swap = conflict != action && GameBindings.PathFor(conflict, pending.bindings) == path;

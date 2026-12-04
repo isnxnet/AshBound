@@ -238,17 +238,8 @@ namespace Ashbound.Dungeon
                 {
                     var stallLight = AshboundAtmosphere.CreatePointLight(parent, "Merchant Canopy Light", pos + Vector2.up * 0.4f,
                         new Color(1f, 0.82f, 0.58f), 1.36f, 0.18f, 5.2f, 0.66f);
-                    if (style?.merchantCounter != null && room.StationArt != null && style.merchantNpcFrames?.Length > 0)
-                    {
-                        var npcGo = new GameObject("Wandering Trader NPC");
-                        npcGo.transform.SetParent(parent, false);
-                        var animator = npcGo.AddComponent<MerchantNpcAnimator>();
-                        var stall = room.StationArt;
-                        animator.Configure(style.merchantNpcFrames, style.litSpriteMaterial, stall, stallLight, room.Node.CosmeticSeed);
-                        var counter = PlaceSprite(room.transform, "Counter and merchandise", style.merchantCounter,
-                            stall.sharedMaterial, stall.transform.localPosition, stall.sortingOrder + 2);
-                        counter.sortingLayerID = stall.sortingLayerID;
-                    }
+                    var trader = room.GetComponentInChildren<MerchantNpcAnimator>();
+                    if (trader != null) trader.SetAccent(stallLight);
                     break;
                 }
                 case RoomKind.Treasure:

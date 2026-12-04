@@ -15,6 +15,18 @@ MonoBehaviour:
   kind: 3
   title: Lantern Refuge
   size: {x: 23, y: 12}
+  advanced: 0
+  shape: 0
+  firstLevel: 1
+  preferredLevel: 1
+  encounterCapacity: 0
+  restricted: 0
+  primary: {fileID: 0}
+  variants: []
+  masonry:
+  - center: {x: -6.55, y: 1.31}
+    size: {x: 2.25, y: 0.44}
+    kind: 0
   startingPosition: {x: 0, y: 0.06}
   sockets:
   - side: 0
@@ -33,8 +45,10 @@ MonoBehaviour:
   upperRoute:
   - center: {x: -3.85, y: 1.4359375}
     size: {x: 2.9000006, y: 0.328125}
+    kind: 0
   - center: {x: -8.15, y: 3.0859375}
     size: {x: 3.1, y: 0.328125}
+    kind: 0
   guards: []
   encounters: []
   reward: {x: 2.25, y: 0.055}

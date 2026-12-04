@@ -468,7 +468,7 @@ namespace Ashbound.Tests
             run.player.GetComponent<PlayerMotor>().ResetAt(door.Socket.position);
             run.fadeSeconds = 0.045f;
             Assert.That(run.Interact(), Is.True);
-            yield return Until(() => run.Current == node && !run.Transitioning);
+            yield return Until(() => run.Current == node && !run.Transitioning && run.State.PendingSpawns == 0);
         }
 
         private void ClearEncounter()

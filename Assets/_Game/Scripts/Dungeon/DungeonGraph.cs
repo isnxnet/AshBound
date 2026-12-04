@@ -73,13 +73,18 @@ namespace Ashbound.Dungeon
         public DungeonNode Destination { get; }
         public LevelDefinition Level => Start.Level;
 
-        internal DungeonGraph(int seed, List<DungeonNode> rooms)
+        internal bool IsRoomTest { get; }
+
+        internal DungeonGraph(int seed, List<DungeonNode> rooms, bool isRoomTest = false)
         {
             Seed = seed;
+            IsRoomTest = isRoomTest;
             Rooms = rooms.AsReadOnly();
             Destination = rooms.Find(room => room.Kind is RoomKind.Final or RoomKind.Exit);
         }
     }
+
+    public enum EncounterPhase { Unvisited, SpawnWarning, Materializing, ActiveCombat, Cleared }
 
     public sealed class RoomRuntimeState
     {
@@ -97,7 +102,14 @@ namespace Ashbound.Dungeon
         public RelicDefinition GeneratedRelic { get; internal set; }
         public bool RelicClaimed { get; internal set; }
         public RelicDefinition AvailableRelic => RewardCollected && !RelicClaimed ? GeneratedRelic : null;
-        public bool Locked => EncounterStarted && EnemiesRemaining > 0;
-        public bool Cleared => EncounterStarted && EnemiesRemaining == 0;
+        public int PendingSpawns { get; internal set; }
+        internal bool Materializing { get; set; }
+        internal bool PreviewEmpty { get; set; }
+        internal bool DoorsUnlocked { get; set; }
+        public EncounterPhase Phase => !EncounterStarted ? EncounterPhase.Unvisited :
+            Materializing ? EncounterPhase.Materializing : PendingSpawns > 0 ? EncounterPhase.SpawnWarning :
+            EnemiesRemaining > 0 ? EncounterPhase.ActiveCombat : EncounterPhase.Cleared;
+        public bool Locked => !DoorsUnlocked && EncounterStarted && !Cleared;
+        public bool Cleared => EncounterStarted && PendingSpawns == 0 && EnemiesRemaining == 0;
     }
 }

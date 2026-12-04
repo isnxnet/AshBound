@@ -1,5 +1,23 @@
 # Test report
 
+## Milestone 11 · Gameplay refinement and developer tools
+
+### Automated checks
+
+Unity 6000.6.11f1 passed **22 Edit Mode and 80 Play Mode tests** after the Chainwell spawn markers were realigned to the raised platform. The suite covers the five-level run, seeded encounter budgets, weapons and relics, saves, all six Warden moves, and Warden wins with each starting weapon. The spawn regression verifies inactive enemies during the warning, paused countdown, locked gates, and cleared-room persistence. The movement tests cover the shortened capsule, blocked standing and jumping, jumping from crouch, stacked platform drops, knockback, and ordinary solid collision. The spawn regression was rerun after the ember presentation pass.
+
+### Scripted play and visual inspection
+
+- Reused Aseprite 1.3.18.6-dev. The disposable RGBA round trip and three-frame tagged animation export passed.
+- Inspected idle, greeting, purchase, and item inspection in shops generated from seeds 8241 and −1923. The fixed counter occluded the trader's body across all sampled poses. The test checked insufficient funds, a successful purchase, rejection of the sold offer, and sold stock on re-entry.
+- Loaded 18 representative template categories and shapes in Empty Room mode. Each load finished with one player, camera, and room view. The Tower's encounter materialized in 0.720 seconds from the visible warning. All six ordinary archetypes spawned and were removed through the production actor path.
+- Exercised all three weapon inputs while crouched in the Intake passage. The player remained low after release until the capsule cleared the passage. Flight refused a collision restore inside solid terrain and returned to a clear position on reset. Invincibility and Iron Soul grant, upgrade, downgrade, and removal used real health values.
+- Inspected normal and debug views of the Warden's hammer. The active query appeared as an overlay only when the debug category was enabled. F6 opening, input capture, pause, and time restoration were tested with Editor Input System events.
+- Built Windows x64 Developer and Release players. Both opened the normal title and Sanctuary Hall. In the standalone Developer player, F6 opened and closed the unobstructed developer panel. Loaded Cellblock, spawned a production Guard with the delay, and viewed terrain and character outlines. The final player also placed an immediate Guard at a floor point selected with the cursor, then removed it without a reward. Added 25 practice Marks, died in the test room, and resumed the original Intake checkpoint with 0 Marks and full health. Release assembly inspection verified that it excludes the developer console and runtime hitbox types.
+
+The final scripted room preview checks reported zero current Unity Console errors or warnings. Game View evidence is in `Builds/Milestone11/Evidence`. Native verification used a disposable local save directory. Unassisted full runs and broad controller coverage remain open.
+
+
 ## Milestone 10 · Final visual refinement and application
 
 ### Aseprite verification

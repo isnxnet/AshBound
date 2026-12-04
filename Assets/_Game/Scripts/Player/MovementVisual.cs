@@ -20,7 +20,11 @@ namespace Ashbound.Player
             Hurt = 10,
             Death = 11,
             HeavyAttack = 12,
-            Cast = 13
+            Cast = 13,
+            Lower = 14,
+            CrouchIdle = 15,
+            Sneak = 16,
+            Stand = 17
         }
 
         private static readonly int StateParam = Animator.StringToHash("State");
@@ -50,7 +54,8 @@ namespace Ashbound.Player
         private float hurtTimer;
         private float flashTimer;
         private bool invulnerableBlink;
-        private bool dead;
+        private bool dead, wasCrouched;
+        private float stanceTimer;
         private VisualState attackState = VisualState.AttackHoriz1;
         private VisualState currentState = VisualState.Idle;
         private MaterialPropertyBlock propertyBlock;
@@ -135,7 +140,8 @@ namespace Ashbound.Player
 
         public void ResetVisual()
         {
-            dead = false;
+            dead = wasCrouched = false;
+            stanceTimer = 0f;
             attackTimer = 0f;
             hurtTimer = 0f;
             landTimer = 0f;
@@ -179,7 +185,13 @@ namespace Ashbound.Player
                 view.color = Color.white;
             }
 
+            if (wasCrouched != player.IsCrouched)
+            {
+                wasCrouched = player.IsCrouched;
+                stanceTimer = .10f;
+            }
             VisualState next = ResolveState();
+            stanceTimer = Mathf.Max(0f, stanceTimer - dt);
             SetVisualState(next);
             UpdateFallbackSprite(next);
         }
@@ -195,8 +207,14 @@ namespace Ashbound.Player
             if (attackTimer > 0f)
                 return attackState;
 
+            if (player.IsCrouched)
+                return stanceTimer > 0f ? VisualState.Lower :
+                    Mathf.Abs(player.Velocity.x) > .2f ? VisualState.Sneak : VisualState.CrouchIdle;
+
             if (!player.IsGrounded)
                 return player.Velocity.y > 0.2f ? VisualState.Rise : VisualState.Fall;
+
+            if (stanceTimer > 0f) return VisualState.Stand;
 
             bool moving = Mathf.Abs(player.MoveInput) > 0.05f || Mathf.Abs(player.Velocity.x) > 3.2f;
             if (moving)

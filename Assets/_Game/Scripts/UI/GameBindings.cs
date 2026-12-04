@@ -8,7 +8,7 @@ namespace Ashbound.UI
 {
     public enum GameAction
     {
-        Left, Right, Jump, Dash, Attack, AimUp, AimDown, Interact, Swap, Slot1, Slot2, Map, Pause, Relics
+        Left, Right, Jump, Dash, Attack, AimUp, AimDown, Interact, Swap, Slot1, Slot2, Map, Pause, Relics, Crouch
     }
 
     [Serializable]
@@ -32,10 +32,11 @@ namespace Ashbound.UI
             new("<Keyboard>/a", "Move left"), new("<Keyboard>/d", "Move right"),
             new("<Keyboard>/space", "Jump"), new("<Keyboard>/leftShift", "Dash"),
             new("<Mouse>/leftButton", "Attack"), new("<Keyboard>/w", "Aim up"),
-            new("<Keyboard>/s", "Aim down / hold to drop"), new("<Keyboard>/e", "Interact"),
+            new("<Keyboard>/s", "Aim down"), new("<Keyboard>/e", "Interact"),
             new("<Keyboard>/q", "Switch weapon"), new("<Keyboard>/digit1", "Weapon slot 1"),
             new("<Keyboard>/digit2", "Weapon slot 2"), new("<Keyboard>/tab", "Map"),
-            new("<Keyboard>/escape", "Pause / back"), new("<Keyboard>/i", "Inspect relics")
+            new("<Keyboard>/escape", "Pause / back"), new("<Keyboard>/i", "Inspect relics"),
+            new("<Keyboard>/leftCtrl", "Crouch / drop through platform")
         };
 
         public static int Revision { get; private set; }
@@ -73,6 +74,19 @@ namespace Ashbound.UI
                     result.Exists(item => item.action == value.action)) continue;
                 result.Add(value);
             }
+            // Older saves could assign Left Ctrl before the crouch action existed.
+            if (!result.Exists(item => item.action == GameAction.Crouch))
+            {
+                var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (GameAction action in Enum.GetValues(typeof(GameAction)))
+                    if (action != GameAction.Crouch) used.Add(PathFor(action, result));
+                if (used.Contains(defaults[(int)GameAction.Crouch].Path))
+                {
+                    string free = new[] { "<Keyboard>/rightCtrl", "<Keyboard>/c", "<Keyboard>/v", "<Keyboard>/x" }
+                        .FirstOrDefault(path => !used.Contains(path));
+                    if (free != null) result.Add(new BindingEdit { action = GameAction.Crouch, path = free });
+                }
+            }
             if (Enum.GetValues(typeof(GameAction)).Cast<GameAction>().Select(action => PathFor(action, result))
                 .Distinct(StringComparer.OrdinalIgnoreCase).Count() != defaults.Length)
                 return Array.Empty<BindingEdit>();
@@ -85,6 +99,7 @@ namespace Ashbound.UI
             if (path.StartsWith("<Keyboard>/", StringComparison.Ordinal))
             {
                 string key = path[11..];
+                if (GameSession.DeveloperToolsAvailable && key.Equals("f6", StringComparison.OrdinalIgnoreCase)) return false;
                 if (Keyboard.current != null) return Keyboard.current.TryGetChildControl(key) is KeyControl;
                 return key.All(char.IsLetterOrDigit);
             }

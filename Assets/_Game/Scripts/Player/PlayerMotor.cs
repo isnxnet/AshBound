@@ -12,6 +12,12 @@ namespace Ashbound.Player
         private readonly ContactPoint2D[] contacts = new ContactPoint2D[12];
         private Rigidbody2D body;
         private CapsuleCollider2D capsule;
+        private Combat.PlayerSword sword;
+        private Vector2 standingSize, standingOffset;
+        private readonly List<Collider2D> clearanceHits = new(8);
+        private bool crouchHeld, crouchPressed;
+        public bool IsCrouched { get; private set; }
+        public bool WantsCrouch => crouchHeld && IsGrounded && !IsDashing && !IsHurt;
         private ContactFilter2D terrainFilter;
         private float move;
         private float jumpBuffer = -1f;
@@ -39,7 +45,7 @@ namespace Ashbound.Player
         public float MoveInput => move;
         public MovementSettings Settings => settings;
         public bool CanAirJump => airJumpAvailable;
-        public bool CanDash => dashCooldown <= 0f && hurtLockRemaining <= 0f && (IsGrounded || airDashAvailable);
+        public bool CanDash => !IsCrouched && !WantsCrouch && dashCooldown <= 0f && hurtLockRemaining <= 0f && (IsGrounded || airDashAvailable);
         public int Facing { get; private set; } = 1;
         public Vector2 Position => body.position;
         public Vector2 Velocity => body.linearVelocity;
@@ -50,6 +56,46 @@ namespace Ashbound.Player
         public void SetFacingLocked(bool locked) => facingLocked = locked;
 
         public void UseSettings(MovementSettings movement) => settings = movement;
+
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+        private Vector2 flyHome;
+        internal bool Flying { get; private set; }
+
+        internal bool SetFlight(bool fly, bool returnToSafe = false)
+        {
+            if (Flying == fly) return true;
+            if (fly)
+            {
+                flyHome = body.position;
+                RestorePlatforms(true);
+                SetCrouched(false);
+                body.linearVelocity = Vector2.zero;
+                body.simulated = false;
+                ClearInput();
+                Flying = true;
+                return true;
+            }
+
+            Vector2 position = body.position;
+            if (!CanStandAt(position))
+            {
+                if (!returnToSafe || !CanStandAt(flyHome)) return false;
+                position = flyHome;
+            }
+            body.simulated = true;
+            Flying = false;
+            ResetAt(position);
+            return true;
+        }
+
+        internal void Fly(Vector2 movement)
+        {
+            Vector2 position = body.position + movement;
+            body.position = position;
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            if (CanStandAt(position)) flyHome = position;
+        }
+#endif
 
         private float attackMovementScale = 1f;
         public void SetAttackMovementScale(float scale) => attackMovementScale = Mathf.Clamp01(scale);
@@ -97,6 +143,9 @@ namespace Ashbound.Player
         {
             body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
+            standingSize = capsule.size;
+            standingOffset = capsule.offset;
+            sword = GetComponent<Combat.PlayerSword>();
             body.gravityScale = 0f;
             terrainFilter = new ContactFilter2D { useTriggers = false };
             terrainFilter.SetLayerMask(terrain);
@@ -114,12 +163,18 @@ namespace Ashbound.Player
             dashQueued |= dashPressed;
         }
 
+        public void SetCrouchInput(bool held, bool pressed)
+        {
+            crouchHeld = held;
+            crouchPressed |= pressed;
+        }
+
         public void ClearInput()
         {
             move = 0f;
             jumpHeld = false;
             jumpBuffer = -1f;
-            dashQueued = dropQueued = false;
+            dashQueued = dropQueued = crouchHeld = crouchPressed = false;
         }
 
         private void OnDisable() => RestorePlatforms(true);
@@ -127,6 +182,10 @@ namespace Ashbound.Player
         public void ResetAt(Vector2 position)
         {
             RestorePlatforms(true);
+            SetCrouched(false);
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            Flying = false;
+#endif
             body.position = position;
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             discardPreviousContacts = true;
@@ -149,6 +208,9 @@ namespace Ashbound.Player
 
         private void FixedUpdate()
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (Flying) return;
+#endif
             float step = Time.fixedDeltaTime;
             RestorePlatforms(false);
             Vector2 velocity = body.linearVelocity;
@@ -166,9 +228,19 @@ namespace Ashbound.Player
             recoilLockRemaining = Mathf.Max(0f, recoilLockRemaining - step);
             hurtLockRemaining = Mathf.Max(0f, hurtLockRemaining - step);
 
-            if (dropQueued && IsGrounded && !IsDashing && !dashQueued && !IsHurt && DropThrough(count))
+            bool committed = sword != null && sword.IsSwinging;
+            if ((dropQueued || crouchPressed) && IsGrounded && !IsDashing && !IsHurt && !committed && DropThrough(count))
                 velocity.y = Mathf.Min(velocity.y, -3.5f);
-            dropQueued = false;
+            dropQueued = crouchPressed = false;
+
+            if (IsCrouched)
+            {
+                bool jump = jumpBuffer >= 0f && !IsHurt;
+                if ((!WantsCrouch || jump) && CanStandAt(body.position)) SetCrouched(false);
+                if (IsCrouched && jump) jumpBuffer = -1f;
+            }
+            else if (WantsCrouch && !committed && jumpBuffer < 0f)
+                SetCrouched(true);
 
             if (IsDashing && HitDashWall(count))
                 dashRemaining = 0f;
@@ -202,7 +274,7 @@ namespace Ashbound.Player
             }
             else
             {
-                UpdateJump(ref velocity);
+                if (!IsCrouched) UpdateJump(ref velocity);
                 float acceleration = IsGrounded
                     ? (Mathf.Abs(move) < 0.01f ? settings.groundDeceleration : settings.groundAcceleration)
                     : (Mathf.Abs(move) < 0.01f ? settings.airDeceleration : settings.airAcceleration);
@@ -210,7 +282,8 @@ namespace Ashbound.Player
                 if (recoilLockRemaining > 0f)
                     acceleration *= 0.22f;
 
-                velocity.x = Mathf.MoveTowards(velocity.x, move * settings.runSpeed * attackMovementScale, acceleration * step);
+                float speed = settings.runSpeed * (IsCrouched ? settings.crouchSpeed : 1f);
+                velocity.x = Mathf.MoveTowards(velocity.x, move * speed * attackMovementScale, acceleration * step);
                 float gravity = velocity.y > 0f ? settings.riseGravity : settings.fallGravity;
                 velocity.y = Mathf.Max(-settings.maximumFallSpeed, velocity.y - gravity * step);
                 body.linearVelocity = velocity;
@@ -219,6 +292,27 @@ namespace Ashbound.Player
             // A press stays eligible through the last full physics tick in the buffer.
             if (jumpBuffer >= 0f)
                 jumpBuffer -= step;
+        }
+
+        private void SetCrouched(bool crouched)
+        {
+            if (IsCrouched == crouched) return;
+            float height = crouched ? Mathf.Max(standingSize.x, standingSize.y * settings.crouchHeight) : standingSize.y;
+            capsule.size = new Vector2(standingSize.x, height);
+            capsule.offset = standingOffset + Vector2.up * ((height - standingSize.y) * 0.5f);
+            IsCrouched = crouched;
+        }
+
+        internal bool CanStandAt(Vector2 position)
+        {
+            Vector2 scale = transform.lossyScale;
+            Vector2 center = position + Vector2.Scale(standingOffset, scale);
+            // Contract slightly so resting contacts and rounded corners allow standing.
+            Vector2 size = Vector2.Scale(standingSize, scale) - Vector2.one * 0.026f;
+            Physics2D.OverlapCapsule(center, size, capsule.direction, body.rotation, terrainFilter, clearanceHits);
+            foreach (var hit in clearanceHits)
+                if (!OneWaySurface.IsOneWay(hit)) return false;
+            return true;
         }
 
         private void UpdateGrounding(int count, float verticalSpeed, float step)
@@ -261,8 +355,13 @@ namespace Ashbound.Player
                     platform = support;
             }
             if (platform == null) return false;
-            Physics2D.IgnoreCollision(capsule, platform, true);
-            ignoredPlatforms.Add(platform);
+            // All colliders participating in the same effector form one support.
+            foreach (var support in platform.GetComponents<Collider2D>())
+            {
+                if (!OneWaySurface.IsOneWay(support) || ignoredPlatforms.Contains(support)) continue;
+                Physics2D.IgnoreCollision(capsule, support, true);
+                ignoredPlatforms.Add(support);
+            }
             IsGrounded = groundJumpAvailable = cutJumpOnRelease = false;
             jumpBuffer = -1f;
             coyote = 0f;

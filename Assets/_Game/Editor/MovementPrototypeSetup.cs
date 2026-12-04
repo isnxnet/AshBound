@@ -32,7 +32,8 @@ namespace Ashbound.Editor
         internal static void BuildScene(string scenePath, string buildPath)
             => BuildScenes(new[] { scenePath }, buildPath);
 
-        internal static void BuildScenes(string[] scenePaths, string buildPath)
+        internal static void BuildScenes(string[] scenePaths, string buildPath,
+            BuildOptions flags = BuildOptions.None, string[] defines = null)
         {
             foreach (string scenePath in scenePaths)
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
@@ -44,7 +45,8 @@ namespace Ashbound.Editor
                 scenes = scenePaths,
                 locationPathName = buildPath,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
+                options = flags,
+                extraScriptingDefines = defines ?? Array.Empty<string>()
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
@@ -221,6 +223,7 @@ namespace Ashbound.Editor
             AddClipState("Hurt", MovementVisual.VisualState.Hurt, 12f, false, Spr("hurt") ?? idle0);
             AddClipState("Death", MovementVisual.VisualState.Death, 8f, false, Spr("death_0") ?? idle0, Spr("death_1") ?? idle0);
 
+            if (Spr("crouch_idle_0") != null) GameplayRefinementSetup.ConfigureCrouch(controller);
             EditorUtility.SetDirty(controller);
             return controller;
         }

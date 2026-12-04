@@ -60,6 +60,12 @@ Runtime code lives under `Assets/_Game/Scripts`. The reusable player prefab can 
 
 Milestone 4.5 keeps the chest animation and lantern parallax in `DungeonRoomView`. The run remains authoritative for the reward and opened state. `PlayerEquipment` buffers slot selection until the active attack ends, and `PrisonGuard` follows its last-known position briefly when sight breaks.
 
+### Gameplay refinement and runtime testing
+
+The player motor changes the shared body and damage capsule with foot-anchored crouch dimensions. It owns the stand-clearance query and one-way collision pairs. Combat input consults the physical stance before queueing a new swing. Room travel keeps incoming actors inactive during the fade and uses `EnemyArrival` for the scaled warning interval. Pending spawns prevent clear and checkpoint transitions.
+
+Trader shelf, anchored visual, and foreground counter share one sorting group. The pose animation changes sprite frames and canopy light without moving the root. The F6 window shares the interface scale and pause clock. Mutating tools mark the run as practice before modifying live objects. The runtime room tester builds the production view from actual templates and uses the same travel coroutine as Preview Prison Room. The hitbox drawer reads the Physics2D solver shapes and the current damage queries.
+
 ### Advanced room geometry
 
 `RoomTemplate` owns collision rectangles, gate and arrival feet positions, platform styles and spawn metadata. `DungeonRoomView` builds the active room’s actual collision and supplies masonry to the existing tile and lighting pipeline. `RoomGeometry` queries the same authored dimensions and footing to build or validate slots. `RoomTraversal` checks a conservative standing/jumping/drop graph in the Editor. The procedural graph continues to store logical room cells, and runtime keeps a single active room. `DungeonGenerator` chooses a compatible primary template before an independent geometry roll picks a mirror.

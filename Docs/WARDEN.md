@@ -2,6 +2,12 @@
 
 Level 1-5 of the Forgotten Prison always ends in the Warden’s Chamber. Enter through the marked gate, survive three phases, claim the Warden’s cache, and open the descent seal. The gate behind the player stays barred until the run ends. The level’s selected special rooms remain available before entry.
 
+## Attack presentation and reach
+
+Weapon preparation and impact effects communicate the hammer, the chain, and the charge. Ground sparks mark Rupture. Targeted leap landings and falling debris use a warm ground light with ash and falling stone. The F6 Hitboxes tab can overlay the corresponding active and anticipated damage queries in developer builds.
+
+Sweep and lash keep their inside edge anchored to the weapon side. The leap and charge keep their centerline and floor clearance. Rupture and Collapse retain their authored damage footprints.
+
 ## Arena and phases
 
 The chamber is 38 × 13 world units with a flat floor, room bounds on both sides, and four compatible arrival markers. The Warden starts at the center. The first introduction lasts 2.65 seconds. Later visits during the same play session use a 0.9-second introduction. Combat waits for the player's controls and camera to return.
@@ -20,14 +26,14 @@ Timing is in seconds. Recovery is the Phase I/II value. Phase III multiplies rec
 
 | Attack | Wind-up | Execution | Recovery | Damage | Read and respond |
 | --- | --- | --- | --- | --- | --- |
-| Hammer Sweep | 0.46 | 0.16 active | 0.62 | 2 | A backswept hammer and a 4.32 × 1.80 lane signal the committed swing. Back away, dash through, or clear its height. |
+| Hammer Sweep | 0.46 | 0.16 active | 0.62 | 2 | The backswept hammer signals a committed 3.80 × 1.64 swing. Back away, dash through, or clear its height. |
 | Ground Rupture | 0.70 | 0.92 wave travel | 0.75 | 1 | The hammer rises overhead. Two 1.55 × 0.83 waves move left and right at 10 units per second. Jump over a wave and approach during recovery. |
-| Executioner’s Charge | 0.53 | Up to 0.80 travel | 0.80 | 2 | A shoulder-led stance and red lane show the committed direction. The 2.90 × 2.40 damage box follows the charge at 17 units per second. The Warden brakes before the wall. |
-| Leaping Execution | 0.53 | 0.68 flight + 0.20 active | 0.86 | 2 | A violet 4.25 × 1.95 landing zone stays where it appeared. Leave that zone before the boss lands. |
-| Chain Lash | 0.45 | 0.18 active | 0.61 | 1 | The Warden draws out the chain. The 6.65 × 0.95 footprint is wider and lower than the hammer. Jump the chain and close the distance. |
+| Executioner’s Charge | 0.53 | Up to 0.80 travel | 0.80 | 2 | A shoulder-led stance and trailing sparks show the committed direction. The 2.61 × 2.14 damage area follows the charge at 17 units per second. The Warden brakes before the wall. |
+| Leaping Execution | 0.53 | 0.68 flight + 0.20 active | 0.86 | 2 | A fixed ground glow marks a 3.83 × 1.72 landing area. Leave that area before the boss lands. |
+| Chain Lash | 0.45 | 0.18 active | 0.61 | 1 | The Warden draws out the chain. The 5.92 × 0.95 footprint is wider and lower than the hammer. Jump the chain and close the distance. |
 | Prison Collapse | 1.04 | 0.22 active | 0.90 | 2 | Three fixed 3.10 × 4.15 zones mark falling debris. Each pair leaves at least 3.5 units of open space. Move into a gap while the stones fall. |
 
-Hammer, chain, and landing sprites and their damage boxes use the same authored field dimensions. Charge uses a painted travel corridor followed by a smaller moving impact field. Rupture's floor stripe signals launch and the two visible waves carry the damage. The Warden deals damage through these fields.
+Hammer width decreased 12% and height 9%. Chain width decreased 11%. Charge width and height decreased 10% and 11%. Leap width and height decreased 10% and 12%. The saved attack definitions still own timing, damage, and cooldown. The move controller applies these adjustments before requesting the damage area.
 
 ## Attack selection weights
 

@@ -18,6 +18,7 @@ Version 0.1 targets one playable character, the Forgotten Prison, 30 primary roo
 | Detailed pixel art | **Completed (Milestone 9)** — Built the Aseprite + Pillow/NumPy pipeline (`ArtSource/` + `Tools/ashbound_art/`), URP 2D `SpriteLitFlash` + `SpriteEmissiveUnlit` shaders, normal-mapped modular Forgotten Prison tileset, multi-layer parallax, procedural room decorations & flickering 2D lighting, Sanctuary Hall & special-room overhauls, original pixel art for The Exile, weapons, all six enemy archetypes, The Warden, combat VFX, and unified HUD chrome. |
 | 9.5. Advanced rooms and vertical combat | Add jump-through walkways, irregular geometry, 17 new combat templates and six mirrors, geometry-aware encounters and the room preview tool. |
 | 10. Visual refinement and application | Refine atmosphere and the merchant, add the title, pause, settings, and versioned local checkpoints. |
+| 11. Gameplay refinement and runtime tools | Fix trader occlusion, add crouch and delayed encounters, refine Warden attack presentation, and add the developer console with room and enemy testers. |
 | Testing and polish | Play full runs, test seeds and persistence, tune readability and balance, review performance, and fix blocking issues. |
 | First playable release | Verify the standalone Windows build and all §54 criteria in the [game design](GAME_DESIGN.md). Record known limitations and ship playtest instructions. |
 

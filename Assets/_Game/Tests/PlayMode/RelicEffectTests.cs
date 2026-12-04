@@ -199,7 +199,7 @@ namespace Ashbound.Tests
             var entrance = run.View.Doors.First(door => door.Available);
             run.player.GetComponent<PlayerMotor>().ResetAt(entrance.Socket.position);
             Assert.That(run.Interact(), Is.True);
-            yield return Until(() => !run.Transitioning);
+            yield return Until(() => !run.Transitioning && run.State.PendingSpawns == 0);
 
             inventory = run.Relics;
             Grant("iron-soul");

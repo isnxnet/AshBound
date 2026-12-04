@@ -13,7 +13,12 @@ namespace Ashbound.Enemies
         private Vector2 area, motion;
         private float activates, activeUntil, expires, nextDamage;
         private int terrain;
-        private bool circle, struck, began, lingeringArt, followOwner;
+        private bool circle, struck, began, lingeringArt, followOwner, stylized;
+        private UnityEngine.Rendering.Universal.Light2D warningLight;
+        internal bool Circular => circle;
+        internal bool Lingering => began && Time.time >= activeUntil;
+        internal bool Damaging => began && Time.time < expires &&
+            !(struck && Time.time < activeUntil);
         private Vector2 ownerOffset;
         private float shockwaveFloor;
         private SpriteRenderer fallingDebris;
@@ -25,15 +30,17 @@ namespace Ashbound.Enemies
 
         public static EnemyHazard Place(EnemyAttack attack, CombatHealth source, CombatHealth target,
             CombatFeedback feedback, Vector2 center, Vector2 motion, bool circle, Transform parent = null,
-            float? warning = null, bool follow = false, Sprite debris = null)
+            float? warning = null, bool follow = false, Sprite debris = null, Vector2? size = null,
+            bool stylized = false, bool groundWarning = false)
         {
             var field = Instantiate(attack.hazard, center, Quaternion.identity, parent != null ? parent : feedback.TransientRoot);
-            field.Configure(attack, source, target, feedback, motion, circle, warning, follow, debris);
+            field.Configure(attack, source, target, feedback, motion, circle, warning, follow, debris, size, stylized, groundWarning);
             return field;
         }
 
         private void Configure(EnemyAttack data, CombatHealth owner, CombatHealth victim,
-            CombatFeedback effects, Vector2 velocity, bool circular, float? warning, bool follow, Sprite debris)
+            CombatFeedback effects, Vector2 velocity, bool circular, float? warning, bool follow, Sprite debris,
+            Vector2? size, bool artistic, bool groundWarning)
         {
             source = owner;
             target = victim;
@@ -45,14 +52,23 @@ namespace Ashbound.Enemies
             circle = circular;
             followOwner = follow;
             ownerOffset = (Vector2)(transform.position - source.transform.position);
-            area = data.area;
+            area = size ?? data.area;
+            stylized = artistic;
             terrain = LayerMask.GetMask("AshboundTerrain");
             shockwaveFloor = transform.position.y - area.y * 0.55f;
             activates = Time.time + (warning ?? data.warning);
             activeUntil = activates + data.active;
             expires = activeUntil + data.linger;
             nextDamage = activates;
-            Paint(data.warningSprite, 0.67f);
+            Paint(stylized ? null : data.warningSprite, 0.67f);
+            if (groundWarning)
+            {
+                warningLight = Ashbound.Visuals.AshboundAtmosphere.CreatePointLight(transform, "Unstable stone",
+                    Vector2.down * (area.y * .5f - .14f), data.accent, .42f, .04f, area.x * .54f, .49f);
+                float duration = warning ?? data.warning;
+                AshboundCombatVfx.BurstSparks(warningLight.transform.position, data.accent, 12,
+                    .60f, 2.75f, .7f, duration, Vector2.up, .3f, -1.5f);
+            }
             if (debris == null) return;
             var fragment = new GameObject("Falling masonry");
             fragment.transform.SetParent(transform, false);
@@ -87,6 +103,8 @@ namespace Ashbound.Enemies
                 Color tint = art.color;
                 tint.a = 0.63f + Mathf.Sin(Time.time * 12f) * 0.18f;
                 art.color = tint;
+                if (warningLight != null)
+                    warningLight.intensity = .55f + Mathf.Sin(Time.time * 11f) * .36f;
                 if (fallingDebris != null && Time.time >= activates - fallDuration)
                 {
                     fallingDebris.enabled = true;
@@ -101,7 +119,13 @@ namespace Ashbound.Enemies
             {
                 began = true;
                 if (fallingDebris != null) fallingDebris.enabled = false;
-                Paint(attack.impactSprite, 0.84f);
+                if (warningLight != null)
+                {
+                    warningLight.enabled = false;
+                    AshboundCombatVfx.BurstSparks((Vector2)transform.position - Vector2.up * (area.y * .5f),
+                        attack.accent, 13, 1.3f, 5.5f, .9f, .37f, Vector2.up, .5f, -5f);
+                }
+                Paint(stylized ? null : attack.impactSprite, 0.84f);
                 feedback.Play(attack.impactCue, 1f, 0.62f);
             }
             if (motion.sqrMagnitude > 0f && !Advance()) return;
@@ -110,7 +134,7 @@ namespace Ashbound.Enemies
             if (lingering && !lingeringArt)
             {
                 lingeringArt = true;
-                Paint(attack.lingerSprite != null ? attack.lingerSprite : attack.warningSprite, 0.64f);
+                if (!stylized) Paint(attack.lingerSprite != null ? attack.lingerSprite : attack.warningSprite, 0.64f);
             }
 
             if (Time.time < nextDamage || (struck && !lingering) || !OverlapsTarget()) return;

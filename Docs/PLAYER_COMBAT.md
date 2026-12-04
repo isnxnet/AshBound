@@ -7,6 +7,7 @@ Play from the [Sanctuary Hall](SANCTUARY_HALL.md). Move with **A/D**, jump or do
 | Mechanic | Current setting |
 | --- | --- |
 | Ground run | 8 units/s. Acceleration 98 and deceleration 125 units/s². |
+| Crouch | 4 units/s at 50% speed. Standing and crouched capsules share a 0.75-unit width. The 1.48-unit standing height drops to 0.918 units. |
 | Air control | Acceleration 70 and deceleration 58 units/s². |
 | Jump | 12 units/s from the ground and 11 for the air jump. Jump release multiplies upward speed by 0.48. |
 | Gravity | Rise 30, fall 44 units/s², maximum fall speed 20 units/s. |
@@ -19,7 +20,11 @@ Play from the [Sanctuary Hall](SANCTUARY_HALL.md). Move with **A/D**, jump or do
 
 ## Jump-through walkways
 
-Jump up through iron, timber and suspended decks and land on their top face. Hold **S** or **Down Arrow** and press **Space** to drop through your current deck. The equivalent gamepad chord is down on the stick or D-pad plus jump. Aiming down or pressing attack alone leaves your footing intact. Ordinary stone still blocks from below and the sides, and down plus jump retains the normal jump on stone or in the air.
+Jump up through iron, timber and suspended decks and land on their top face. Press **Left Ctrl** to drop through the supporting deck. A held button never drops through a second deck. Down plus jump remains available on keyboard and gamepad. Rebinding Crouch changes the primary drop action.
+
+## Crouching
+
+Hold Crouch on solid ground to sneak. The body and damage queries share the shortened, foot-anchored capsule. Releasing checks standing clearance against solid terrain every physics step. Jump expands the capsule if there is room. A blocked jump keeps the crouch and preserves the air jump. The equipped weapon lowers with the stance. New swings, casts, and dashes are blocked while crouched. An attack that has begun completes its existing commitment before the player lowers. Damage and knockback use the standard health system. The Intake Chamber and Lantern Refuge include optional low stone openings.
 
 Both deck types use `AshboundTerrain`. Thin decks use a grouped `PlatformEffector2D` with a 150° top arc. The player ignores the contacted deck only until their capsule clears it. Room changes also clear ignored pairs. Lower decks can catch the player during a drop. Melee and projectile sweeps can pass through thin decking, while solid masonry blocks them.
 

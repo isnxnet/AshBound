@@ -70,6 +70,10 @@ The title and settings use dark slate, warm ivory, and restrained brass lines wi
 
 Record every imported asset in the [asset manifest](ASSET_MANIFEST.md). Confirm export and usage terms before introducing third-party materials.
 
+## Milestone 11 poses and arrival light
+
+The Wandering Trader uses a stable 72 × 56 canvas above the shared stall anchor. Idle breathing and blink poses alternate with a greeting, item inspection and a purchase nod. The Exile's 48 × 56 crouch frames preserve the visor, red cloak, and foot line while bending the greaves. Amber ground lights and violet airborne lights are paired with sparse ash motes. The Warden's charge and hammer communicate through pose and sparks, with focused ground lights and debris at targeted landings.
+
 ## Guard gallery
 
 An enclosed iron hood, brass-edged shield, and hanging keys distinguish the jailer from the player's red cloak. Both actors use 32 pixels per unit. The guard raises its blade and turns amber during anticipation. The slash uses an ivory leading edge, dash echoes use teal, and damage briefly tints the body red. The combat pass animates the weapon independently of body movement.

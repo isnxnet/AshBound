@@ -299,6 +299,13 @@ namespace Ashbound.Combat
         {
             if (Phase == State.Dead)
                 return;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (UI.DeveloperConsole.FreezeEnemies)
+            {
+                body.linearVelocity = Vector2.zero;
+                return;
+            }
+#endif
 
             if (roomBounds is Rect room && !room.Contains(body.position) &&
                 (body.position.y < room.yMin - 0.5f || body.position.y > room.yMax + 0.5f ||

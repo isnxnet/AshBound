@@ -10,7 +10,6 @@ namespace Ashbound.Enemies
         private readonly CombatHealth player;
         private readonly CombatFeedback effects;
         private readonly float minX, maxX;
-        private readonly SpriteRenderer path;
         private WardenAttack move;
         private EnemyHazard chargeHit;
         private float facing, origin, destination, released;
@@ -25,11 +24,6 @@ namespace Ashbound.Enemies
             this.maxX = maxX;
             Root = new GameObject("Warden hostile effects").transform;
             Root.SetParent(effects.TransientRoot, false);
-            path = new GameObject("Charge lane").AddComponent<SpriteRenderer>();
-            path.transform.SetParent(Root, false);
-            path.sharedMaterial = boss.art.sharedMaterial;
-            path.sortingOrder = 3;
-            path.enabled = false;
         }
 
         internal void Telegraph(WardenAttack attack, float direction)
@@ -43,14 +37,16 @@ namespace Ashbound.Enemies
             {
                 case WardenMove.Hammer:
                 case WardenMove.Chain:
-                    Field(origin + facing * (data.area.x * 0.5f + 0.18f), data.anticipation);
+                    Field(WeaponCenter(), data.anticipation);
                     break;
                 case WardenMove.Rupture:
-                    MarkLane(origin - 2.25f, origin + 2.25f, 0.20f, data);
+                    AshboundCombatVfx.BurstSparks(new Vector2(origin, boss.definition.spawn.y + .09f),
+                        data.accent, 11, .8f, 3f, .65f, data.anticipation, Vector2.up, .34f, -2f);
                     break;
                 case WardenMove.Charge:
                     destination = boss.ClampX(origin + facing * data.speed * attack.travel);
-                    MarkLane(origin - facing * data.area.x * 0.5f, destination + data.area.x * 0.5f * facing, data.area.y, data);
+                    AshboundCombatVfx.BurstSparks(new Vector2(origin, boss.definition.spawn.y + .24f),
+                        data.accent, 9, .8f, 3f, .65f, data.anticipation, Vector2.left * facing, .55f, -2f);
                     break;
                 case WardenMove.Leap:
                     destination = boss.ClampX(Mathf.Clamp(player.transform.position.x, origin - data.range, origin + data.range));
@@ -69,7 +65,6 @@ namespace Ashbound.Enemies
             released = releaseTime;
             running = true;
             var data = move.field;
-            path.enabled = false;
             effects.Play(data.releaseCue, 1f, 0.73f);
             Vector2 fxCenter = (Vector2)boss.transform.position + Vector2.up * 0.6f;
             Ashbound.Visuals.CombatLightPool.SpawnBurst(fxCenter, new Color(1f, 0.45f, 0.22f), 2.1f, 0.5f, 5.2f, 0.24f);
@@ -97,6 +92,8 @@ namespace Ashbound.Enemies
             }
             return move.travel + (move.move == WardenMove.Charge ? 0f : data.active);
         }
+
+        internal void Delay(float seconds) => released += seconds;
 
         internal void Step()
         {
@@ -149,34 +146,33 @@ namespace Ashbound.Enemies
             Field(right, data.anticipation, debris: data.projectileSprite);
         }
 
+        private Vector2 DamageArea => Vector2.Scale(move.field.area, move.move switch
+        {
+            WardenMove.Hammer => new Vector2(.88f, .91f),
+            WardenMove.Chain => new Vector2(.89f, 1f),
+            WardenMove.Charge => new Vector2(.90f, .89f),
+            WardenMove.Leap => new Vector2(.9f, .88f),
+            _ => Vector2.one
+        });
+
+        private float WeaponCenter() => origin + facing * (DamageArea.x * .5f + .18f);
+
         private EnemyHazard Field(float x, float warning, Vector2 velocity = default, bool follow = false, Sprite debris = null)
         {
-            var data = move.field;
-            var field = EnemyHazard.Place(data, boss.Health, player, effects,
-                new Vector2(x, data.area.y * 0.5f + 0.04f), velocity, false, Root, warning, follow, debris);
+            Vector2 size = DamageArea;
+            var field = EnemyHazard.Place(move.field, boss.Health, player, effects,
+                new Vector2(x, size.y * .5f + .04f), velocity, false, Root, warning, follow, debris,
+                size, stylized: move.move != WardenMove.Rupture, groundWarning: move.move is WardenMove.Leap or WardenMove.Collapse);
             field.DebugBounds = boss.DebugGeometry;
             return field;
-        }
-
-        private void MarkLane(float start, float end, float height, EnemyAttack data)
-        {
-            path.sprite = data.warningSprite;
-            path.transform.position = new Vector2((start + end) * 0.5f, height * 0.5f + 0.035f);
-            path.transform.localScale = new Vector3(Mathf.Max(0.2f, Mathf.Abs(end - start)) / path.sprite.bounds.size.x,
-                height / path.sprite.bounds.size.y, 1f);
-            path.flipX = facing < 0f;
-            path.color = data.accent;
-            path.enabled = true;
         }
 
         internal void Clear()
         {
             if (Root == null) return;
-            path.enabled = false;
             running = false;
             foreach (Transform child in Root)
             {
-                if (child == path.transform) continue;
                 child.gameObject.SetActive(false);
                 Object.Destroy(child.gameObject);
             }

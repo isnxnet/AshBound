@@ -141,7 +141,7 @@ namespace Ashbound.Dungeon
         {
             failure = null;
             if (reloading || Transitioning) return false;
-            if (!Ended && !abandon && !SaveCheckpoint(out failure)) return false;
+            if (!practice && !Ended && !abandon && !SaveCheckpoint(out failure)) return false;
             if (!Ended && abandon && GameSession.Enabled && !practice &&
                 !GameSession.CloseCheckpoint(checkpointId, out failure)) return false;
             reloading = true;

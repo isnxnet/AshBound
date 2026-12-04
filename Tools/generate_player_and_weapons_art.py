@@ -30,6 +30,7 @@ def draw_exile_frame(
     dash: bool = False,
     hurt: bool = False,
     collapse: int = 0,
+    crouch: int = 0,
 ) -> Tuple[Image.Image, Image.Image, Image.Image]:
     """Build a 48x56 Exile frame with diffuse, normal, and HDR visor emission."""
     spr = Image.new("RGBA", (48, 56))
@@ -37,7 +38,7 @@ def draw_exile_frame(
     emis = Image.new("RGBA", (48, 56))
     ed = ImageDraw.Draw(emis)
 
-    oy = lift + collapse
+    oy = lift + collapse + crouch
     ox = lean
 
     def poly(pts, fill, out=None):
@@ -49,7 +50,7 @@ def draw_exile_frame(
         poly([(7, 23), (22, 21), (20, 26), (5, 31)], PAL["cloak_3"])
         d.line([(5 + ox, 22 + oy), (21 + ox, 20 + oy)], fill=PAL["cloak_hi"])
     else:
-        cf, cl = cloak_flare, cloak_lift
+        cf, cl = cloak_flare, cloak_lift - crouch
         poly(
             [
                 (20, 18), (12 - cf, 24 + cl), (7 - cf, 36 + cl),
@@ -68,9 +69,9 @@ def draw_exile_frame(
 
     # 2. Legs & articulated steel greaves (feet grounded at y=54 when lift==0)
     if collapse < 9:
-        hip_y = 35 + oy
+        hip_y = min(51, 35 + oy - crouch // 4)
         foot_y = 54 if lift >= 0 and not dash else 52 + oy
-        knee_bend = 2 if (lift >= 2 or dash) else (1 if any(abs(fx - hx) >= 5 for hx, fx in legs) else 0)
+        knee_bend = crouch // 3 if crouch else 2 if (lift >= 2 or dash) else (1 if any(abs(fx - hx) >= 5 for hx, fx in legs) else 0)
         for idx, (hip_x, foot_x) in enumerate(legs):
             shade = PAL["iron_1"] if idx == 0 else PAL["iron_2"]
             hi = PAL["iron_2"] if idx == 0 else PAL["iron_3"]
@@ -279,6 +280,19 @@ def build_player_assets() -> None:
     save_aseprite_animation("Movement", "exile", tags, export_individual_frames=export_map)
 
 
+def build_crouch_assets() -> None:
+    tags = {
+        "lower": [(*draw_exile_frame(((18, 14), (26, 29)), lean=2, crouch=height), 50)
+                  for height in (8, 16)],
+        "idle": [(*draw_exile_frame(((18, 13), (26, 29)), lean=3, crouch=height), 200)
+                 for height in (18, 19)],
+        "sneak": [(*draw_exile_frame(((18, back), (26, front)), lean=3, crouch=height), 100)
+                  for back, front, height in ((9, 30, 18), (14, 26, 19), (19, 30, 18), (14, 34, 19))],
+    }
+    names = {tag: [f"crouch_{tag}_{i}" for i in range(len(frames))] for tag, frames in tags.items()}
+    save_aseprite_animation("Movement", "exile_crouch", tags, export_individual_frames=names)
+
+
 def build_weapons_and_dummy() -> None:
     # 1. Straight Sword (Combat/sword.png, 44x12)
     sw = Image.new("RGBA", (44, 12))
@@ -472,6 +486,7 @@ def build_guard_assets() -> None:
 
 if __name__ == "__main__":
     build_player_assets()
+    build_crouch_assets()
     build_weapons_and_dummy()
     build_guard_assets()
     print("Generated Exile, Weapons, Dummy, and Prison Guard via Aseprite pipeline.")

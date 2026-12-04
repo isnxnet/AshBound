@@ -4,6 +4,7 @@ using Ashbound.Player;
 using Ashbound.Relics;
 using Ashbound.Visuals;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Ashbound.Dungeon
 {
@@ -36,7 +37,6 @@ namespace Ashbound.Dungeon
         public DungeonNode Node { get; private set; }
         public IReadOnlyList<Door> Doors => doors;
         public Transform GuardRoot { get; private set; }
-        internal SpriteRenderer StationArt => stationArt;
         private readonly List<Door> doors = new();
         internal readonly List<BoxCollider2D> WalkwayColliders = new();
         internal readonly List<CombatHealth> LivingEnemies = new();
@@ -49,6 +49,35 @@ namespace Ashbound.Dungeon
         private WeaponPickup pickup;
         private RelicPickup relicPickup;
         private int terrainLayer;
+
+        private void BuildTrader(RoomTemplate template)
+        {
+            stationArt = Paint("Rear shelves", template.station,
+                template.reward + Vector2.up * (template.station.bounds.extents.y - 0.02f), -4);
+            if (environmentStyle?.merchantCounter == null || environmentStyle.merchantNpcFrames is not { Length: > 0 }) return;
+
+            var shop = new GameObject("Merchant shop").transform;
+            shop.SetParent(transform, false);
+            shop.localPosition = stationArt.transform.localPosition;
+            var layers = shop.gameObject.AddComponent<SortingGroup>();
+            layers.sortingLayerID = stationArt.sortingLayerID;
+            layers.sortingOrder = stationArt.sortingOrder;
+            stationArt.transform.SetParent(shop, false);
+            stationArt.transform.localPosition = Vector3.zero;
+            stationArt.sortingOrder = 0;
+
+            // Both exports use the 202 x 144 stall canvas. Seat the cloak at row 135,
+            // below the counter lip at row 113, with a fixed 56-pixel pose canvas.
+            var anchor = new GameObject("Trader anchor").transform;
+            anchor.SetParent(shop, false);
+            anchor.localPosition = Vector2.up * ((72f - 135f + 28f) / template.station.pixelsPerUnit);
+            var visual = new GameObject("Trader visual").AddComponent<MerchantNpcAnimator>();
+            visual.transform.SetParent(anchor, false);
+            visual.Configure(environmentStyle.merchantNpcFrames, stationArt.sharedMaterial, Node.CosmeticSeed);
+            var counter = Paint("Counter foreground", environmentStyle.merchantCounter, Vector2.zero, 2);
+            counter.sharedMaterial = stationArt.sharedMaterial;
+            counter.transform.SetParent(shop, false);
+        }
 
         public void Build(DungeonNode node, CourseCamera camera)
         {
@@ -91,8 +120,7 @@ namespace Ashbound.Dungeon
                     BuildPlatform(platform);
 
             if (node.Kind == RoomKind.Merchant && template.station != null)
-                stationArt = Paint("Trader stall and shelves", template.station,
-                    template.reward + Vector2.up * (template.station.bounds.extents.y - 0.02f), -4);
+                BuildTrader(template);
 
             if (useModular)
             {

@@ -16,6 +16,14 @@ namespace Ashbound.Enemies
         private EnemyActor actor;
         private CombatHealth target;
         private Collider2D targetBody;
+        private bool arrivalProtection;
+        private float protectedUntil;
+
+        internal void ProtectArrival()
+        {
+            arrivalProtection = true;
+            protectedUntil = Time.time + .18f;
+        }
 
         private void Awake()
         {
@@ -27,6 +35,9 @@ namespace Ashbound.Enemies
 
         private void FixedUpdate()
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            if (UI.DeveloperConsole.FreezeEnemies) return;
+#endif
             if (damage <= 0 || !owner.isActiveAndEnabled || !owner.Alive || !body.enabled ||
                 (body.attachedRigidbody != null && !body.attachedRigidbody.simulated) ||
                 (guard != null && !guard.isActiveAndEnabled) || (actor != null && !actor.isActiveAndEnabled)) return;
@@ -41,7 +52,9 @@ namespace Ashbound.Enemies
                 (targetBody.attachedRigidbody != null && !targetBody.attachedRigidbody.simulated)) return;
 
             var distance = body.Distance(targetBody);
-            if (!distance.isValid || (!distance.isOverlapped && !body.IsTouching(targetBody))) return;
+            bool touching = distance.isValid && (distance.isOverlapped || body.IsTouching(targetBody));
+            if (arrivalProtection && Time.time >= protectedUntil && !touching) arrivalProtection = false;
+            if (!touching || arrivalProtection) return;
             float away = targetBody.bounds.center.x < body.bounds.center.x ? -1f : 1f;
             Vector2 direction = Vector2.right * away;
             target.Receive(new Strike(owner, damage, direction * knockback + Vector2.up * 1.8f,

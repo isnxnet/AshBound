@@ -51,17 +51,27 @@ namespace Ashbound.Tests
                 yield return Ticks(5);
                 Assert.That(motor.Position.y, Is.EqualTo(High).Within(0.06f), "Aiming alone keeps the deck solid.");
 
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S, Key.Space));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftCtrl));
                 yield return Ticks(25);
                 Assert.That(motor.IsGrounded, Is.True);
                 Assert.That(motor.Position.y, Is.EqualTo(Low).Within(0.06f));
                 var player = motor.GetComponent<Collider2D>();
                 Assert.That(Physics2D.GetIgnoreCollision(player, upper), Is.False);
                 Assert.That(Physics2D.GetIgnoreCollision(player, lower), Is.False);
+                Assert.That(motor.IsCrouched, Is.True);
+
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return Ticks(4);
+                Assert.That(motor.IsCrouched, Is.False);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftCtrl));
+                yield return Ticks(27);
+                Assert.That(motor.Position.y, Is.EqualTo(0).Within(.06f));
+                Assert.That(motor.IsCrouched, Is.True);
             }
             finally { InputSystem.RemoveDevice(keyboard); }
 
             controls.enabled = false;
+            yield return JumpTo(Low);
             yield return JumpTo(High);
         }
 
@@ -110,6 +120,43 @@ namespace Ashbound.Tests
             yield return Ticks(7);
             Assert.That(motor.Position.y, Is.GreaterThan(Low));
             Assert.That(Physics2D.GetIgnoreCollision(motor.GetComponent<Collider2D>(), solid), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator CrouchKeepsFeetAnchoredAndWaitsForHeadroom()
+        {
+            Deck(X + 1.1f, X + 3.7f, 1.62f, false);
+            var capsule = motor.GetComponent<CapsuleCollider2D>();
+            float standing = capsule.size.y;
+            var before = capsule.bounds.min.y;
+            motor.SetCrouchInput(true, true);
+            yield return Ticks(3);
+            Assert.That(motor.IsCrouched, Is.True);
+            Assert.That(capsule.size.y, Is.EqualTo(standing * .62f).Within(.002f));
+            Assert.That(capsule.bounds.min.y, Is.EqualTo(before).Within(.028f));
+            motor.SetInput(1f, false, false, true);
+            yield return Ticks(31);
+            Assert.That(motor.IsDashing, Is.False);
+            Assert.That(motor.Velocity.x, Is.EqualTo(4f).Within(.2f));
+            Assert.That(motor.Position.x, Is.InRange(X + 1.25f, X + 3.3f));
+
+            motor.SetCrouchInput(false, false);
+            motor.SetInput(0f, true, true, false);
+            yield return Ticks(5);
+            Assert.That(motor.IsCrouched && motor.IsGrounded && motor.CanAirJump, Is.True);
+
+            motor.SetInput(1f, false, false, false);
+            yield return Ticks(42);
+            Assert.That(motor.IsCrouched, Is.False);
+            Assert.That(capsule.size.y, Is.EqualTo(standing).Within(.002f));
+            motor.SetCrouchInput(true, true);
+            motor.SetInput(0f, false, false, false);
+            yield return Ticks(3);
+            motor.SetInput(0f, true, true, false);
+            yield return Ticks(4);
+            Assert.That(motor.IsCrouched, Is.False);
+            Assert.That(motor.Velocity.y, Is.GreaterThan(5f));
+            Assert.That(motor.CanAirJump, Is.True);
         }
 
         private IEnumerator JumpTo(float height)

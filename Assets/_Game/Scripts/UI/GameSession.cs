@@ -25,6 +25,12 @@ namespace Ashbound.UI
         private static LocalGameStore store;
         private static SuspendedRun pending;
         public static bool Enabled => store != null;
+        internal const bool DeveloperToolsAvailable =
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION || DEBUG || ASHBOUND_DEVELOPER
+            true;
+#else
+            false;
+#endif
         public static ApplicationCatalog Catalog { get; private set; }
         public static GamePreferences Settings { get; private set; } = new();
         public static ProfileData Profile { get; private set; } = new();

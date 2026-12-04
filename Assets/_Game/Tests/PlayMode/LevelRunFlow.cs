@@ -51,7 +51,7 @@ namespace Ashbound.Tests
                 var door = run.View.Doors.Single(item => item.Destination == next);
                 Place(run, door.Socket.position);
                 Assert.That(run.Interact(), Is.True, $"Gate from {run.Current.Template.title} to {next.Template.title}.");
-                yield return Until(() => run.Current == next && !run.Transitioning);
+                yield return Until(() => run.Current == next && !run.Transitioning && run.State.PendingSpawns == 0);
                 foreach (var opponent in run.View.GuardRoot.GetComponentsInChildren<CombatHealth>())
                     if (opponent.Alive) Assert.That(opponent.Receive(new Strike(run.player, 100, Vector2.zero)), Is.True);
             }

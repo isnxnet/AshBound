@@ -7,11 +7,11 @@ namespace Ashbound.Dungeon
 {
     public sealed partial class DungeonRun
     {
-        private void SetFloor(WorldDefinition world, int index, DungeonGraph graph)
+        private void SetFloor(WorldDefinition world, int index, DungeonGraph graph, bool validate = true, DungeonNode emptyRoom = null)
         {
-            DungeonValidation.Validate(graph);
+            if (validate) DungeonValidation.Validate(graph);
             var owned = Relics.Items.Select(slot => slot.Definition.id);
-            var rewards = RunRewards.Prepare(graph, Equipment.GetSlot(0), relicCatalog, world, owned, Equipment.GetSlot(1));
+            var rewards = RunRewards.Prepare(graph, Equipment.GetSlot(0), relicCatalog, world, owned, Equipment.GetSlot(1), emptyRoom);
             World = world;
             LevelIndex = index;
             floor = new DungeonLevelState(graph, rewards);

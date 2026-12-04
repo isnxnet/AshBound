@@ -58,7 +58,7 @@ namespace Ashbound.Tests
         {
             var tower = run.World.rooms.Single(room => room.title == "Vertical Prison Tower");
             Assert.That(run.PreviewRoom(tower, -1923, 4, DoorSide.Up, true), Is.True);
-            yield return WaitUntil(() => run.Current.Template == tower && !run.Transitioning && motor.IsGrounded);
+            yield return WaitUntil(() => run.Current.Template == tower && !run.Transitioning && run.State.PendingSpawns == 0 && motor.IsGrounded);
             Assert.That(motor.Position.y, Is.EqualTo(tower.Entrance(DoorSide.Up).position.y).Within(0.14f));
             Assert.That(run.View.GuardRoot.gameObject.activeInHierarchy, Is.True);
             Assert.That(run.State.Locked, Is.True);
@@ -108,6 +108,19 @@ namespace Ashbound.Tests
             Assert.That(Vector2.Distance(motor.Position, returnGate.Socket.arrival), Is.LessThan(0.45f));
             PositionAt(returnGate.Socket.position);
             Assert.That(run.Interact(), Is.False);
+            Assert.That(run.State.Phase, Is.EqualTo(EncounterPhase.SpawnWarning));
+            Assert.That(Guards().Any(enemy => enemy.isActiveAndEnabled), Is.False);
+            float warningStarted = Time.time;
+            Ashbound.UI.GamePause.Open();
+            try
+            {
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(run.State.PendingSpawns, Is.Positive);
+                Assert.That(Guards().Any(enemy => enemy.isActiveAndEnabled), Is.False);
+            }
+            finally { Ashbound.UI.GamePause.Close(); }
+            yield return WaitUntil(() => run.State.Phase == EncounterPhase.ActiveCombat);
+            Assert.That(Time.time - warningStarted, Is.InRange(.63f, 1.02f));
             var enemy = Guards()[0];
             Assert.That(hero.Receive(new Strike(enemy, 3, Vector2.zero)), Is.True);
             ClearRoom();
@@ -153,6 +166,7 @@ namespace Ashbound.Tests
             yield return WaitUntil(() => run.Current == upper && !run.Transitioning);
             Assert.That(Vector2.Distance(motor.Position, upper.Template.Entrance(DoorSide.Down).arrival), Is.LessThan(0.45f));
             Assert.That(Camera.main.transform.position.y, Is.GreaterThan(3));
+            yield return WaitUntil(() => run.State.PendingSpawns == 0);
             ClearRoom();
             yield return WaitUntil(() => Time.timeScale > 0);
             yield return GoTo(start);
@@ -326,7 +340,7 @@ namespace Ashbound.Tests
             PositionAt(door.Socket.position);
             run.fadeSeconds = 0.045f;
             Assert.That(run.Interact(), Is.True);
-            yield return WaitUntil(() => run.Current == destination && !run.Transitioning);
+            yield return WaitUntil(() => run.Current == destination && !run.Transitioning && run.State.PendingSpawns == 0);
         }
 
         private CombatHealth[] Guards() => run.View.GuardRoot.GetComponentsInChildren<CombatHealth>();

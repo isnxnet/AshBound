@@ -78,7 +78,8 @@ namespace Ashbound.Dungeon
                 Fill(new Rect(38 + i * 22, 90, 17, 7), ink);
             }
             string status = run.Warden != null ? "" : run.State.Locked ? $"Enemies  {run.State.EnemiesRemaining}" :
-                run.Current.Kind == RoomKind.Start ? run.Graph.Destination.Kind == RoomKind.Exit ? "Find the descent" : "Find the Warden" : "";
+                run.Current.Kind == RoomKind.Start && run.Graph.Destination is { } destination
+                    ? destination.Kind == RoomKind.Exit ? "Find the descent" : "Find the Warden" : "";
             GUI.Label(new Rect(214, 84, 153, 24), status, muted);
             DrawFinalEnemyHint(width, height);
             for (int slot = 0; slot < 2; slot++)
@@ -101,7 +102,7 @@ namespace Ashbound.Dungeon
             {
                 bindingsRevision = GameBindings.Revision;
                 controlsHint = $"{GameBindings.Hint(GameAction.Left)}/{GameBindings.Hint(GameAction.Right)} Move   ·   " +
-                    $"{GameBindings.Hint(GameAction.Jump)} Jump   ·   {GameBindings.Hint(GameAction.AimDown)}+{GameBindings.Hint(GameAction.Jump)} Drop   ·   " +
+                    $"{GameBindings.Hint(GameAction.Jump)} Jump   ·   {GameBindings.Hint(GameAction.Crouch)} Crouch / Drop   ·   " +
                     $"{GameBindings.Hint(GameAction.Dash)} Dash   ·   {GameBindings.Hint(GameAction.Attack)} Attack   ·   " +
                     $"{GameBindings.Hint(GameAction.Interact)} Interact   ·   {GameBindings.Hint(GameAction.Map)} Map   ·   {GameBindings.Hint(GameAction.Relics)} Relics";
             }

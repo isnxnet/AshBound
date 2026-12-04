@@ -283,8 +283,13 @@ def build_special_rooms_and_icons() -> None:
         te.rectangle((lx - 2, 70, lx + 2, 76), fill=PAL["ember_core"])
     save_aseprite_asset("Progression", "trader", tr, normal=norm_from_alpha(tr, 2.4), emission=tr_e)
 
-    # Animated Merchant NPC (72x56, positioned just behind stall counter)
-    def draw_merchant_npc(bob: int = 0, head_dx: int = 0, pose: str = "idle", bright_eyes: bool = False):
+    build_merchant_animation()
+    build_other_special_rooms()
+
+
+def build_merchant_animation() -> None:
+    # Shared 72 x 56 canvas. The cloak hem is hidden behind the counter.
+    def draw_merchant_npc(bob: int = 0, head_dx: int = 0, pose: str = "idle", bright_eyes: bool = False, blink: bool = False):
         npc = Image.new("RGBA", (72, 56))
         nd = ImageDraw.Draw(npc)
         npc_e = Image.new("RGBA", (72, 56))
@@ -309,10 +314,14 @@ def build_special_rooms_and_icons() -> None:
                    fill=PAL["abyss_0"], outline=PAL["ink"])
         nd.line((29 + hx, 9 + by, 44 + hx, 8 + by), fill=PAL["iron_4"])
         eye_col = (255, 246, 175, 255) if bright_eyes else PAL["gold_hi"]
-        nd.line((33 + hx, 17 + by, 36 + hx, 18 + by), fill=eye_col, width=2)
-        nd.line((40 + hx, 18 + by, 43 + hx, 17 + by), fill=eye_col, width=2)
-        ned.point((34 + hx, 17 + by), fill=eye_col)
-        ned.point((41 + hx, 17 + by), fill=eye_col)
+        if blink:
+            nd.line((33 + hx, 18 + by, 35 + hx, 18 + by), fill=PAL["brass_1"])
+            nd.line((41 + hx, 18 + by, 43 + hx, 18 + by), fill=PAL["brass_1"])
+        else:
+            nd.line((33 + hx, 17 + by, 36 + hx, 18 + by), fill=eye_col, width=2)
+            nd.line((40 + hx, 18 + by, 43 + hx, 17 + by), fill=eye_col, width=2)
+            ned.point((34 + hx, 17 + by), fill=eye_col)
+            ned.point((41 + hx, 17 + by), fill=eye_col)
 
         # Expressive hands / props above counter line (y~46..54)
         if pose == "idle":
@@ -334,11 +343,9 @@ def build_special_rooms_and_icons() -> None:
             nd.line((44, 34 + by, 56, 26 + by), fill=PAL["iron_3"], width=4)
             nd.ellipse((54, 22 + by, 60, 28 + by), fill=PAL["brass_3"], outline=PAL["ink"])
         elif pose == "celebrate":
-            nd.line((25, 32 + by, 15, 20 + by), fill=PAL["iron_3"], width=4)
-            nd.line((46, 32 + by, 57, 20 + by), fill=PAL["iron_3"], width=4)
-            for cx, cy in ((15, 13 + by), (57, 13 + by), (36, 2 + by)):
-                nd.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=PAL["gold_hi"], outline=PAL["brass_1"])
-                ned.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=PAL["gold_hi"])
+            nd.line((45, 35 + by, 52, 30 + by), fill=PAL["iron_3"], width=5)
+            nd.ellipse((49, 26 + by, 55, 32 + by), fill=PAL["brass_3"], outline=PAL["ink"])
+            nd.point((52, 27 + by), fill=PAL["gold_hi"])
 
         npc = outline_rgba(npc, PAL["ink_deep"])
         return npc, norm_from_alpha(npc, 2.3), npc_e
@@ -346,7 +353,7 @@ def build_special_rooms_and_icons() -> None:
     npc_tags = {
         "idle": [
             (*draw_merchant_npc(bob=0, head_dx=0, pose="idle"), 260),
-            (*draw_merchant_npc(bob=1, head_dx=0, pose="idle_tap"), 240),
+            (*draw_merchant_npc(bob=1, head_dx=0, pose="idle_tap", blink=True), 100),
             (*draw_merchant_npc(bob=1, head_dx=1, pose="idle"), 260),
             (*draw_merchant_npc(bob=0, head_dx=0, pose="idle"), 240),
         ],
@@ -364,7 +371,7 @@ def build_special_rooms_and_icons() -> None:
         "celebrate": [
             (*draw_merchant_npc(bob=-2, head_dx=0, pose="celebrate", bright_eyes=True), 140),
             (*draw_merchant_npc(bob=0, head_dx=1, pose="celebrate", bright_eyes=True), 150),
-            (*draw_merchant_npc(bob=-1, head_dx=-1, pose="greet", bright_eyes=True), 150),
+            (*draw_merchant_npc(bob=0, head_dx=0, pose="idle"), 150),
         ],
     }
     npc_export = {
@@ -373,6 +380,7 @@ def build_special_rooms_and_icons() -> None:
     }
     save_aseprite_animation("Progression", "merchant_npc", npc_tags, export_individual_frames=npc_export)
 
+def build_other_special_rooms() -> None:
     # 2. Relic Forge (134x116) — horned anvil under glowing violet rune arch
     for exhausted in (False, True):
         fg = Image.new("RGBA", (134, 116))

@@ -19,9 +19,21 @@ namespace Ashbound.UI
         {
             Styles();
             previous = GUI.matrix;
-            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
-            var offset = new Vector3((Screen.width - 1280 * scale) * .5f, (Screen.height - 720 * scale) * .5f, 0);
+            var (scale, offset) = ScreenLayout();
             GUI.matrix = Matrix4x4.TRS(offset, Quaternion.identity, new Vector3(scale, scale, 1));
+        }
+
+        internal static bool ContainsScreenPoint(Rect control, Vector2 point)
+        {
+            var (scale, offset) = ScreenLayout();
+            point.y = Screen.height - point.y;
+            return control.Contains((point - offset) / scale);
+        }
+
+        private static (float scale, Vector2 offset) ScreenLayout()
+        {
+            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            return (scale, new Vector2((Screen.width - 1280 * scale) * .5f, (Screen.height - 720 * scale) * .5f));
         }
 
         public void End() => GUI.matrix = previous;

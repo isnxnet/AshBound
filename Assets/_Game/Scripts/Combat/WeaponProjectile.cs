@@ -20,6 +20,7 @@ namespace Ashbound.Combat
         private Sprite impactSprite;
 
         public DamageKind Kind => kind;
+        internal float QueryRadius => radius;
 
         public void Launch(CombatHealth source, CombatFeedback feedback, WeaponDefinition definition, Vector2 aim,
             AttackToken parent = null)

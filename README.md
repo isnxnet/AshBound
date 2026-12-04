@@ -22,7 +22,7 @@ Bind discovered relics with **E**. Press **I** to inspect your bound relics. The
 
 Explore levels **1-1 through 1-5**. Press **E** at each Iron Descent to advance, keeping your health, weapons, relics, and marks. Spend marks with the Wandering Trader or at a Relic Forge, and use the Lantern Refuge for limited healing. The Warden is on 1-5. Defeat it, claim the cache, and use the descent seal to finish. Press **Tab** to expand the minimap or **R** to restart. In Unity, **Ashbound → Open Warden Lab** opens the dedicated test scene. [Warden guide](Docs/WARDEN.md)
 
-Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit. Jump through thin iron, timber, and chain-supported walkways. Hold **S** or **↓** and press **Space** to drop through the deck beneath you.
+Move with **A/D**, jump or air jump with **Space**, and dash with **Left Shift**. Click **left mouse** to slash. Hold **W** to swing up or **S** in the air to swing down and bounce on a hit. Jump through thin iron, timber, and chain-supported walkways. Hold **Left Ctrl** to crouch on stone. Press it on a one-way deck to drop one level. Release and press it again to drop through another deck. The down-plus-jump chord is also available.
 
 Use **New run**, **Replay seed**, or the signed seed field on either end screen. To start a standalone run at a specific seed, pass `--seed 12345` to the executable. In Unity Play Mode, **F2** opens the seed and full-map tools.
 
@@ -54,5 +54,7 @@ Hold Jump for more height. Climb to the teal checkpoint, then combine a jump, ai
 Run **Ashbound → Build Windows Movement Prototype** from Unity. With the project closed, run `unity run . -- -executeMethod Ashbound.Editor.MovementPrototypeSetup.BuildWindows` using the Unity CLI. If the CLI cannot find the installed Editor, pass `--editor-path` with the full path to `Unity.exe` before the `--` separator. Keep the executable with its companion files when moving the build.
 
 Run the `Ashbound.Tests.MovementCourseTests` fixture from Unity Test Runner in Play Mode. The course and prefab can be rebuilt with **Ashbound → Regenerate Movement Course**, which replaces the generated scene and prefab. Movement tuning stays in `Assets/_Game/Data/PrisonMovement.asset`. Regenerate the original PNGs with `python Tools/generate_movement_art.py` in an environment with Pillow, then regenerate the course.
+
+Press **F6** in the Editor or developer build to open the [runtime testing tools](Docs/DEVELOPER_TOOLS.md). Build the current Windows packages from **Ashbound → Application**.
 
 See [progress](Docs/PROGRESS.md), the [test report](Docs/TEST_REPORT.md), and the [roadmap](Docs/ROADMAP.md).

@@ -61,7 +61,7 @@ namespace Ashbound.UI
             bool pause = GameBindings.Pressed(GameAction.Pause) || Gamepad.current?.startButton.wasPressedThisFrame == true;
             if (!GamePause.Active)
             {
-                if (!pause || (run != null && (run.Graph == null || run.Ended || run.Transitioning || run.StationOpen ||
+                if (!pause || GamePause.BlockGameplay || (run != null && (run.Graph == null || run.Ended || run.Transitioning || run.StationOpen ||
                     run.GetComponent<DungeonHud>()?.RelicPanelOpen == true)) ||
                     (hall != null && (!hall.Ready || hall.Panel != SanctuaryHall.StationPanel.None))) return;
                 GamePause.Open();

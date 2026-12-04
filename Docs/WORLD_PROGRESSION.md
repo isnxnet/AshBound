@@ -25,6 +25,8 @@ Distinct special rooms branch off combat chambers. Weighted selection starts at 
 
 The trader charges 9 marks for one health, 17 for two, and 25 for a full draught when the ordinary stock pool is exhausted. Weapons start at 22 and relics at 27, with 8 marks added per rarity tier. Forge prices start at 25, with 6 marks added per relic rarity tier. Ordinary combat chests grant one reward. Marks are 70%, healing 1 HP is 10%, a relic is 5%, a weapon is 10%, and healing 2 HP is 5%. See [loot and merchant probabilities](WEAPONS_AND_LOOT.md). A run-wide owned list and current floor reservations keep relic rewards distinct. Shop and forge failures preserve the item and balance.
 
+The stall's rear shelves, trader visual, and counter are layered in one sorting group. The original trader pose was positioned from the stall bounds while the foreground counter used the painted lip on the texture. The shared stall anchor now locates the bottom of every trader frame at row 135 of the 144-pixel stall, with the counter lip at row 113. Only pose swaps and the accent light animate. Stock, interaction range, and transactions continue through the room economy.
+
 ## Relic improvements
 
 See [normal and upgraded relic tuning](RELICS.md) for complete effect statistics and proc rules.

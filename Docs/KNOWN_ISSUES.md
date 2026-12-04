@@ -1,5 +1,11 @@
 # Known issues and release gaps
 
+## Milestone 11 playtest follow-up
+
+- The regression suite and scripted captures cover crouch, stacked drops, spawn timing and room state, generated trader rooms, supplied weapons, and the Warden laboratory. A full unassisted run, a longer evaluation of enemy arrival readability, and a controller pass remain open.
+- Runtime debug hitboxes render Physics2D query geometry and collider outlines. Composite polygons can show piece boundaries. One-tick relic areas briefly retain a dashed trace after the query fires. Spawn and interaction marks are data overlays.
+- Opening practice from a locked encounter uses the previous safe checkpoint as the recovery point. Practice itself ends when the player returns to the title or Hall.
+
 ## Milestone 10 application and visual follow-up
 
 - Checkpoints resume the last completed safe state. Active fights and the Warden chamber have no mid-combat snapshot. Editing a generated layout or changing stable IDs can require a save migration.

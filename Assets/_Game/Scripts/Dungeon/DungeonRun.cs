@@ -38,6 +38,7 @@ namespace Ashbound.Dungeon
         private DungeonRoomView view;
         private bool reloading;
         private float noticeUntil;
+        private Coroutine presentingEncounter;
 
         public DungeonGraph Graph => floor?.Graph;
         public WorldDefinition World { get; private set; }
@@ -310,11 +311,24 @@ namespace Ashbound.Dungeon
             return nearest;
         }
 
+        [SerializeField, Min(0f)] private float enemySpawnWarning = .7f;
+
         private IEnumerator Travel(DungeonNode destination, DoorSide arrival, System.Action prepareFloor = null)
         {
             Transitioning = true;
             FreezePlayer();
             // Freeze the outgoing world without touching global time or the guard's timing.
+            if (presentingEncounter != null)
+            {
+                StopCoroutine(presentingEncounter);
+                presentingEncounter = null;
+            }
+            if (State.DoorsUnlocked && !State.Cleared && Warden == null)
+            {
+                State.EncounterStarted = false;
+                State.PendingSpawns = State.EnemiesRemaining = 0;
+                State.Materializing = false;
+            }
             view.GuardRoot.gameObject.SetActive(false);
             yield return Curtain(1f);
             view.gameObject.SetActive(false);
@@ -337,9 +351,19 @@ namespace Ashbound.Dungeon
                 cameraRig.Snap();
             }
             RestorePlayer();
-            view.GuardRoot.gameObject.SetActive(true);
             Transitioning = false;
             if (Warden != null) Warden.StartFight();
+            else if (State.PendingSpawns > 0) presentingEncounter = StartCoroutine(PresentEncounter(view, State));
+        }
+
+        private IEnumerator PresentEncounter(DungeonRoomView room, RoomRuntimeState state)
+        {
+            yield return EnemyArrival.Materialize(room, room.GuardRoot, room.LivingEnemies.ToArray(), enemySpawnWarning);
+            state.Materializing = true;
+            state.PendingSpawns = 0;
+            yield return null;
+            state.Materializing = false;
+            presentingEncounter = null;
         }
 
         private IEnumerator RevealEntry()
@@ -390,7 +414,7 @@ namespace Ashbound.Dungeon
             player.GetComponent<MovementVisual>().ResetVisual();
             cameraRig.SetRoomBounds(node.Template.CameraBounds, node.Template.advanced && node.Template.size.y >= 15f);
             cameraRig.Snap();
-            if (node.Kind == RoomKind.Combat && !State.EncounterStarted)
+            if (node.Kind == RoomKind.Combat && !State.EncounterStarted && !State.PreviewEmpty)
             {
                 RoomEncounter.Prepare(view, State, guardPrefab, player, effects, Graph.Seed, () =>
                 {
@@ -400,10 +424,11 @@ namespace Ashbound.Dungeon
                     effects.Play(doorOpen, 1f, 0.55f);
                     Announce("Room cleared   ·   Gates open");
                 }, World != null ? OnEnemyDefeated : null);
+                State.PendingSpawns = State.EnemiesRemaining;
                 effects.Play(doorClose, 0.82f, 0.65f);
                 Announce(EncounterNotice);
             }
-            if (node.Template.warden != null)
+            if (node.Template.warden != null && !State.PreviewEmpty)
             {
                 State.EncounterStarted = true;
                 State.EnemiesRemaining = 1;
@@ -440,6 +465,7 @@ namespace Ashbound.Dungeon
             reloading = true;
             Relics.EndRun();
             nextSeed = seed;
+            nextPractice |= practice;
             SceneManager.LoadSceneAsync(gameObject.scene.name);
         }
 

@@ -34,8 +34,7 @@ namespace Ashbound.Dungeon
                     role = point.y < 0.14f ? SpawnRole.Floor : SpawnRole.Perch }).ToArray();
 
             int budget = level.Budget(node.EncounterDepth);
-            int capacity = template.encounterCapacity > 0 ? template.encounterCapacity :
-                template.size.x < 25f ? 5 : template.size.x < 31f ? 6 : 7;
+            int capacity = Capacity(template);
             int count = Mathf.Min(capacity, random.Next(level.minEnemies, level.maxEnemies + 1));
             var authored = template.encounters.Where(item => item.firstFight <= node.EncounterDepth && item.Cost <= budget &&
                 item.spawns.Length <= count && item.spawns.Count(spawn => spawn.enemy.difficulty >= 3) <= level.majorEnemies &&
@@ -90,6 +89,9 @@ namespace Ashbound.Dungeon
                 throw new InvalidOperationException($"{template.title} has no usable encounter on {level.title}.");
             return chosen.ToArray();
         }
+
+        internal static int Capacity(RoomTemplate template) => template.encounterCapacity > 0 ? template.encounterCapacity :
+            template.size.x < 25f ? 5 : template.size.x < 31f ? 6 : 7;
 
         private static T Pick<T>(List<T> items, Func<T, int> weight, System.Random random)
         {

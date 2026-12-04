@@ -1,5 +1,11 @@
 # Development progress
 
+## 2026-12-03 · Milestone 11
+
+Added foot-anchored crouching, single-press platform drops, two low stone passages, and a 0.7-second warning before ordinary enemies materialize. The Wandering Trader now animates inside a stable counter group. Warden attacks use the weapon poses, ground effects, and targeted warnings. Hammer, chain, charge, and leap damage reach were narrowed individually. Chainwell's spawn positions follow the current height of its raised perch.
+
+The F6 panel supports player, equipment, relic, room, enemy, and Warden testing, with outlines for colliders and damage queries. Test actions use isolated practice progression. See the [developer guide](DEVELOPER_TOOLS.md) and [test report](TEST_REPORT.md).
+
 ## 2026-12-03 · Milestone 10
 
 Added the title and pause flows, local settings and profiles, and versioned safe-room saving with Continue. New Game opens the actual Sanctuary Hall. The merchant now uses stable sprite pivots and a foreground counter. Refined the existing lighting, muted background haze, environmental motion, pixel motes, and secondary combat effects using original project art. The Windows build resumed the same Level 1-5 run across process restarts and kept the confirmed window size. All 101 Unity tests passed. Local evidence includes before-and-after room captures and a Trader animation preview. See [application and saves](APPLICATION.md), [art bible](ART_BIBLE.md), and [test evidence](TEST_REPORT.md).

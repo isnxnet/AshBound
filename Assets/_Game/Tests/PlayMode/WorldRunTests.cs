@@ -191,7 +191,7 @@ namespace Ashbound.Tests
                 var gate = run.View.Doors.Single(door => door.Destination == first);
                 LevelRunFlow.Place(run, gate.Socket.position);
                 Assert.That(run.Interact(), Is.True);
-                yield return LevelRunFlow.Until(() => run.Current == first && !run.Transitioning);
+                yield return LevelRunFlow.Until(() => run.Current == first && !run.Transitioning && run.State.PendingSpawns == 0);
                 var actor = run.View.GuardRoot.GetComponentsInChildren<CombatHealth>().First();
                 Assert.That(run.player.Receive(new Strike(actor, 100, Vector2.zero)), Is.True);
                 Assert.That(run.Ended && !run.Completed, Is.True);

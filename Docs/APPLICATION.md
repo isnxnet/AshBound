@@ -23,6 +23,8 @@ Display changes in the player have a twelve-second confirmation window with auto
 
 Room-authored effects adopt the current quality preset on room entry. Essential telegraphs are separate from secondary effect budgets. Use the arrow keys to adjust values in settings, Tab or shoulder buttons to switch categories, and F10 or gamepad Start to apply. Return to the title or pause menu with Escape or the east button.
 
+The rebindable Crouch action defaults to Left Ctrl. On a one-way deck it performs a single drop. On solid ground it holds the shortened stance. Existing profiles that had assigned Left Ctrl to another action get a free crouch key.
+
 ## Local storage
 
 The Windows player uses Unity’s `Application.persistentDataPath/Save`. Editor title sessions use the project-local ignored `ToolchainAudit/EditorSave`. A build launched with `--save-dir <absolute folder>` uses a disposable local directory for QA and leaves ordinary saves untouched.
@@ -38,4 +40,4 @@ Autosave runs after safe room entry or clearing an encounter and after a complet
 
 ## Development
 
-**Ashbound → Application → Configure Title and Visual Refinement** wires the existing Hall and runs into the title scene. The Windows build menu uses MainMenu, SanctuaryHall and DungeonRun. The room preview and debug warps mark the session as practice and leave the normal checkpoint alone. See the [test report](TEST_REPORT.md) and [room authoring guide](DUNGEON_ROOMS.md).
+**Ashbound → Application → Configure Title and Visual Refinement** wires the existing Hall and runs into the title scene. The Windows build menu uses MainMenu, SanctuaryHall and DungeonRun. The room preview and debug warps mark the session as practice and leave the normal checkpoint alone. See the [developer tools guide](DEVELOPER_TOOLS.md), [test report](TEST_REPORT.md), and [room authoring guide](DUNGEON_ROOMS.md).

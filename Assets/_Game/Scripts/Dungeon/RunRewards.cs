@@ -8,9 +8,10 @@ namespace Ashbound.Dungeon
     public static class RunRewards
     {
         public static RoomRuntimeState[] Prepare(DungeonGraph graph, WeaponDefinition starter, RelicCatalog catalog,
-            WorldDefinition world = null, IEnumerable<string> owned = null, WeaponDefinition secondary = null)
+            WorldDefinition world = null, IEnumerable<string> owned = null, WeaponDefinition secondary = null,
+            DungeonNode emptyRoom = null)
         {
-            if (world != null) return PrepareWorld(graph, starter, catalog, world, owned, secondary);
+            if (world != null) return PrepareWorld(graph, starter, catalog, world, owned, secondary, emptyRoom);
             var states = new RoomRuntimeState[graph.Rooms.Count];
             var reserved = owned == null ? new HashSet<string>(StringComparer.Ordinal) : new HashSet<string>(owned, StringComparer.Ordinal);
             foreach (var room in graph.Rooms)
@@ -74,7 +75,7 @@ namespace Ashbound.Dungeon
             }
         }
         private static RoomRuntimeState[] PrepareWorld(DungeonGraph graph, WeaponDefinition starter, RelicCatalog catalog,
-            WorldDefinition world, IEnumerable<string> owned, WeaponDefinition secondary)
+            WorldDefinition world, IEnumerable<string> owned, WeaponDefinition secondary, DungeonNode emptyRoom)
         {
             var states = new RoomRuntimeState[graph.Rooms.Count];
             var reserved = new HashSet<string>(owned ?? Array.Empty<string>(), StringComparer.Ordinal);
@@ -90,7 +91,7 @@ namespace Ashbound.Dungeon
                 var reward = world.combatLoot.RollSingle(graph.Seed, room.Id, room.Template.marks, starter, previous, Candidate(room.Id));
                 Save(room, reward);
                 if (reward.Weapon != null) previous = reward.Weapon;
-                states[room.Id].PlannedSpawns = EncounterPlanner.Plan(room, graph.Seed, world.enemies);
+                if (room != emptyRoom) states[room.Id].PlannedSpawns = EncounterPlanner.Plan(room, graph.Seed, world.enemies);
             }
 
             foreach (var room in graph.Rooms)
